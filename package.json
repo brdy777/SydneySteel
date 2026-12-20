@@ -1,0 +1,14 @@
+{
+  "name": "sydney-atlas",
+  "productName": "Sydney Atlas",
+  "version": "0.1.0",
+  "main": "desktop.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/run.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "playwright-core": "1.66.1"
+  }
+}

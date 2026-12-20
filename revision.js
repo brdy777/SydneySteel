@@ -1,0 +1,1 @@
+if(window.stageTwo)location.replace('studio.html')

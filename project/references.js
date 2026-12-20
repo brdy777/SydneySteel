@@ -1,0 +1,24 @@
+window.references=[
+ ['1942 · RCAF original','r42-1.jpg','Aerial views','19 February 1942 · Donald MacLeod Collection 11-4 (1.1) via Cape Breton Military History. Steel plant across Muggah Creek, Victoria Park at centre, Sydney Foundry foreground.','https://www.capebretonmilitaryhistory.com/collections/theme-collections/locations-and-events/victoria-park-and-sydney-harbour/section-1'],
+ ['1942 · RCAF restored','r42-3.jpg','Aerial views','19 February 1942 · restored version of the same exposure. Do not count it as a second independent observation.','https://www.capebretonmilitaryhistory.com/collections/theme-collections/locations-and-events/victoria-park-and-sydney-harbour/section-1'],
+ ['1903 · Cokeville','almon1903.png','City archive','Almon plan, circa 1903. Reproduced in E. C. Beaton, figure 2-4, PDF p.60.','https://mspace.lib.umanitoba.ca/server/api/core/bitstreams/8856c29e-78ba-4c0d-bc10-cb3f07fc64fb/content#page=60'],
+ ['1907 · Rail mill detail','goad1907.png','City archive','Goad plate detail reproduced in Beaton, figure 3-5, PDF p.150. Local detail only. Geographic alignment unverified.','https://mspace.lib.umanitoba.ca/server/api/core/bitstreams/8856c29e-78ba-4c0d-bc10-cb3f07fc64fb/content#page=150'],
+ ['Whitney Pier housing','history.pdf','Research papers','Elizabeth Catherine Beaton, 1996. Pages 57–60, 146, 150 and 153. See Goad 1907 p.14 and 1944/47 sheet 14B.','https://mspace.lib.umanitoba.ca/server/api/core/bitstreams/8856c29e-78ba-4c0d-bc10-cb3f07fc64fb/content#page=150'],
+ ['Steel Project · MG 14.206','cbu.pdf','Research papers','Beaton Institute guide p.148, Finding Aid 117. Records of 1987–93 documentation.','https://www.cbu.ca/wp-content/uploads/2019/08/beaton-aid-guide.pdf#page=148'],
+ ['SYSCO technical drawings · lead','steel.pdf','Research papers','COHA Journal pp.109–110. Describes a photo database with nearly 4,500 images and SYSCO technical drawings. Present availability unverified.','https://www.oralhistoryforum.ca/index.php/ohf/article/download/190/239/190-Article%20Text-773-1-10-20100408.pdf#page=3'],
+ ['Plant architecture · Beaton','archive.pdf','Research papers','Archivaria 27, p.196. Elevations, floor plans and alterations were retained in two drafting office vaults when this was written. Current custody unknown.','https://archivaria.ca/index.php/archivaria/article/download/11559/12504/13209#page=2']
+]
+window.leads=[
+ ['Sydney fire insurance · 58 sheets','1957 / 1969','Western Libraries inventory. Obtain the key sheet and correction index.','https://dev.lib.uwo.ca/collections/fireinsuranceplans/novascotia.html'],
+ ['McAlpine’s street directory','1907–08','Sydney city p.1211 and streets p.1286. Cross-check civic numbers against the same year.','https://archives.novascotia.ca/directory/contents/'],
+ ['Freeman collection','1911','Street-level photography including Charlotte Street.','https://cbconsul.ednet.ns.ca/the-freeman-collection-intro/sydney1911/'],
+ ['Sydney newspapers','From 1901','Cape Breton Regional Library newspaper holdings. Search opening, fire and demolition notices.','https://cbrl.ca/services/local-history-resources/'],
+ ['NS registered heritage','Various','Site coordinates, architectural descriptions, build years and registration dates.','https://data.novascotia.ca/d/7pnv-7sdm'],
+ ['Sydney · NTDB 011K01','1988–96','Source vectors. Examine source lineage in the included XML.','https://ftp.maps.canada.ca/pub/nrcan_rncan/vector/ntdb_bndt/50k_shp_en/011/k/bndt_011k01_shp_en.zip'],
+ ['Sydney · CanMatrix','1994 / 1996','Edition 6, published 2001. Read the printed date exceptions.','https://ftp.maps.canada.ca/pub/nrcan_rncan/raster/canmatrix/50k_300dpi/011/k/canmatrix_011k01_tif.zip'],
+ ['Historical orthophoto index','1975','Scanned and georeferenced index records 11K_01-V4_1975_Orth and 11K_01-Y2_1975_Orth. Images outstanding.','https://nsgiwa.novascotia.ca/arcgis/rest/services/BASE/BASE_NSODB_Indexes_UT83/MapServer/3'],
+ ['Microsoft · Nova Scotia','Mixed','Machine generated outlines, file dated 2019, ODbL.','https://github.com/microsoft/CanadianBuildingFootprints']
+]
+references.push(['1999 · Muggah Creek site assessment','CBCL1999.pdf','Engineering','CBCL / CRA 98628B. PDF p.49 chronology, pp.52–57 machinery, pp.66–67 mills, pp.92–94 dismantling. Referenced air photo plates absent from this PDF.','https://iaac-aeic.gc.ca/050/documents_staticpost/cearref_8989/CBCL-10.pdf#page=49'])
+references.push(['1979 · Steel plant layout','EPS1980.pdf','Engineering','Environment Canada EPS-5-AR-80-5. June 1979 survey. Plant layout p. 10, PDF p.28. Numbers identify sampling locations.','https://publications.gc.ca/collections/collection_2023/eccc/en42/En42-1-5-80-5-eng.pdf#page=28'])
+leads.push(['Management transfer','1998','Provincial announcement','https://news.novascotia.ca/en/1998/07/31/new-management-takes-over'],['Business plan','1999','Provincial update','https://news.novascotia.ca/en/1999/03/12/business-plan-approved'])
