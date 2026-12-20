@@ -1,0 +1,151 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Steel Plant · 3D preview</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#101821;font:13px/1.45 "Segoe UI",sans-serif;color:#dce4eb;overflow:hidden}
+#map{position:fixed;inset:0}
+#bar{position:fixed;top:10px;left:10px;z-index:2;background:#141f29ee;border:1px solid #33414c;border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:8px;max-width:calc(100% - 20px)}
+#bar b{color:#80e3ce;font-size:15px;letter-spacing:.4px;white-space:nowrap}
+#bar .sep{width:1px;height:18px;background:#33414c}
+#bar button,#bar select{color:inherit;font:inherit;background:#0e1921;border:1px solid #33414c;border-radius:6px;padding:5px 9px;cursor:pointer}
+#bar button:hover{border-color:#80e3ce;color:#80e3ce}
+#bar label{color:#93a9b8;white-space:nowrap}
+#legend{position:fixed;left:10px;bottom:28px;z-index:2;background:#141f29ee;border:1px solid #33414c;border-radius:8px;padding:8px 10px;display:grid;grid-template-columns:auto auto;gap:3px 8px;font-size:12px}
+#legend i{width:10px;height:10px;border-radius:2px;align-self:center;display:inline-block}
+#note{position:fixed;right:10px;bottom:28px;z-index:2;background:#141f29cc;border:1px solid #33414c;border-radius:8px;padding:6px 9px;font-size:11px;color:#93a9b8;max-width:320px;text-align:right}
+.maplibregl-popup-content{background:#141f29;color:#dce4eb;border:1px solid #33414c;border-radius:8px;padding:8px 10px;box-shadow:0 4px 18px #0008}
+.maplibregl-popup-tip{border-top-color:#33414c!important;border-bottom-color:#33414c!important}
+.maplibregl-popup b{color:#80e3ce}
+.maplibregl-popup small{color:#93a9b8;line-height:1.5}
+.maplibregl-ctrl-attrib{background:#141f29cc!important;color:#93a9b8!important}
+.maplibregl-ctrl-attrib a{color:#80e3ce!important}
+</style>
+<script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+<script src="data/historic.js"></script>
+<script src="data/worksAtlas.js"></script>
+</head><body>
+<div id="map"></div>
+<div id="bar"><b id="title">SYDNEY STEEL · 1994 · 3D PREVIEW</b><span class="sep"></span>
+<button id="view3d" title="Pitch and rotate the camera">3D view</button><button id="viewTop" title="Straight down">Top</button><span class="sep"></span>
+<label for="zoneYear">Works zones</label><select id="zoneYear" title="Year for the 2006 study zones"></select></div>
+<div id="legend"></div>
+<div id="note">Test build · the source records carry no roof or stack heights, so extrusions use illustrative heights derived from record type and footprint area. 1994 federal survey, NTDB 011K01.</div>
+<script>
+'use strict'
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+// Same symbol remap as src/features.js indexPlant(), so groups match the 2D atlas.
+const plantSymbols={
+ TANK:['Tanks','#177e89','Tank'],'TRANSFORMER STATION':['Substations','#8465bb','Substation'],
+ CRANE:['Cranes','#b45e19','Crane'],CONVEYOR:['Conveyors','#5c6575','Conveyor'],
+ WHARF:['Wharves','#77503b','Wharf edge'],EMBANKMENT:['Embankments','#af8c54','Embankment']}
+const site=historic.features.filter(f=>f.properties.site)
+for(const f of site){
+ const p=f.properties,sym=plantSymbols[p.entity]
+ if(sym)p.group=sym[0]
+ if(p.entity==='BUILDING'&&f.geometry.type==='Point')p.group='Structure pins'
+}
+const namedHeights={N419320101:28,N419320102:22,N419320105:20} // North mill group, East hall, Long hall
+const mLat=111320,mLng=lat=>111320*Math.cos(lat*Math.PI/180)
+function areaOf(ring){let a=0;for(let i=0;i<ring.length-1;i++){const [x,y]=ring[i],[x2,y2]=ring[i+1];a+=((x+60.19)*(y2-46.15)-(x2+60.19)*(y-46.15))*mLng(46.15)*mLat/2}return Math.abs(a)}
+function circlePoly(pt,r,n=20){const [x,y]=pt,out=[];for(let i=0;i<n;i++){const a=2*Math.PI*i/n;out.push([x+r*Math.cos(a)/mLng(y),y+r*Math.sin(a)/mLat])}out.push(out[0]);return [out]}
+function squarePoly(pt,s){const [x,y]=pt,h=s/2;return [[[x-h/mLng(y),y-h/mLat],[x+h/mLng(y),y-h/mLat],[x+h/mLng(y),y+h/mLat],[x-h/mLng(y),y+h/mLat],[x-h/mLng(y),y-h/mLat]]]}
+function linePoly(coords,w){const L=[],R=[];for(let i=0;i<coords.length;i++){const a=i>0?coords[i-1]:coords[i],b=i<coords.length-1?coords[i+1]:coords[i],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx*mLng(a[1]),dy*mLat)||1,nx=-dy*mLat/len,ny=dx*mLng(a[1])/len,p=coords[i];L.push([p[0]+nx*w/2/mLng(p[1]),p[1]+ny*w/2/mLat]);R.push([p[0]-nx*w/2/mLng(p[1]),p[1]-ny*w/2/mLat])}const ring=L.concat(R.reverse());ring.push(L[0]);return [ring]}
+const extGroups=['Buildings','Stacks','Tanks','Substations','Structure pins','Cranes','Conveyors','Embankments']
+const features=[]
+let chim=0
+for(const f of site){
+ const p={...f.properties},g=f.geometry,out={type:'Feature',properties:p,geometry:g},type=g.type
+ if(type.includes('Point')){
+  if(p.group==='Stacks'){out.geometry={type:'Polygon',coordinates:circlePoly(g.coordinates,3)};p.h=30+((chim++)*13)%47}
+  else if(p.group==='Tanks'){out.geometry={type:'Polygon',coordinates:circlePoly(g.coordinates,7)};p.h=10}
+  else if(p.group==='Substations'){out.geometry={type:'Polygon',coordinates:squarePoly(g.coordinates,9)};p.h=6}
+  else{out.geometry={type:'Polygon',coordinates:circlePoly(g.coordinates,3)};p.h=4}
+ }else if(type.includes('Line')&&extGroups.includes(p.group)){
+  const parts=type==='MultiLineString'?g.coordinates:[g.coordinates]
+  out.geometry={type:'MultiPolygon',coordinates:parts.map(c=>linePoly(c,{Cranes:3,Conveyors:3,Embankments:6}[p.group]||3))}
+  p.h={Cranes:12,Conveyors:7,Embankments:5}[p.group]||6
+ }else if(p.group==='Buildings'){
+  const rings=type==='MultiPolygon'?g.coordinates.flat():g.coordinates
+  p.h=namedHeights[p.key]||Math.max(8,Math.min(20,Math.round(7+Math.sqrt(rings.reduce((s,r)=>s+areaOf(r),0))/9)))
+  if(namedHeights[p.key])p.label=p.name
+ }
+ if(extGroups.includes(p.group))p.h0=0
+ features.push(out)
+}
+const plantFC={type:'FeatureCollection',features}
+const zoneTones={pre:['','#926746','#bc803f','#53736e','#b25136','#85719b'],post:['','#91796c','#967e60','#63837f','#97716b','#827793']}
+const zonesFor=y=>{const t=y>=1998?null:y>=1989?zoneTones.post:zoneTones.pre;return {type:'FeatureCollection',features:worksAtlas.filter(f=>y>=f.properties.from&&y<=f.properties.to).map(f=>({type:'Feature',geometry:f.geometry,properties:{...f.properties,tone:t?t[f.properties.zone]||'#b27639':'#6a8780'}}))}}
+const style={
+ version:8,
+ glyphs:'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
+ sources:{
+  osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© OpenStreetMap contributors'},
+  plant:{type:'geojson',data:plantFC,attribution:'NRCan · NTDB 011K01 · 1988–96 · illustrative heights'},
+  zones:{type:'geojson',data:zonesFor(1994),attribution:'Project reconstruction · 2006 study zones'}
+ },
+ layers:[
+  {id:'bg',type:'background',paint:{'background-color':'#101821'}},
+  {id:'osm',type:'raster',source:'osm',paint:{'raster-opacity':.5,'raster-saturation':-1,'raster-contrast':.12,'raster-brightness-max':.95}},
+  {id:'fill-water',type:'fill',source:'plant',filter:['==',['get','group'],'Water'],paint:{'fill-color':'#123448','fill-opacity':.95}},
+  {id:'line-water',type:'line',source:'plant',filter:['==',['get','group'],'Water'],paint:{'line-color':'#416d83','line-width':1.6}},
+  {id:'fill-ground',type:'fill',source:'plant',filter:['==',['get','group'],'Ground'],paint:{'fill-color':'#4b453e','fill-opacity':.8}},
+  {id:'fill-industry',type:'fill',source:'plant',filter:['==',['get','group'],'Industry'],paint:{'fill-color':'#975435','fill-opacity':.55}},
+  {id:'fill-zones',type:'fill',source:'zones',paint:{'fill-color':['get','tone'],'fill-opacity':.27}},
+  {id:'line-zones',type:'line',source:'zones',paint:{'line-color':['get','tone'],'line-width':1.5}},
+  {id:'line-wharves',type:'line',source:'plant',filter:['==',['get','group'],'Wharves'],paint:{'line-color':'#77503b','line-width':4}},
+  {id:'line-rail',type:'line',source:'plant',filter:['==',['get','group'],'Rail'],paint:{'line-color':'#b2bfce','line-width':2.5}},
+  {id:'line-power',type:'line',source:'plant',filter:['==',['get','group'],'Power'],paint:{'line-color':'#9478ba','line-width':1.5}},
+  {id:'line-streets',type:'line',source:'plant',filter:['==',['get','group'],'Streets'],paint:{'line-color':'#53606a','line-width':3}},
+  {id:'ext-embankments',type:'fill-extrusion',source:'plant',filter:['==',['get','group'],'Embankments'],paint:{'fill-extrusion-color':'#af8c54','fill-extrusion-height':['get','h'],'fill-extrusion-base':['get','h0'],'fill-extrusion-opacity':.95}},
+  {id:'ext-conveyors',type:'fill-extrusion',source:'plant',filter:['==',['get','group'],'Conveyors'],paint:{'fill-extrusion-color':'#5c6575','fill-extrusion-height':['get','h'],'fill-extrusion-base':['get','h0'],'fill-extrusion-opacity':.95}},
+  {id:'ext-cranes',type:'fill-extrusion',source:'plant',filter:['==',['get','group'],'Cranes'],paint:{'fill-extrusion-color':'#b45e19','fill-extrusion-height':['get','h'],'fill-extrusion-base':['get','h0'],'fill-extrusion-opacity':.95}},
+  {id:'ext-subs',type:'fill-extrusion',source:'plant',filter:['==',['get','group'],'Substations'],paint:{'fill-extrusion-color':'#8465bb','fill-extrusion-height':['get','h'],'fill-extrusion-base':['get','h0'],'fill-extrusion-opacity':.95}},
+  {id:'ext-tanks',type:'fill-extrusion',source:'plant',filter:['==',['get','group'],'Tanks'],paint:{'fill-extrusion-color':'#177e89','fill-extrusion-height':['get','h'],'fill-extrusion-base':['get','h0'],'fill-extrusion-opacity':.95}},
+  {id:'ext-pins',type:'fill-extrusion',source:'plant',filter:['==',['get','group'],'Structure pins'],paint:{'fill-extrusion-color':'#8c5035','fill-extrusion-height':['get','h'],'fill-extrusion-base':['get','h0'],'fill-extrusion-opacity':.95}},
+  {id:'ext-buildings',type:'fill-extrusion',source:'plant',filter:['==',['get','group'],'Buildings'],paint:{'fill-extrusion-color':'#fc985c','fill-extrusion-height':['get','h'],'fill-extrusion-base':['get','h0'],'fill-extrusion-opacity':.95,'fill-extrusion-vertical-gradient':true}},
+  {id:'ext-chimneys',type:'fill-extrusion',source:'plant',filter:['==',['get','group'],'Stacks'],paint:{'fill-extrusion-color':'#e94732','fill-extrusion-height':['get','h'],'fill-extrusion-base':['get','h0'],'fill-extrusion-opacity':.95,'fill-extrusion-vertical-gradient':true}},
+  {id:'hit-ext',type:'fill',source:'plant',filter:['in',['get','group'],['literal',extGroups]],paint:{'fill-opacity':0}},
+  {id:'labels',type:'symbol',source:'plant',filter:['has','label'],layout:{'text-field':['get','label'],'text-size':11.5,'text-anchor':'top','text-offset':[0,-.4]},paint:{'text-color':'#ffffff','text-halo-color':'#101821','text-halo-width':1.2}}
+ ]
+}
+const map=new maplibregl.Map({container:'map',style,center:[-60.1897,46.1519],zoom:15.3,pitch:40,bearing:-20,maxPitch:70,attributionControl:{compact:false}})
+window.__m3d=map
+window.__m3dReady=new Promise(res=>map.once('load',()=>res(map)))
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-left')
+const yearSel=$=>document.querySelector($)
+const popup=new maplibregl.Popup({closeButton:false,offset:12})
+map.on('mousemove',e=>{
+ const fs=map.queryRenderedFeatures(e.point,{layers:['hit-ext']})
+ map.getCanvas().style.cursor=fs.length?'pointer':''
+ if(!fs.length){popup.remove();return}
+ const p=fs[0].properties
+ popup.setLngLat(e.lngLat).setHTML('<b>'+esc(p.name)+'</b><br><small>'+esc(p.group)+(p.h?' · height ≈ '+p.h+' m':'')+'<br>'+esc(p.key)+'</small>').addTo(map)
+})
+map.on('mouseleave',()=>{popup.remove();map.getCanvas().style.cursor=''})
+yearSel('#view3d').onclick=()=>map.easeTo({pitch:58,bearing:-32,zoom:15.6,duration:900})
+yearSel('#viewTop').onclick=()=>map.easeTo({pitch:0,bearing:0,duration:900})
+const sel=yearSel('#zoneYear')
+sel.innerHTML=Array.from({length:14},(_,i)=>1987+i).map(y=>'<option'+(y===1994?' selected':'')+'>'+y+'</option>').join('')
+sel.onchange=()=>{const y=+sel.value;map.getSource('zones').setData(zonesFor(y));yearSel('#title').textContent='SYDNEY STEEL · '+y+' · 3D PREVIEW'}
+yearSel('#legend').innerHTML=[['Plant roofs','#fc985c'],['Chimneys','#e94732'],['Tanks','#177e89'],['Substations','#8465bb'],['Cranes','#b45e19'],['Conveyors','#5c6575'],['Embankments','#af8c54'],['Rail','#b2bfce'],['Streets','#53606a'],['Water','#123448'],['Works zones','#91796c'],['Ground','#4b453e']].map(([t,c])=>'<i style="background:'+c+'"></i><span>'+t+'</span>').join('')
+window.__3dStats={
+ roofs:site.filter(f=>f.properties.group==='Buildings').length,
+ pins:site.filter(f=>f.properties.group==='Structure pins').length,
+ chimneys:site.filter(f=>f.properties.group==='Stacks').length,
+ tanks:site.filter(f=>f.properties.group==='Tanks').length,
+ rail:site.filter(f=>f.properties.group==='Rail').length,
+ zones:zonesFor(1994).features.length
+}
+const bboxOf=fc=>{let w=Infinity,s=Infinity,e=-Infinity,n=-Infinity
+ const walk=a=>{if(typeof a[0]==='number'){w=Math.min(w,a[0]);e=Math.max(e,a[0]);s=Math.min(s,a[1]);n=Math.max(n,a[1])}else a.forEach(walk)}
+ for(const f of fc.features)walk(f.geometry.coordinates)
+ return [[w,s],[e,n]]}
+window.__3dBounds=bboxOf({type:'FeatureCollection',features:[...plantFC.features,...zonesFor(1994).features]})
+// Manual framing: MapLibre v5 fitBounds can throw on tilted maps, so pick center and zoom directly.
+window.__frame3d=(m,b,pad=90)=>{
+ const [[w,s],[e,n]]=b,c=[(w+e)/2,(s+n)/2]
+ const vw=window.innerWidth-pad*2,vh=window.innerHeight-pad*2
+ const z=Math.min(16,Math.max(12.5,Math.min(Math.log2(156543.03*vw/((e-w)*111320)),Math.log2(156543.03*vh/((n-s)*111320))))-0.6)
+ m.jumpTo({center:c,zoom:z})
+}
+</script>
+</body></html>

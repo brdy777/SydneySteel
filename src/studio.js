@@ -127,6 +127,7 @@ function select(f){focusedPhoto=null;selection=f;detail();draw()}
 $('zoom').innerHTML=btn('zin','plus','Zoom in')+btn('zout','minus','Zoom out')+btn('reset','locate-fixed','Frame project')
 click('zin',()=>map.zoomIn());click('zout',()=>map.zoomOut());click('reset',()=>go(workspaces[project].focus))
 click('clear',()=>select(null));click('files',()=>window.desk?desk.reveal():tell('Open SydneySteel in File Explorer'))
+click('open3d',()=>window.desk?desk.open3d():window.open('preview3d.html','_blank'))
 map.on('click',e=>{if(compare&&ref&&(ref.startsWith('v')||imgs[ref]?.naturalWidth)&&e.containerPoint.x>paper.clientWidth*$('split').value/100)return tell('Inspect the left side. Drag the divider to reveal more.');if(pickPhoto(e.containerPoint))return;select(picked(e.containerPoint.x,e.containerPoint.y))})
 function secondary(p){p.innerHTML='Loading…'}
 change(1994)

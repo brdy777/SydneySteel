@@ -9,6 +9,7 @@ function start(){
   win.webContents.setWindowOpenHandler(({url})=>{if(url.startsWith('https://'))shell.openExternal(url);else if(url.startsWith('file:')){let file=require('url').fileURLToPath(url);if(file.startsWith(path.join(root,'assets')+path.sep)&&/\.(pdf|png|jpg)$/i.test(file))shell.openPath(file)}return {action:'deny'}})
   win.webContents.on('will-navigate',e=>e.preventDefault())
   ipcMain.on('reveal',()=>shell.openPath(root))
+  ipcMain.on('open3d',()=>shell.openPath(path.join(root,'preview3d.html')))
   win.maximize();win.show();win.loadFile(path.join(root,'studio.html'))
   let timer
   watcher=fs.watch(path.join(root,'src'),()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!win.isDestroyed())win.webContents.reloadIgnoringCache()},900)})

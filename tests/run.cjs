@@ -4,7 +4,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  process.chdir(process.env.ATLAS_PREVIEWS||path.join(root,'previews'))
  const b=await chromium.launch({channel:'chrome',headless:true})
  try{
- for(const test of ['viewer','timeline','views','streets']){
+ for(const test of ['viewer','timeline','views','streets','three']){
  const p=await b.newPage({viewport:{width:1280,height:688}})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
