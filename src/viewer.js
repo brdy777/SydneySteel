@@ -1,7 +1,7 @@
 'use strict'
 $('tools').innerHTML=btn('compare','columns-2','Compare maps and imagery','Compare')+btn('dark','moon','Light / dark map')+btn('focusMode','maximize','Focus map')
 click('focusMode',()=>{grid.classList.toggle('focus');applyLayout();icons()})
-const fc=features=>JSON.stringify({type:'FeatureCollection',features})
+const fc=features=>JSON.stringify({type:'FeatureCollection',viewingYear:year,streetEvidence:streetDate(),features})
 function download(name,items){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fc(items)],{type:'application/geo+json'}));a.download=name+'.geojson';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }

@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),str=x=>String(x??''),esc=x=>str(x).repla
 const map=L.map('map',{zoomControl:false,attributionControl:false,zoomAnimation:false,fadeAnimation:false,inertia:true,preferCanvas:true,minZoom:12,maxZoom:20,doubleClickZoom:false}).setView([46.1519,-60.1897],15)
 const scope=[[46.14,-60.20900748],[46.166,-60.16999252]],now=new Date().getFullYear()
 const layers={'Water':'#74baca','Trees':'#91b699','Ground':'#caa876','Works areas':'#b27639','Survey zones':'#deaf46','Streets':'#c1bbb0','Power':'#9478ba','Rail':'#515364','Docks':'#926957','ML roofs':'#9d9b91','Buildings':'#cc673d','Points':'#9c8879','Industry':'#975435','Stacks':'#e94732','Survey pins':'#a47823'}
-const src={NT:'NRCan · 011K01, edition 4.6 · 1988–96',NS:'Nova Scotia · mixed capture dates',MS:'Microsoft · machine extraction, 2019 file',SLR:'SLR · drawing 1 · 2008',1900:'Plan of Sydney · 1900',1955:'Sydney · 1952–57',1978:'Street map · 1978',PROJECT:'Project reconstruction'}
+const src={1934:'Beaton Institute · bi-map-216',AIR:'Service Nova Scotia · 2006 imagery',NT:'NRCan · 011K01, edition 4.6 · 1988–96',NS:'Nova Scotia · mixed capture dates',MS:'Microsoft · machine extraction, 2019 file',SLR:'SLR · drawing 1 · 2008',1900:'Plan of Sydney · 1900',1955:'Sydney · 1952–57',1978:'Street map · 1978',PROJECT:'Project reconstruction'}
 const secondaryRoutes={'Culverts':'#5499a6','Paths':'#b09979','Driveways':'#d4cdbf'}
 Object.assign(layers,secondaryRoutes)
 for(const {properties:p} of modern.features){
@@ -17,27 +17,71 @@ let year=1994,mode='asof',theme='paper',labels=true,disabled=new Set(['Points',.
 const paper=$('paper'),c=paper.getContext('2d'),cache=new WeakMap(),imgs={}
 for(let [k,u] of Object.entries({map94:'period.png',air06:'ortho2.jpg',air24:'ortho.jpg',site08:'plan.png'})){let im=new Image();im.onload=draw;im.src='assets/'+u;imgs[k]=im}
 const names={map94:'1994 map',air06:'2006 aerial',air24:'2024 aerial',site08:'2008 survey'}
-const periodData={1900:early.features.filter(f=>f.properties.src==='1900'),1955:early.features.filter(f=>f.properties.src==='1955'),1978:early.features.filter(f=>f.properties.src==='1978'),1994:historic.features,2006:after.features,2024:modern.features.concat(detected.features)}
+// Replace the early sketch roads. Each sheet is an independent observation.
+const periodData={1934:beatonAtlas.features,1994:historic.features,2006:after.features,2024:modern.features.concat(detected.features)}
+contextAtlas[1934]=beatonAtlas.context
+for(const y of [1900,1955,1978]){
+ const other=early.features.filter(f=>f.properties.src===String(y)&&f.properties.group!=='Streets')
+ periodData[y]=other.concat(streetAtlas.lines.filter(f=>f.properties.sheets.includes(y)))
+}
+const streetSheets={1900:'1900',1934:'1934',1955:'1952–57',1978:'1978',1994:'1988–96',2006:'2006',2024:'mixed modern dates'}
+const roadsBySheet={},otherBySheet={}
 let showBase=localStorage.showBase!=='off'
 for(const y in terrainAtlas)periodData[y]=periodData[y].filter(f=>f.properties.group!=='Water').concat(terrainAtlas[y])
 for(const y in contextAtlas)contextAtlas[y]=contextAtlas[y].filter(f=>typeof f!=='string')
+for(const [y,records] of Object.entries(periodData)){
+ roadsBySheet[y]=records.filter(f=>f.properties.group==='Streets')
+ otherBySheet[y]=records.filter(f=>f.properties.group!=='Streets')
+}
+// A later base selected for imagery or plant history must never supply future streets.
+function annualStreets(y){return mode==='strict'||(mode==='dated'&&y<2024)}
+function streetSheet(y){
+ if(annualStreets(y))return [1900,1934,1978,2006].includes(y)?y:0
+ if(y>=2024)return 2024
+ if(y>=2006)return 2006
+ if(y===2005)return 0
+ if(y>=1994)return 1994
+ if(y>=1978)return 1978
+ if(y>=1952)return 1955
+ return y>=1934?1934:1900
+}
+function recordsFor(base,y,comparison=false){
+ const sheet=comparison?base:streetSheet(y)
+ const records=(otherBySheet[base]||[]).concat(roadsBySheet[sheet]||[])
+ if(y<2005||y>=2024)return records
+ // VALDATE records a source observation. CREDATE is an administrative date.
+ const exact=annualStreets(y)&&!comparison
+ const extra=censusRoads.features.filter(({properties:p})=>
+  (exact?p.validYear===y:p.validYear<=y)&&!(sheet===2006&&p.overlapsAir))
+ return records.concat(extra)
+}
+function streetDate(){
+ const sheet=streetSheet(year)
+ if(year>=2005&&year<=2013&&(annualStreets(year)||year===2005))return year+' · partial coverage'
+ if(!sheet)return 'no dated coverage'
+ if(sheet===2006)return '2005–'+Math.min(year,2013)+' · partial reference'
+ if(sheet===2024)return streetSheets[sheet]
+ const annual=[1900,1934,1978].includes(sheet)&&year===sheet
+ return streetSheets[sheet]+(annual?' · mapped':' · reference only')
+}
+function layerEnabled(g){return !disabled.has(g)&&(!(g in secondaryRoutes)||!disabled.has('Streets'))}
 function baseFor(y){return showBase&&mode!=='strict'?(contextAtlas[y]||[]):[]}
 function choose(){
  const keys=Object.keys(periodData).map(Number).sort((a,b)=>a-b)
- if(mode==='strict')return year>=1952&&year<=1957?1955:[1900,1978,1994,2006].includes(year)?year:0
+ if(mode==='strict')return year>=1952&&year<=1957?1955:[1900,1934,1978,1994,2006].includes(year)?year:0
  if(year>=1987&&year<=2001)return 1994
  // The modern composite is never a substitute for historical evidence.
  if(year>=2024)return 2024
  if(year>=1952&&year<=1957)return 1955
- if(mode==='asof')return keys.filter(k=>k<=year).at(-1)
+ if(mode==='asof'||mode==='dated')return keys.filter(k=>k<=year).at(-1)
  keys.pop()
  return keys.reduce((a,b)=>Math.abs(year-a)<=Math.abs(year-b)?a:b)
 }
 function rebuild(){
  era=choose()
- let arr=[...baseFor(era),...worksFor(year),...(periodData[era]||[]),...(pins||year===2008?survey.features:[]),...datedFeatures.filter(f=>year>=f.properties.from&&year<=f.properties.to)]
+ let arr=[...baseFor(era),...worksFor(year),...recordsFor(era,year),...(pins||year===2008?survey.features:[]),...datedFeatures.filter(f=>year>=f.properties.from&&year<=f.properties.to)]
  counts={};for(const f of arr)counts[f.properties.group]=(counts[f.properties.group]||0)+1
- visible=arr.filter(f=>!disabled.has(f.properties.group)).sort((u,v)=>order[u.properties.group]-order[v.properties.group])
+ visible=arr.filter(f=>layerEnabled(f.properties.group)).sort((u,v)=>order[u.properties.group]-order[v.properties.group])
  if(selection&&!visible.includes(selection))selection=null
  draw()
 }
@@ -163,7 +207,7 @@ function paint(rightSide=false){
  if(labels){
  const label=(s,x,y,r=12)=>text.unshift([s,[x,y],r])
  if(era===1994||era===2024||era===2006){label('W H I T N E Y   P I E R',46.158,-60.1796);label('S Y D N E Y   H A R B O U R',46.156,-60.207,11);label('D O W N T O W N',46.1375,-60.1955,12);label('A S H B Y',46.139,-60.173);label('S Y D N E Y   R I V E R',46.1,-60.221)
- if(z>=14){label(era===1994?'STEEL MILL':era===2006?'CLEARED WORKS':'HARBOURSIDE',46.1495,-60.1863,13);label(era===1994?'High dump':'Former high dump',46.154,-60.199);label(era!==2024?'Muggah Creek':'Open Hearth Park',46.145,-60.1888);if(!disabled.has('Streets')&&era!==2024)label('Victoria Road',46.1563,-60.184,10)}
+ if(z>=14){label(era===1994?'STEEL MILL':era===2006?'CLEARED WORKS':'HARBOURSIDE',46.1495,-60.1863,13);label(era===1994?'High dump':'Former high dump',46.154,-60.199);label(era!==2024?'Muggah Creek':'Open Hearth Park',46.145,-60.1888)}
  }else if(era){for(let f of visible)if(f.properties.src===String(era)&&!['Water','Streets'].includes(f.properties.group))text.push([f.properties.name,prepare(f).center,11])}
  if(z>=16&&era===1994){
  for(let [f,v] of stack){

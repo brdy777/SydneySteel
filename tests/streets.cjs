@@ -39,6 +39,7 @@ module.exports=async p=>{
   const note='Source year '+r.n
   assert.equal(r.era,r.n,note)
   assert.deepEqual(r.invalid,[],note+' has off-sheet or context roads')
+  if(r.n<1987)assert.equal(r.count,({1900:50,1934:37,1955:150,1978:152})[r.n],note)
   if(r.n<1987)assert.deepEqual(r.sources,['ST'],note)
   if(r.n===1994)assert.deepEqual(r.sources,['NT'],note)
   if(r.n===2006)assert(r.sources.includes('AIR')&&r.sources.every(s=>['AIR','RN'].includes(s)),note)
@@ -58,15 +59,32 @@ module.exports=async p=>{
    const startYear=year,initialMode=mode
    for(const policy of Array.from($('mode').options,o=>o.value)){
     mode=policy
-    const allowed=new Set([1900,1934,1978,1994,2006])
+    const annual=new Set([1900,1934,1978,2005,2006,2007,2008,2009,2010,2011,2012,2013])
     for(year=1900;year<=now;year++){
      rebuild()
      const roads=visible.filter(f=>f.properties.group==='Streets')
-     const extra=roads.find(({properties:q})=>q.context||q.src==='NS'&&(era!==2024||year<2024)||q.src==='ST'&&!q.sheets.includes(era)||q.src==='NT'&&era!==1994||q.src==='RN'&&(era!==2006||q.from>year||q.to<year))
+     // The nearest base and the 1987 plant view may use a different sheet than streets.
+     const strict=mode==='strict'||(mode==='dated'&&year<2024)
+     const archive=year<1934?1900:year<1952?1934:year<1978?1955:1978
+     const extra=roads.find(({properties:q})=>{
+      if(q.context)return true
+      switch(q.src){
+       case 'ST':return year>=1994||!q.sheets.includes(strict?year:archive)
+       case 'NT':return strict||year<1994||year>=2005
+       case 'AIR':return year<2006||year>=2024||strict&&year!==2006
+       case 'RN':return q.validYear>year||strict&&q.validYear!==year||year>=2024
+       case 'NS':return strict||year<2024
+       default:return true
+      }
+     })
+     const expectedRN=censusRoads.features.filter(({properties:q})=>year<2024&&
+      (strict?q.validYear===year:q.validYear<=year)&&
+      !(q.overlapsAir&&(strict?year===2006:year>=2006))).length
+     if(roads.filter(f=>f.properties.src==='RN').length!==expectedRN)failures.push([key,policy,year,'dated segments'])
      if(extra)failures.push([key,policy,year,era,extra.properties.key])
-     if(mode==='strict'&&!allowed.has(year)&&!(year>=1952&&year<=1957)&&roads.length)failures.push([key,policy,year,'unmatched'])
-     if(mode!=='strict'&&!roads.length)failures.push([key,policy,year,'empty'])
-     if(mode==='asof'&&year<era&&!(year>=1952&&era===1955)&&!(year>=1987&&era===1994))failures.push([key,policy,year,'future map'])
+     if(strict&&annual.has(year)!==Boolean(roads.length))failures.push([key,policy,year,'unmatched'])
+     if(!strict&&!roads.length)failures.push([key,policy,year,'empty'])
+     if((mode==='asof'||mode==='dated')&&year<era&&!(year>=1952&&era===1955)&&!(year>=1987&&era===1994))failures.push([key,policy,year,'future map'])
      if(mode!=='strict'&&year>=1987&&year<=2000&&era!==1994)failures.push([key,policy,year,'plant'])
      checked++
     }
@@ -78,6 +96,23 @@ module.exports=async p=>{
  })
  assert.deepEqual(summary.failures,[])
  console.log('Street source checks',summary.checked)
+
+ // Check the actual UX, including the distinction between unknown and absent.
+ await p.evaluate(()=>{switchProject('city');change(1934)})
+ assert.equal(await p.inputValue('#mode'),'dated')
+ assert.equal(await p.getAttribute('#hero','src'),'assets/beaton1934.jpg')
+ assert.match(await p.innerText('#badge'),/1934 · mapped/)
+ await p.evaluate(()=>change(1955))
+ assert.equal(await p.evaluate(()=>counts.Streets||0),0)
+ await p.click('#referenceStreets')
+ assert.equal(await p.evaluate(()=>counts.Streets),150)
+ assert.match(await p.innerText('#badge'),/1952–57 · reference only/)
+ await p.selectOption('#mode','dated')
+ await p.evaluate(()=>change(2007))
+ const exported=await p.evaluate(()=>JSON.parse(fc(visible.filter(f=>f.properties.group==='Streets'))))
+ assert.equal(exported.viewingYear,2007)
+ assert.equal(exported.features.length,1261)
+ assert(exported.features.every(f=>f.properties.validYear===2007))
 
  // Migrate an old saved project without promoting its modern context roads.
  await p.evaluate(()=>{

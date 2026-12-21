@@ -8,7 +8,7 @@ let tab='Layers',timer,playing,last=1994
 function tell(t){clearTimeout(timer);$('toast').textContent=t;timer=setTimeout(()=>$('toast').textContent='',3800)}
 function dialog(t,s,wide=false){$('title').textContent=t;$('body').innerHTML=s;$('modal').classList.toggle('wide',wide);$('modal').showModal();icons()}
 click('close',()=>$('modal').close())
-const stops=[...new Set([1900,1955,1978,1979,1987,1988,1989,1994,1998,2000,2006,2008,2024,now])]
+const stops=[...new Set([1900,1934,1955,1978,1979,1987,1988,1989,1994,1998,2000,2006,2008,2024,now])]
 let shortRange=false
 const slider=$('slider')
 $('year').insertAdjacentHTML('afterend',btn('stepBack','chevron-left','Previous year')+'<input id=timeYear aria-label="Enter year" maxlength=4 inputmode=numeric>'+btn('stepForward','chevron-right','Next year')+'<button id=rangeYears title="Switch between the plant years and full timeline"></button>')
@@ -43,7 +43,23 @@ $('timeYear').onchange=e=>{let n=Number(e.target.value);if(Number.isInteger(n)&&
 $('timeYear').onkeydown=e=>{if(e.key==='Enter')e.target.blur();if(e.key==='Escape'){syncYear();e.target.blur()}}
 new ResizeObserver(timelineMarks).observe(slider)
 timelineMarks()
-const eraTitle=()=>({1900:'1900 · harbour & town',1955:'1952–57 · Sydney',1978:'1978 · street plan',1994:'1988–96 · federal survey',2006:'2006 · cleared site',2024:'Modern · mixed dates'}[era]||'No annual survey')
+const eraTitle=()=>({1900:'1900 · harbour & town',1934:'1934 · illustrated plan',1955:'1952–57 · Sydney',1978:'1978 · street plan',1994:'1988–96 · federal survey',2006:'2006 · cleared site',2024:'Modern · mixed dates'}[era]||'No annual survey')
+function openStreetSources(right=false){
+ if(playing)$('play').click()
+ const y=right?Number(ref.slice(1)):year
+ const sheet=right?y:streetSheet(y)
+ const records=recordsFor(right?y:era,y,right)
+ const selected=right?null:selection?.properties.key
+ const title=(right?'Right · ':'')+y
+ if(records.some(f=>f.properties.group==='Streets')){
+  StreetSources.open({title,records,sheet,selected,message:disabled.has('Streets')?'The street layer is hidden on the map. Showing its source records here.':''})
+  return
+ }
+ // Keep an undated year empty on the map. A reference here never changes the timeline.
+ const reference=[2024,2006,1994,1978,1955,1934,1900].find(k=>k<=y||(k===1955&&y>=1952))
+ StreetSources.open({title,records:recordsFor(reference,reference,true),sheet:reference,
+  message:'No streets are documented specifically for '+y+' in this view. The layout below is for reference only. It is not drawn on your map.'})
+}
 function change(y){
  year=Math.round(Math.max(1900,Math.min(now,+y)))
  if(shortRange&&(year<1987||year>2000)){shortRange=false;timelineMarks()}
@@ -55,8 +71,13 @@ function change(y){
  if(year===1979||planOn&&year>=1987&&year<=2000&&mode!=='strict')$('badge').innerHTML+='<br>1979 layout · approximate'
  if(year>=1987&&year<=2000&&mode!=='strict')$('badge').innerHTML+=' · 2006 zones'
  if(baseFor(era).length)$('badge').innerHTML+='<br>1988–96 reference · outer shore only'
- $('credit').textContent=era===1994?'Natural Resources Canada · NTDB 011K01':era===2006?'Service Nova Scotia · 2006 imagery':era===2024?'Nova Scotia OGL · Microsoft ODbL':era?'Nova Scotia Archives · manual interpretation':'Source-year filter'
+ const splitMaps=compare&&ref.startsWith('v')
+ $('badge').insertAdjacentHTML('beforeend','<div class="ss-row"><span>Streets · '+(disabled.has('Streets')?'hidden':streetDate())+'</span><button id="streetSource">'+(splitMaps?'Left sources':'Street sources')+'</button>'+(splitMaps?'<button id="rightSource">Right sources</button>':'')+'</div>')
+ click('streetSource',()=>openStreetSources())
+ if(splitMaps)click('rightSource',()=>openStreetSources(true))
+ $('credit').textContent=era===1934?'Beaton Institute · bi-map-216':era===1994?'Natural Resources Canada · NTDB 011K01':era===2006?'Service Nova Scotia · 2006 imagery':era===2024?'Nova Scotia OGL · Microsoft ODbL':era?'Nova Scotia Archives · manual interpretation':'Source-year filter'
 
+ if(visible.some(f=>f.properties.src==='RN'))$('credit').textContent+=' · NRCan CanVec'
  pane();detail();icons()
 }
 function frameZoom(z){
@@ -105,16 +126,27 @@ function pane(){
 function detail(){
  let p=$('detail')
  if(!selection){
- let isSteel=era===1994&&project==='steel',photo=isSteel?'m41.jpg':({1994:'North.jpg',1900:'1265.jpg',1955:'1639.jpg',1978:'1966.jpg',2006:'ortho2.jpg',2024:'North.jpg'}[era]||'legend.png')
+ let isSteel=era===1994&&project==='steel',photo=isSteel?'m41.jpg':({1994:'period.png',1934:'beaton1934.jpg',1900:'1265.jpg',1955:'1639.jpg',1978:'1966.jpg',2006:'ortho2.jpg',2024:'North.jpg'}[era]||'legend.png')
  p.innerHTML='<img class=hero id=hero src="assets/'+photo+'"><small>'+(isSteel?'Museum M41 · undated aerial':'Reference material')+'</small><h2>'+(isSteel?'Sydney Steel':eraTitle())+'</h2><span class=tag>'+(isSteel?'MIXED SURVEY YEARS':'PARTIAL COVERAGE')+'</span><p>'+(isSteel?'The main mill is mapped as one connected outline. Select a roof, stack or track to inspect the record.':era===2024?'Building detections are older than some roads. Check the source before dating a feature.':'The printed shoreline is approximate. Lighter outer water is reference geography. Their date may differ from this view.')+'</p>'+line('Selected year',year)+line('Source',eraTitle())+(isSteel?line('Plant area records',historic.features.filter(f=>f.properties.site).length)+line('Chimneys in study area',29):'')+row('inspectSource','scan','Compare evidence')+'<div id=extra></div>'
  click('inspectSource',()=>openTab('Evidence'));click('hero',()=>viewByFile(photo))
  }else{
  const f=selection,pv=f.properties,v=prepare(f)
- p.innerHTML='<span class=tag>'+esc(pv.group)+'</span><h2>'+esc(pv.name)+'</h2><p>'+esc(pv.note||'Source geometry. Operating dates and individual functions require corroboration.')+'</p>'+line('Source',pv.source||src[pv.src])+(pv.src==='NT'&&streetAtlas.names?.[pv.key]?line('Possible modern name',streetAtlas.names[pv.key]):'')+line('Reference',pv.key)+line('Geometry',f.geometry.type)+(!v.point?line(v.poly?'Mapped area':'Length',Math.round(v.poly?v.area:v.length).toLocaleString()+(v.poly?' m²':' m')):'')+line('Centre',v.center.map(x=>x.toFixed(5)).join(', '))+row('focus','focus','Show surroundings')+row('closeView','zoom-in','Close-up')+'<div id=extra></div>'
+ p.innerHTML='<span class=tag>'+esc(pv.group)+'</span><h2>'+esc(pv.name)+'</h2><p>'+esc(pv.note||'Source geometry. Operating dates and individual functions require corroboration.')+'</p>'+(pv.group==='Streets'?line('Street evidence',pv.validDate||(pv.src==='AIR'?'2006 imagery':streetDate())):'')+line('Source',pv.source||src[pv.src])+(pv.src==='NT'&&streetAtlas.names?.[pv.key]?line('Possible modern name',streetAtlas.names[pv.key]):'')+line('Reference',pv.key)+line('Geometry',f.geometry.type)+(!v.point?line(v.poly?'Mapped area':'Length',Math.round(v.poly?v.area:v.length).toLocaleString()+(v.poly?' m²':' m')):'')+line('Centre',v.center.map(x=>x.toFixed(5)).join(', '))+row('focus','focus','Show surroundings')+row('closeView','zoom-in','Close-up')+'<div id=extra></div>'
  click('focus',()=>fly(f));click('closeView',()=>fly(f,true))
  }
  if(typeof extendDetail==='function')extendDetail()
  if(!selection&&typeof library!=='undefined'&&typeof go==='function')plantPanel(p)
+ if(!selection||selection.properties.group==='Streets'){
+  const missing=annualStreets(year)&&!counts.Streets
+  const summary=document.createElement('section')
+  summary.className='street-summary'
+  summary.innerHTML='<small>'+year+' · '+(disabled.has('Streets')?'Streets hidden':streetDate())+'</small>'+
+   row('streetOriginal','map','Street sources',counts.Streets?.toLocaleString()||'')+
+   (missing?'<small>No street records dated specifically to '+year+'. Coverage is incomplete.</small>'+row('referenceStreets','layers','Show period reference'):'')
+  p.prepend(summary)
+  click('streetOriginal',()=>openStreetSources())
+  if(missing)click('referenceStreets',()=>{$('mode').value=mode='asof';disabled.delete('Streets');change(year)})
+ }
  icons()
 }
 function fly(f,close=false){

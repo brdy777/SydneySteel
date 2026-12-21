@@ -10,6 +10,7 @@ for(let n of [41,13,34,36,37,6,23,31,49,70,72,...Array.from({length:72},(_,i)=>i
 for(let k of ['North','North2'])addAsset('Harbourside · '+k,k+'.jpg','Aerial views','Build Nova Scotia · looking north after redevelopment. Capture date unverified.','https://buildns.ca/projects/harbourside-commercial-park/photo-gallery/')
 for(let [k,u] of Object.entries({map94:'period.png',air06:'ortho2.jpg',air24:'ortho.jpg',site08:'plan.png'}))
  addAsset(names[k],u,'Registered sheets',({map94:'NRCan 11 K/1, edition 6. Published 2001. General detail 1994, roads 1996, boundaries and names 2000.',site08:'SLR • general registration only. Four control matches, two road checks within about 13–17 m. A tentative bay match misses by 56 m.',air06:'Service Nova Scotia · 1:2,000. Provincial index lists 2006 across 12 tiles.',air24:'Service Nova Scotia · 1:10,000. Four index sheets dated 2024.'})[k],k==='map94'?federal:k==='site08'?catalog[3].URL:geo+'BASE_NSODB_'+(k==='air06'?'2':'10')+'k_WM84/MapServer',k)
+addAsset('1934 · Illustrated Sydney plan','beaton1934.jpg','City archive','Beaton Institute · bi-map-216 · August 1934',StreetSources.plans[1934].url)
 for(let [id,t] of [[1265,'1900 · Plan of Sydney'],[1361,'1916 · South Charlotte Street'],[1639,'1952–57 · City of Sydney'],[1966,'1978 · Street map'],[1276,'1900 · Coke works design']])addAsset(t,id===1276?'plan.jpg':id+'.jpg','City archive','Nova Scotia Archives · original sheet orientation. Check the cartouche and update dates.','https://archives.novascotia.ca/maps/archives/?ID='+id)
 addAsset('2008 · SLR drawing 1','survey.png','Engineering','Original sheet orientation. Blue building symbols reflect the post-closure survey.',catalog[3].URL)
 addAsset('1994 · Map source dates','legend.png','Engineering','NRCan printed source note · see date exceptions.',federal)
@@ -83,7 +84,17 @@ function extendDetail(){
  if(p.zone)click('areaText',()=>viewByFile('CBCL1999.pdf'))
  pictureRows(a,p.photos);return
  }
- let files=p?.src==='SLR'?['survey.png']:p?.src==='NT'?(p.group==='Stacks'?['m34.jpg','m23.jpg','period.png']:p.group==='Rail'?['m36.jpg','m41.jpg','period.png']:['period.png','m41.jpg','m49.jpg']):era===1994?['m34.jpg','m36.jpg','period.png']:era===2006?['ortho2.jpg','survey.png']:era===2024?['North.jpg','ortho.jpg']:era?[{1900:'1265.jpg',1955:'1639.jpg',1978:'1966.jpg'}[era]]:[]
+ if(p?.group==='Streets'){
+  const item=StreetSources.source(p,streetSheet(year))
+  a.replaceChildren()
+  if(item.file){
+   a.innerHTML=row('originalScan','scan','Open original layout')
+   click('originalScan',()=>viewByFile(item.file))
+  }
+  return
+ }
+ const evidenceEra=era
+ let files=p?.src==='RN'?[]:p?.src==='SLR'?['survey.png']:p?.src==='NT'?(p.group==='Stacks'?['m34.jpg','m23.jpg','period.png']:p.group==='Rail'?['m36.jpg','m41.jpg','period.png']:['period.png','m41.jpg','m49.jpg']):era===1994?['m34.jpg','m36.jpg','period.png']:evidenceEra===2006?['ortho2.jpg','survey.png']:evidenceEra===2024?['North.jpg','ortho.jpg']:evidenceEra?[{1900:'1265.jpg',1934:'beaton1934.jpg',1955:'1639.jpg',1978:'1966.jpg'}[evidenceEra]]:[]
  a.innerHTML='<h4>Context · verify matches</h4>'+files.map((n,i)=>'<button class=row id=related'+i+'><img width=54 height=36 style="object-fit:cover" src="assets/'+n+'">'+esc(library.find(t=>t.file===n)?.name)+'</button>').join('')
  files.forEach((n,i)=>click('related'+i,()=>viewByFile(n)))
 }

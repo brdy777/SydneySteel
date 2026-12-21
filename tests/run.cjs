@@ -6,7 +6,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  process.chdir(output)
  const b=await chromium.launch({channel:'chrome',headless:true})
  try{
- for(const test of ['viewer','timeline','views','streets','three']){
+ for(const test of ['viewer','timeline','views','streets','sources','three']){
  const p=await b.newPage({viewport:{width:1280,height:688}})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))

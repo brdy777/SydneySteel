@@ -16,7 +16,9 @@ function switchProject(key){
  project=key;localStorage.atlasProject=key;document.title='Sydney Atlas • '+workspaces[key].title+' • Reconstruction Studio'
  const d=workspaces[key],s=JSON.parse(localStorage.getItem('workspace.'+key)||'{}')
  projectPicker.innerHTML=ic(d.icon)+' '+d.title+ic('chevron-down')
- mode=s.mode==='strict'||s.roadVersion===2?s.mode:'asof';$('mode').value=mode;restyle();disabled=new Set(s.disabled||['Points']);if(!s.roadVersion)for(let g in secondaryRoutes)disabled.add(g);labels=s.labels??true;pins=!!s.pins
+ const defaultMode=key==='city'?'dated':'asof'
+ mode=s.mode==='strict'||(s.roadVersion===2&&['dated','asof','nearest'].includes(s.mode))?s.mode:defaultMode
+ $('mode').value=mode;restyle();disabled=new Set(s.disabled||['Points']);if(!s.roadVersion)for(let g in secondaryRoutes)disabled.add(g);labels=s.labels??true;pins=!!s.pins
  ref=s.ref||'';compare=!!s.compare;alpha=s.alpha??.54;photoMode=s.photoMode||'off';showHeritage=s.showHeritage??false
  $('split').value=s.split??50;$('split').hidden=$('divider').hidden=!(compare&&ref);$('divider').style.left=$('split').value+'%'
  $('filter').value='';$('collection').value=s.group||d.collection;renderCards()
