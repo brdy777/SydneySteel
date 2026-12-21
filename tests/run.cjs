@@ -1,7 +1,9 @@
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),path=require('node:path')
 ;(async()=>{
  const root=path.join(__dirname,'..')
- process.chdir(process.env.ATLAS_PREVIEWS||path.join(root,'previews'))
+ const output=process.env.ATLAS_PREVIEWS||path.join(root,process.argv.includes('--refresh-previews')?'previews':'.test-previews')
+ require('node:fs').mkdirSync(output,{recursive:true})
+ process.chdir(output)
  const b=await chromium.launch({channel:'chrome',headless:true})
  try{
  for(const test of ['viewer','timeline','views','streets','three']){

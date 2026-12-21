@@ -5,7 +5,8 @@
   "main": "desktop.cjs",
   "scripts": {
     "start": "electron .",
-    "test": "node tests/run.cjs"
+    "test": "node tests/run.cjs",
+    "previews": "node tests/run.cjs --refresh-previews"
   },
   "devDependencies": {
     "electron": "45.8.2",
