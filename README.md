@@ -1,5 +1,7 @@
 # Sydney Atlas
 
+**[Open Sydney Atlas](https://brdy777.github.io/SydneySteel/)** · [Explore the 3D steel plant](https://brdy777.github.io/SydneySteel/preview3d.html)
+
 Sydney Atlas is an interactive historical map of **Sydney, Cape Breton, Nova Scotia**. Explore the city and its steelworks from 1900 to the present. Trace a street back to an original plan, compare the mill site before and after closure, or follow the rail lines from the harbour into the plant.
 
 ![Sydney Atlas with the 1994 steelworks on the left, the 2006 site on the right and the Inspector open](previews/Compare.png)
@@ -8,7 +10,7 @@ Sydney Atlas is an interactive historical map of **Sydney, Cape Breton, Nova Sco
 
 ## Open the atlas
 
-Download and extract the repository or clone it, then **open `index.html` in Chrome**. Keep the folders together. The atlas opens locally without a server, build step or Python installation.
+Use the links above to explore the atlas in your browser. For an offline copy, [download the published branch](https://github.com/brdy777/SydneySteel/archive/refs/heads/3d-steelplant.zip), extract it and **open `index.html` in Chrome**. Keep the folders together. The atlas opens locally without a server, build step or Python installation.
 
 **On Windows**, if your copy includes `runtime/Sydney Atlas.exe`, double-click it. The packaged runtime is excluded from Git. To run the Electron desktop app from a checkout, use Node.js 22.12 or later and npm in the project folder.
 
