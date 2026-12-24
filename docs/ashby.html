@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where did Hospital Street meet Whitney? · Sydney Atlas</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ecece5;color:#173737;font:15px/1.46 "Segoe UI",sans-serif}
+main{max-width:1190px;margin:auto;background:#fffdf6;min-height:100vh}
+header{padding:20px 26px 18px;background:#103939;color:white}
+.kicker{font-size:12px;color:#efd095;letter-spacing:2px;font-weight:700;text-transform:uppercase}
+h1{font:normal clamp(26px,3.1vw,37px) Georgia;margin:5px 0}
+header p{margin:4px 0;color:#dfefea}
+nav,footer{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 26px}
+label{cursor:pointer}input{accent-color:#006450}
+a{color:#005a59;text-underline-offset:3px}
+nav a{margin-left:auto}
+.dot,.box{display:inline-block;margin-right:6px;vertical-align:-1px;border:3px solid;border-radius:50%;width:13px;height:13px;color:#00715d}
+.box{color:#ba421a;border-radius:0}
+.row{display:grid;grid-template-columns:208px 1fr;border-top:1px solid #cfcec4}
+.info{padding:11px 10px 11px 24px;display:flex;flex-direction:column;justify-content:center}
+.info strong{font:22px Georgia;margin-bottom:3px}
+.info small{font-size:13px;color:#50615f}
+.info b{color:#006552;font-size:15px}
+.info em{color:#ab401e;font-style:normal;font-weight:600}
+canvas{display:block;width:100%;height:auto}
+.axis{position:relative;height:30px;background:#e4ebe5;font-size:13px;font-weight:600}
+.axis span{position:absolute;top:5px;transform:translateX(-50%);white-space:nowrap}
+.track{background:#f3eee2;align-self:center}
+footer{font-size:13px;color:#4a615e;border-top:1px solid #c7c9bf}
+footer p{margin:0}
+details{padding:12px 26px 20px;border-top:1px solid #c7c9bf}
+summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;margin-top:12px;width:100%;text-align:left}
+td,th{padding:5px;border-bottom:1px solid #ddd}
+@media(max-width:760px){
+.row{grid-template-columns:1fr}.info{flex-flow:row wrap;gap:5px 10px;align-items:center;justify-content:flex-start;padding:10px 12px}.info strong{font-size:18px;margin:0}
+nav,header,footer,details{padding:12px;gap:6px 12px}nav a{margin:0}.axis{font-size:11px}.axis span:first-child{left:10%!important}.axis span:last-child{left:90%!important}
+#axisLabel{display:none}body{font-size:14px}
+}
+</style>
+<main>
+<header><div class="kicker">Sydney Atlas　 /　 Ashby　 ·　 Whitney Avenue</div>
+<h1>Where did Hospital Street meet Whitney?</h1>
+<p id="lead"></p></header>
+<nav><span><i class="dot"></i>Hospital alignment</span><span><i class="box"></i>Farther crossing</span>
+<label><input type="checkbox" id="marks" checked> Show readings</label>
+<label><input type="checkbox" id="guide" checked> Modern guide</label>
+<a href="../alignment.html#ashby">Show branch on overlay ↗</a></nav>
+<div class="row"><div class="info" id="axisLabel">Along Whitney Ave</div>
+<div class="axis"><span style="left:8%">High St</span><span id="hospitalLabel">Hospital today</span><span style="left:92%">Center St</span></div></div>
+<section id="maps"></section>
+<footer><p>Each strip runs from High to Center at the same width. Only the two ends are aligned. The dashed line shows today’s position.
+The 1900 branch is unnamed. The undated blueprint carries a tentative 1905 annotation.</p>
+<p>Nova Scotia Archives · V7 240 and V7 239　 /　 Beaton Institute · bi-map-216　 /　 Nova Scotia Road Network · December 2026 snapshot</p></footer>
+<details><summary>Measurements, sources and uncertainty</summary>
+<p id="limits"></p><p>Along means toward Center. Across means toward the Howe side of Whitney. Percentages use a straight line between High and Center. The two-component distances below use the unchanged revised registration in metres.</p>
+<table><thead><tr><th>1900 reading</th><th>Along</th><th>Across</th><th>Gap</th></tr></thead><tbody id="numbers"></tbody></table>
+<p>The nearer branch stops at Whitney. Its continuation to Howe in 1900 remains unverified. The far crossing and blueprint stub may be different features.</p>
+<p><a href="ASHBY.md">Research notes</a> · <a href="../data/alignment/ashby/readings.csv">Scan coordinates</a> · <a href="../data/alignment/roads.json">Modern roads</a></p>
+<ul id="sources"></ul></details>
+</main>
+<script src="../data/alignment/map.js"></script>
+<script src="../data/alignment/ashby/study.js"></script>
+<script>
+'use strict'
+const study=window.ashby, modern=window.reviewMap, $=id=>document.getElementById(id)
+const point=name=>modern.markers.find(m=>m.name===name+' St × Whitney Ave')?.pos
+const current={date:'Modern',high:point('High'),center:point('Center'),nearPct:study.modernPct,
+  near:study.hospital.map((a,i)=>(a-modern.origin[i])/(i?-2:2))}
+$('hospitalLabel').style.left=(8+.84*study.modernPct)+'%'
+const frames=[...study.sheets,current], drawings=[]
+const notes=['Short branch','Two crossings','Illustrated plan','City street plan','Provincial roads']
+$('lead').textContent='The 1900 side branch falls '+study.near.gap+' m from today’s junction on the revised overlay. The farther crossing misses by '+study.far.gap+' m.'
+$('limits').textContent='Shifting the branch reading by up to two pixels per axis on the scan gives gaps from '+study.sensitivity[0]+' to '+study.sensitivity[1]+' m in a 25-position test. This tests reading sensitivity alone.'
+for(const [title,m] of [['Near branch',study.near],['Far crossing',study.far],['Far crossing at Howe',study.howe]]){
+  $('numbers').insertAdjacentHTML('beforeend','<tr><td>'+title+'</td><td>'+m.along+'</td><td>'+m.across+'</td><td>'+m.gap+'</td></tr>')
+}
+function draw(canvas,s,img){
+  const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height
+  const [x,y]=s.high, [u,v]=s.center, angle=Math.atan2(v-y,u-x)
+  const scale=.84*w/Math.hypot(u-x,v-y)
+  g.fillStyle='#e8ede5';g.fillRect(0,0,w,h)
+  g.save()
+  g.translate(w*.08,h*.5)
+  g.rotate(-angle)
+  g.scale(scale,scale)
+  g.translate(-x,-y)
+  if(img)g.drawImage(img,0,0)
+  else{
+    for(const [name,line] of modern.lines){
+      if(!['Whitney Ave','Hospital St','High St','Center St','Brookland St','Howe St','Howe Crt','Park St','Rigby Rd'].includes(name))continue
+      g.beginPath()
+      line.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b))
+      g.lineCap='round'
+      g.strokeStyle='#a3b5ac';g.lineWidth=31/scale;g.stroke()
+      g.strokeStyle='white';g.lineWidth=26/scale;g.stroke()
+    }
+  }
+  if($('marks').checked){
+    for(const [p,color] of [[s.near,'#006953'],[s.far,'#ba421a']]){
+      if(!p)continue
+      g.save();g.translate(...p);g.rotate(angle);g.scale(1/scale,1/scale)
+      g.beginPath()
+      if(p===s.near)g.arc(0,0,16,0,Math.PI*2)
+      else g.rect(-14,-14,28,28)
+      g.strokeStyle='white';g.lineWidth=12;g.stroke()
+      g.strokeStyle=color;g.lineWidth=7;g.stroke()
+      g.restore()
+    }
+  }
+  g.restore()
+  if($('guide').checked){
+    const a=w*(.08+.84*study.modernPct/100)
+    g.save();g.setLineDash([12,9]);g.beginPath();g.moveTo(a,0);g.lineTo(a,h)
+    g.strokeStyle='#fffc';g.lineWidth=6;g.stroke();g.strokeStyle='#003b35';g.lineWidth=3;g.stroke();g.restore()
+  }
+}
+async function start(){
+  for(const [i,s] of frames.entries()){
+    const row=document.createElement('div')
+    row.className='row'
+    const link=s.file?'<a href="../'+s.file+'">'+notes[i]+' ↗</a>':notes[i]
+    row.innerHTML='<div class="info"><strong>'+s.date+'</strong><small>'+link+'</small><b>'+s.nearPct.toFixed(1)+'%'+(s.far?'　<em>'+s.farPct.toFixed(1)+'%</em>':'')+'</b></div><div class="track"><canvas width="1920" height="448"></canvas></div>'
+    $('maps').append(row)
+    const canvas=row.querySelector('canvas')
+    canvas.setAttribute('aria-label',s.date+' · '+notes[i]+' along Whitney Avenue')
+    let img=null
+    if(s.file){
+      img=new Image();img.src='../'+s.file;await img.decode()
+      $('sources').insertAdjacentHTML('beforeend','<li><a href="'+s.url+'">'+s.date+' · '+s.credit+'</a></li>')
+    }
+    drawings.push(()=>draw(canvas,s,img))
+  }
+  const refresh=()=>drawings.forEach(fn=>fn())
+  $('guide').onchange=$('marks').onchange=refresh
+  refresh()
+  document.body.dataset.ready='true'
+}
+start().catch(e=>{$('lead').textContent='Unable to load all local scans.';throw e})
+</script>
+</html>

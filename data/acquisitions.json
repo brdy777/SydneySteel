@@ -1450,6 +1450,22 @@
     "status": "excluded"
   },
   {
+    "id": "ns-1266-1",
+    "title": "Sydney · Burns property subdivision",
+    "kind": "Map",
+    "date": "1900",
+    "credit": "Nova Scotia Archives · maps 1266",
+    "url": "https://archives.novascotia.ca/maps/archives/?ID=1266",
+    "download": "https://archives.novascotia.ca/images/mapsV7/201402273.jpg",
+    "note": "Cornishtown, Cabot, Spruce and Vulcan near Grand Lake Road. Does not show the Hospital Street block in Ashby.",
+    "rights": "Check archive terms before publication.",
+    "width": 3545,
+    "height": 2296,
+    "file": "assets/archive/ns/ns-1266-1.jpg",
+    "bytes": 764822,
+    "sha256": "0580e024a625365726b0d369aa90c7c460bfcf8856d0a13c5552f6601f13cc5d"
+  },
+  {
     "id": "ns-1289-1",
     "title": "Whitney Pier area",
     "kind": "Map",
@@ -1496,6 +1512,22 @@
     "file": "assets/archive/ns/ns-1616-1.jpg",
     "bytes": 234424,
     "sha256": "44d2ceea21281d3b50455b34fccee87d92a14dccbb03e66227f2c5cbdb767b26"
+  },
+  {
+    "id": "ns-1618-1",
+    "title": "Sydney street blueprint · Ashby and Whitney Pier",
+    "kind": "Map",
+    "date": "",
+    "credit": "Nova Scotia Archives · maps 1618",
+    "url": "https://archives.novascotia.ca/maps/archives/?ID=1618",
+    "download": "https://archives.novascotia.ca/images/mapsV7/201402276.jpg",
+    "note": "Undated. A handwritten tag suggests 1905 with a question mark. Two crossings on Whitney Avenue between High and Center have different extents. Neither is labelled Hospital Street.",
+    "rights": "Check archive terms before publication.",
+    "width": 2824,
+    "height": 3310,
+    "file": "assets/archive/ns/ns-1618-1.jpg",
+    "bytes": 1509119,
+    "sha256": "280a2023f31a9b0498e0ab039df11d028cd07785bc2cff75141f2f73d9602531"
   },
   {
     "id": "ns-181-1",

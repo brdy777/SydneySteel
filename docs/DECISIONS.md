@@ -27,3 +27,7 @@ Use the [bounded adjustment](JUNCTIONS.md) for review. Keep both versions availa
 ## 2026-12-24 · Retired viewer
 
 Removed the former reconstruction studio, its guide, exclusive scripts, tests and historical screenshots. Kept the current Atlas, research overlay, standalone 3D comparison and archival data. The 3D test now runs directly. Earlier interface files remain recoverable through Git at 6f3751a.
+
+## 2026-12-24 · Ashby street identity
+
+The [near branch](ASHBY.md) is the leading positional match at Whitney. Preserve the unnamed 1900 T junction separately from the farther through street. Do not assign a 1900 Hospital name, a construction date or a continuation to Howe. Keep record 1618 undated. Keep the prior failed matches and both registration models intact. The new reading was chosen after inspecting the discrepancy and stays outside the check sets.

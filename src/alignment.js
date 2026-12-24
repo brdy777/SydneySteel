@@ -2,6 +2,9 @@
 const $=s=>document.querySelector(s)
 const map=window.reviewMap, canvas=$('canvas'), ctx=canvas.getContext('2d')
 const plans={first:new Image(),local:new Image()}
+const toPixel=p=>p.map((value,i)=>(value-map.origin[i])/(i?-2:2))
+const branch={name:'Near branch at Whitney',area:'Ashby',test:true,gap:window.ashby.near.gap,
+  pos:toPixel(window.ashby.hospital),scan:toPixel(window.ashby.near.utm)}
 let plan=plans.local, markers=window.revision.markers
 const presets={
   'Downtown':[1658,2639,670,440],
@@ -30,7 +33,7 @@ function switchFit(){
   const median=window.revision.medians[$('#version').value]
   $('#report').textContent='Street checks ↗'
   $('#stats').textContent='Median gap  ·  '+old.length+' original '+median.original+' m  ·  '+fresh.length+' tentative '+median.new+' m'
-  $('#summary').textContent=(markers.length-checks.length)+' junctions set the fit. The original checks measure agreement with modern roads, including a bend at Pitt. The new matches are tentative. The Hospital Street crossings may be different streets.'
+  $('#summary').textContent=(markers.length-checks.length)+' junctions set the fit. Both Hospital Street tests retain the earlier, unlikely match. A shorter branch closer to High is the leading candidate at Whitney.'
   $('#list').replaceChildren()
   for(const [label,group] of [['Original checks',old],['Tentative matches',fresh]]){
     const heading=document.createElement('h3')
@@ -72,6 +75,9 @@ function labelRoads(){
   }
 }
 function screen([a,b]){return [(a-x)*z+W/2,(b-y)*z+H/2]}
+function visibleMarkers(){
+  return selected===branch ? [branch,...markers.filter(m=>m.name!=='Hospital St × Whitney Ave')] : markers
+}
 function draw(){
   if(!plan.naturalWidth||!W)return
   const scale=canvas.width/W
@@ -125,7 +131,7 @@ function draw(){
       ctx.fillText('↔',split*W,H/2+6)
     }
   }
-  if(marked)for(const m of markers){
+  if(marked)for(const m of visibleMarkers()){
     const [a,b]=screen(m.pos),[c,d]=screen(m.scan)
     ctx.strokeStyle=m.test?'#032e39':'#fff'
     ctx.lineWidth=2
@@ -149,7 +155,7 @@ function draw(){
   const dist=[1,2,5,10,20,50,100,200,500,1000,2000].filter(d=>d*z/2<110).at(-1)||1
   $('#distance').textContent=dist+' m'
   $('#scale div').style.width=dist*z/2+'px'
-  const msg=marked&&selected?selected.name+' · '+selected.gap+' m '+(selected.fresh?'tentative':selected.test?'check':'fit'):
+  const msg=marked&&selected?selected.name+' · '+selected.gap+' m '+(selected===branch?'candidate':selected.name.startsWith('Hospital St ×')?'unlikely match':selected.fresh?'tentative':selected.test?'check':'fit'):
     (['Full sheet','Steelworks','City overview'].includes($('#place').value)?'Unverified away from street checks':'')
   $('#hint').hidden=!msg
   $('#hint').textContent=msg
@@ -207,6 +213,19 @@ $('#in').onclick=()=>zoom(1.5)
 $('#out').onclick=()=>zoom(1/1.5)
 $('#report').onclick=()=>$('dialog').showModal()
 $('#close').onclick=()=>$('dialog').close()
+function inspectBranch(){
+  $('dialog').close()
+  $('#version').value='local'
+  switchFit()
+  $('#place').value='Ashby'
+  selected=branch
+  ;[x,y]=branch.pos
+  z=Math.min(6,Math.min(W,H)/120)
+  opacity=.78
+  setMode('overlay')
+  mark(true)
+}
+$('#branch').onclick=inspectBranch
 function addCheck(m){
   const button=document.createElement('button')
   button.textContent=m.name
@@ -245,7 +264,7 @@ canvas.onpointermove=e=>{
 canvas.onlostpointercapture=()=>drag=null
 canvas.onclick=e=>{
   if(!marked)return
-  selected=markers.find(m=>{
+  selected=visibleMarkers().find(m=>{
     const [a,b]=screen(m.pos)
     return Math.hypot(a-e.offsetX,b-e.offsetY)<12
   })
@@ -269,5 +288,6 @@ Promise.all(Object.values(plans).map(img=>img.decode())).then(()=>{
   switchFit()
   resize()
   reset()
+  if(location.hash==='#ashby')inspectBranch()
   canvas.dataset.ready='true'
 }).catch(()=>{$('#stats').textContent='Could not load both local maps. Check the alignment files.'})

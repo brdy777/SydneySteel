@@ -35,3 +35,7 @@ Each changed control receives the full trial correction within 100 source pixels
 The control readings account for most of the High discrepancy. Two Laurier comparisons worsen slightly. Buller depends heavily on the nearby pair even though the added junction helps when Buller alone is omitted. A straight extension of Bentinck explains almost all of the Pitt offset. Gemini through agy independently estimated a 16.8 m shift from anonymous rounded road coordinates. The script recomputes it from the snapshot. The extrapolation depends on the stability of both street directions.
 
 At Ashby, the two ends of the High–Center interval agree closely in length but the intermediate crossing occupies a different position. The displacement repeats on the parallel road. Possible explanations include an unbuilt subdivision, a later change of alignment or an incorrect identification. Both Hospital matches remain visible and excluded from fitting. At Dodd the station-side street layout may also have changed. Find a dimensioned plan before revising either area.
+
+## Ashby follow-up
+
+[Four-plan comparison](ashby.html) · [Research notes](ASHBY.md). The earlier reading missed a short branch between High and the through street. The near branch fits the location and approach of Hospital at Whitney more closely. The two prior hypotheses remain in the results for comparison.

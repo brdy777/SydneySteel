@@ -58,7 +58,7 @@ Explore Sydney, Cape Breton and its steelworks through the surviving photographs
 
 **On this Windows installation**, launch `runtime\\Sydney Atlas.exe`. The map, 3D view, scans and PDFs open inside one window. The runtime stays outside Git. From a source checkout with Node and npm installed, run `npm ci` followed by `npm start`. You can also open [index.html](index.html) in Chrome. The map needs WebGL. Only external collection links require internet access.
 
-[Compare the 1900 plan with modern roads](alignment.html) · [Before and after](previews/AlignmentChanges.png) · [Registration notes](docs/ALIGNMENT.md)
+[Compare the 1900 plan with modern roads](alignment.html) · [Ashby street study](docs/ashby.html) · [Before and after](previews/AlignmentChanges.png) · [Registration notes](docs/ALIGNMENT.md)
 
 ![Library with the illustrated 1934 plan of Sydney](previews/Library.png)
 

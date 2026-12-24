@@ -100,10 +100,12 @@ def historic():
                      el["href"].replace("/fullsize/", "/original/"), "Sydney steel strike collection.")
 
 
-def archives():
+def archives(only=None):
     entries = [
         (1259, "", "Spry Harbour · catalogue mismatch", "Record 1259 describes Sydney furnace lands. The displayed scans refer to Spry Harbour and 1769. Excluded."),
+        (1266, "1900", "Sydney · Burns property subdivision", "Cornishtown, Cabot, Spruce and Vulcan near Grand Lake Road. Does not show the Hospital Street block in Ashby."),
         (1289, "1904", "Whitney Pier area", "Check street and lot alignments against the sheet."),
+        (1618, "", "Sydney street blueprint · Ashby and Whitney Pier", "Undated. A handwritten tag suggests 1905 with a question mark. Two crossings on Whitney Avenue between High and Center have different extents. Neither is labelled Hospital Street."),
         (1362, "1916", "Dorchester and Charlotte block", "3 April 1916. Local detail only."),
         (1966, "1978", "Sydney street map · reverse", "Companion sheet to the street plan. Check the dates printed on the map."),
         (1979, "1979", "Industrial Cape Breton", "Regional context and transport links."),
@@ -118,7 +120,9 @@ def archives():
                        (5142, "Approach to the DOSCO mills")]:
         entries.append((idx, "", title, "The archive record supplies no exposure date."))
     for idx, date, title, note in entries:
-        series = {181: "meninmines", 749: "communityalbums/CapeBreton", 1259: "maps"}.get(idx, "maps" if date else "photocollection")
+        if only is not None and idx not in only:
+            continue
+        series = {181: "meninmines", 749: "communityalbums/CapeBreton", 1259: "maps", 1618: "maps"}.get(idx, "maps" if date else "photocollection")
         url = f"{NSA}{series}/archives/?ID={idx}"
         page = BeautifulSoup(fetch(url).content, "html.parser")
         pages = [urljoin(url, a["href"]) for a in page.select('a[href*="&Page="]')] or [url]

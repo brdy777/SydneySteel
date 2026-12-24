@@ -10,6 +10,8 @@ The viewer opens on the [local revision](../data/alignment/v2/report.md). Change
 
 [Investigation](JUNCTIONS.md) · [Original measurements](../data/alignment/report.md) · [Comparison table](../data/alignment/v2/comparison.csv)
 
+[Ashby comparison](ashby.html) · [Interpretation](ASHBY.md). Choose **Street checks** then **Inspect nearer branch** to see a separate candidate on the revised fit. The two unlikely Hospital matches remain in the original comparison sets.
+
 ## Inputs
 
 - Nova Scotia Archives Map Collection, V7 240 Sydney, Nova Scotia. [Local original](../assets/1265.jpg), 2953 × 2083. Full source coordinates increase right and down from the upper left. The registration preserves the original file and all printed proposals and annotations. The working derivative is for review. Check reproduction rights before public distribution.
@@ -50,7 +52,8 @@ Use Node with the repository dependencies installed, locally available Chrome an
 ```sh
 uv run tools/align1900.py
 uv run tools/revise1900.py
+uv run tools/ashby.py
 node tests/alignment.cjs --previews
 ```
 
-The first command reads the preserved inputs, generates the report, table, world file and viewer data, and invokes the local Chrome renderer in tools/warp1900.cjs. The second builds the local correction using the same renderer and checks both grid origins and dimensions. The third checks the offline viewer and saves three screenshots. Omit `--previews` for a read-only viewer test. No change to the Atlas entry point is required.
+The first command reads the preserved inputs, generates the report, table, world file and viewer data, and invokes the local Chrome renderer in tools/warp1900.cjs. The second builds the local correction using the same renderer and checks both grid origins and dimensions. The third computes the separate Ashby study. The last checks both offline views and saves four screenshots. Omit `--previews` for a read-only viewer test. No change to the Atlas entry point is required.

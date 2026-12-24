@@ -49,7 +49,7 @@ def unique(items, label):
 def check_docs(root):
     for file in ["AGENTS.md", "docs/PLAN.md", "docs/WORKFLOW.md", "docs/DECISIONS.md",
                  "docs/NEXT.md", "docs/ALIGNMENT.md", "README.md", "data/alignment/report.md",
-                 "docs/JUNCTIONS.md", "data/alignment/v2/report.md"]:
+                 "docs/JUNCTIONS.md", "data/alignment/v2/report.md", "docs/ASHBY.md"]:
         path = root / file
         body = read(path)
         require(body.strip(), f"Empty {file}")
@@ -185,6 +185,14 @@ def fast(root):
     check_sources(root)
     check_map(root)
     check_revision(root)
+    folder = root / ALIGN / "ashby"
+    result = bundle(folder / "study.js", "window.ashby=")
+    require(result["sha256"] == hashlib.sha256(read(folder / "readings.csv").encode()).hexdigest(),
+            "Stale Ashby readings")
+    require([s["id"] for s in result["sheets"]] == ["plan-1265","ns-1618-1","plan-1934","plan-1639"]
+            and result["sheets"][1]["date"] == "Undated", "Review Ashby sources")
+    require(abs(math.dist(result["near"]["utm"],result["hospital"])-result["near"]["gap"]) < .02,
+            "Inconsistent Ashby candidate gap")
 
 
 def rebuild():
@@ -194,6 +202,7 @@ def rebuild():
         outputs = ["data/library.js", "data/library.csv", "README.md"] + [
             str(ALIGN / n) for n in ["report.md", "map.js", "plan.webp", "plan.wld", "residuals.csv"]]
         outputs += [str(ALIGN / "v2" / n) for n in ["report.md","markers.js","plan.webp","plan.wld","comparison.csv"]]
+        outputs.append(str(ALIGN / "ashby" / "study.js"))
         for name in ["assets", "data", "project", "tools"]:
             shutil.copytree(ROOT / name, copy / name, ignore=shutil.ignore_patterns("__pycache__"))
         for name in outputs:
@@ -203,6 +212,7 @@ def rebuild():
         run(sys.executable, "tools/write_guide.py", cwd=copy, env=env)
         run("uv", "run", "tools/align1900.py", cwd=copy, env=env)
         run("uv", "run", "tools/revise1900.py", cwd=copy, env=env)
+        run("uv", "run", "tools/ashby.py", cwd=copy, env=env)
         for name in outputs:
             left, right = ROOT / name, copy / name
             equal = left.read_bytes() == right.read_bytes() if name.endswith(".webp") else read(left) == read(right)

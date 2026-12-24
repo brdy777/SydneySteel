@@ -4,13 +4,13 @@ Explore Sydney, Cape Breton and its steelworks through the surviving photographs
 
 **On this Windows installation**, launch `runtime\Sydney Atlas.exe`. The map, 3D view, scans and PDFs open inside one window. The runtime stays outside Git. From a source checkout with Node and npm installed, run `npm ci` followed by `npm start`. You can also open [index.html](index.html) in Chrome. The map needs WebGL. Only external collection links require internet access.
 
-[Compare the 1900 plan with modern roads](alignment.html) · [Before and after](previews/AlignmentChanges.png) · [Registration notes](docs/ALIGNMENT.md)
+[Compare the 1900 plan with modern roads](alignment.html) · [Ashby street study](docs/ashby.html) · [Before and after](previews/AlignmentChanges.png) · [Registration notes](docs/ALIGNMENT.md)
 
 ![Library with the illustrated 1934 plan of Sydney](previews/Library.png)
 
 ## Choose material for a decade
 
-1. In **Library**, choose a decade. The first view shows the 281 local entries. Change **Local files** to **All sources** to include 358 online records and research leads. Search for a subject or press **Ctrl+K**. The left and right arrows move between results.
+1. In **Library**, choose a decade. The first view shows the 283 local entries. Change **Local files** to **All sources** to include 358 online records and research leads. Search for a subject or press **Ctrl+K**. The left and right arrows move between results.
 2. Choose **Largest scans** to sort images by pixel count within the date groups. Use **1:1**, pan, zoom or rotate to examine details. Expand **Reference details** for credits, links, rights notes and alternate scans. PDFs open on the indexed page.
 3. Bookmark a source. In **Selection**, add a note about what it establishes. For example, the 1942 aerial can help locate a wharf. The same image cannot establish when the wharf was built.
 4. Filter **Selection** to the material you want. **Export JSON** saves the displayed records and notes. **Copy files** in the desktop app creates a new folder containing the local originals, related scans, available map features in GeoJSON and `selection.json`. Online references stay as links. Original data packages can span several years. The GeoJSON contains the selected map only.
@@ -25,7 +25,7 @@ The counts are local library records. The third column counts those you can open
 | Period | Local entries | Interactive maps | A place to begin |
 | --- | ---: | ---: | --- |
 | Pre-1900 | 2 | 0 | [Harbour before the works](assets/archive/ns/ns-5108-1.jpg) · c. 1890 |
-| 1900s | 25 | 1 | [Whitney Pier blueprint](assets/archive/ns/ns-1289-1.jpg) · 1904 |
+| 1900s | 26 | 1 | [Whitney Pier blueprint](assets/archive/ns/ns-1289-1.jpg) · 1904 |
 | 1910s | 11 | 0 | [Nail mill](assets/archive/bi/bi-91-609-22570.jpg) · c. 1912 |
 | 1920s | 12 | 0 | [Troops and police at the strike](assets/archive/bi/bi-89-501-18696.jpg) · 1923 |
 | 1930s | 3 | 1 | [Illustrated city plan](assets/beaton1934.jpg) · 1934 |
@@ -38,7 +38,7 @@ The counts are local library records. The third column counts those you can open
 | 2000s | 23 | 17 | [Mill site after closure](assets/ortho2.jpg) · 2006-04-23 |
 | 2010s | 21 | 18 | [Cleanup comparison on PDF page 7](assets/archive/esaa/esaa-2012.pdf#page=7) · 2012 |
 | 2020s | 17 | 15 | [Open Hearth Park from the air](assets/ortho.jpg) · 2024 |
-| Undated | 109 | 2 | [Rail mill equipment](assets/archive/museum/museum-mill-15.jpg) |
+| Undated | 110 | 2 | [Rail mill equipment](assets/archive/museum/museum-mill-15.jpg) |
 
 A four-digit search such as `1955` matches records assigned to that single year. It omits approximate dates and ranges, including the 1952–1957 plan. A year can refer to a report, a survey, a photograph mount or a publication. Read the date label and caption before treating it as an observation. **Undated** keeps unknown dates separate.
 
@@ -56,7 +56,7 @@ Each map opens one source at a time. There are 19 sets of mapped features and 55
 ## Reference files
 
 - [Source register](data/library.csv) has one row per record with dates, attribution, notes, original links, file locations and available dimensions or page numbers. [The app index](data/library.js) is generated from the same records.
-- [Download inventory](data/acquisitions.json) tracks 126 additional files with original download URLs and file hashes. The [new scans and reports](assets/archive/) are grouped by collection. Related versions share a library entry. The 2 scans linked by [Nova Scotia Archives record 1259](https://archives.novascotia.ca/maps/archives/?ID=1259) show Spry Harbour and 1769. They are excluded from Sydney results.
+- [Download inventory](data/acquisitions.json) tracks 128 additional files with original download URLs and file hashes. The [new scans and reports](assets/archive/) are grouped by collection. Related versions share a library entry. The 2 scans linked by [Nova Scotia Archives record 1259](https://archives.novascotia.ca/maps/archives/?ID=1259) show Spry Harbour and 1769. They are excluded from Sydney results.
 - The collection includes material from the [Beaton Institute](https://www.flickr.com/photos/beatoninstitute/albums/72157629957505393/), [Historic Nova Scotia](https://historicnovascotia.ca/items/show/112), [Nova Scotia Archives](https://archives.novascotia.ca/maps/archives/?ID=1289) and [Sydney Steel Museum](https://sydneysteelmuseum.ca/gallery/). These are local research copies. Check each source’s terms before publication or redistribution.
 
 ## Project workflow
