@@ -10,7 +10,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  const p=await b.newPage({viewport:{width:1280,height:688}})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
- await p.goto(require('url').pathToFileURL(path.join(root,'studio.html')).href)
+ await p.goto(require('url').pathToFileURL(path.join(root,'legacy.html')).href)
  await p.waitForTimeout(450)
  await require('./'+test+'.cjs')(p)
  assert.deepEqual(errors,[])

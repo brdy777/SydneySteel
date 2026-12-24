@@ -43,19 +43,44 @@
  #zones{top:auto;max-height:max(28vh,calc(100vh - 280px))}
  #note{top:135px}
 }
+#later{position:absolute;inset:0;pointer-events:none;clip-path:inset(0 0 0 var(--split,100%))}
+#timeline{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:#101b25f5;padding:5px;border:1px solid #425461;border-radius:12px;box-shadow:0 3px 16px #0006;z-index:3}
+#timeline button{background:transparent;border:none;color:#c7d6e0;padding:9px 16px;font:600 14px "Segoe UI",sans-serif;border-radius:7px;cursor:pointer;white-space:nowrap}
+#timeline button:hover{background:#283a48}
+#timeline button[aria-pressed=true]{background:#80e3ce;color:#10232b}
+#divider{position:fixed;top:0;bottom:0;left:var(--split);width:28px;transform:translateX(-50%);background:linear-gradient(90deg,transparent 46%,#e3fffa 46% 54%,transparent 54%);cursor:ew-resize;touch-action:none;z-index:1;user-select:none}
+#divider span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#132530;color:#a8ffef;border:2px solid #d4fff6;border-radius:50%;width:40px;line-height:36px;text-align:center;font-size:18px;box-shadow:0 2px 10px #0008}
+#divider:focus-visible span{outline:3px solid #ffce97}
+#divider:focus{outline:none}
+@media(max-width:1040px){#note{bottom:96px;max-width:245px}}
+@media(max-width:760px),(max-height:550px){
+ #timeline{bottom:26px}
+ #timeline button{padding:8px 11px}
+ #note{top:auto;bottom:145px;max-width:calc(100vw - 78px)}
+ #zones{bottom:90px}
+ body:has(#zones[open]) #note{display:none}
+}
 </style>
 <script src="vendor/maplibre/dist/maplibre-gl.js"></script>
 <script src="data/historic.js"></script>
+<script src="data/after.js"></script>
+<script src="data/censusRoads.js"></script>
 <script src="data/worksAtlas.js"></script>
 </head><body>
 <div id="map"></div>
+<div id="divider" role="slider" tabindex="0" aria-label="1994 share of view" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" hidden><span>‹ ›</span></div>
+<div id="timeline" role="group" aria-label="Site timeline">
+<button data-scene="1994" aria-pressed="true">1994</button>
+<button data-scene="compare" aria-pressed="false">Compare</button>
+<button data-scene="2006" aria-pressed="false">2006</button>
+</div>
 <div id="bar" class="street-badge"><div><b id="title">Sydney Steel · 1994 BASE</b>
-<div class="ss-row"><span>Streets · 1988–96</span><button id="streetSource">Street sources</button></div></div><span class="sep"></span>
+<div class="ss-row"><span id="streets">Streets · 1988–96</span><button id="streetSource">Street sources</button></div></div><span class="sep"></span>
 <button id="whole">Full site</button><button id="view3d" title="Pitch and rotate the camera">3D view</button><button id="viewTop" title="Straight down">Top</button><span class="sep"></span>
 <label for="zoneYear">Works zones</label><select id="zoneYear" title="Year for the 2006 study zones"></select></div>
 <div id="legend"></div>
 <details id="zones"><summary>Works history</summary><div id="choices"></div><div id="detail" aria-live="polite"></div></details>
-<div id="note">Only the works zones change with the year. Heights are illustrative. Point symbols show approximate locations.</div>
+<div id="note"></div>
 <script>
 'use strict'
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
@@ -77,29 +102,35 @@ function circlePoly(pt,r,n=20){const [x,y]=pt,out=[];for(let i=0;i<n;i++){const 
 function squarePoly(pt,s){const [x,y]=pt,h=s/2;return [[[x-h/mLng(y),y-h/mLat],[x+h/mLng(y),y-h/mLat],[x+h/mLng(y),y+h/mLat],[x-h/mLng(y),y+h/mLat],[x-h/mLng(y),y-h/mLat]]]}
 function linePoly(coords,w){const L=[],R=[];for(let i=0;i<coords.length;i++){const a=i>0?coords[i-1]:coords[i],b=i<coords.length-1?coords[i+1]:coords[i],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx*mLng(a[1]),dy*mLat)||1,nx=-dy*mLat/len,ny=dx*mLng(a[1])/len,p=coords[i];L.push([p[0]+nx*w/2/mLng(p[1]),p[1]+ny*w/2/mLat]);R.push([p[0]-nx*w/2/mLng(p[1]),p[1]-ny*w/2/mLat])}const ring=L.concat(R.reverse());ring.push(L[0]);return [ring]}
 const extGroups=['Buildings','Stacks','Tanks','Substations','Structure pins','Cranes','Conveyors','Embankments']
-const features=[]
-let chim=0
-for(const f of site){
- const p={...f.properties},g=f.geometry,out={type:'Feature',properties:p,geometry:g},type=g.type
- if(type.includes('Point')){
-  if(p.group==='Stacks'){out.geometry={type:'Polygon',coordinates:circlePoly(g.coordinates,3)};p.h=30+((chim++)*13)%47}
-  else if(p.group==='Tanks'){out.geometry={type:'Polygon',coordinates:circlePoly(g.coordinates,7)};p.h=10}
-  else if(p.group==='Substations'){out.geometry={type:'Polygon',coordinates:squarePoly(g.coordinates,9)};p.h=6}
-  else{out.geometry={type:'Polygon',coordinates:circlePoly(g.coordinates,3)};p.h=4}
- }else if(type.includes('Line')&&extGroups.includes(p.group)){
-  const parts=type==='MultiLineString'?g.coordinates:[g.coordinates]
-  out.geometry={type:'MultiPolygon',coordinates:parts.map(c=>linePoly(c,{Cranes:3,Conveyors:3,Embankments:6}[p.group]||3))}
-  p.h={Cranes:12,Conveyors:7,Embankments:5}[p.group]||6
- }else if(p.group==='Embankments'){p.h=5
- }else if(p.group==='Buildings'){
-  const rings=type==='MultiPolygon'?g.coordinates.flat():g.coordinates
-  p.h=namedHeights[p.key]||Math.max(8,Math.min(20,Math.round(7+Math.sqrt(rings.reduce((s,r)=>s+areaOf(r),0))/9)))
-  if(namedHeights[p.key])p.label=p.name
+function model(records){
+ const features=[]
+ let chim=0
+ for(const f of records){
+  const p={...f.properties},g=f.geometry,out={type:'Feature',properties:p,geometry:g},type=g.type
+  if(type.includes('Point')){
+   if(p.group==='Stacks'){out.geometry={type:'Polygon',coordinates:circlePoly(g.coordinates,3)};p.h=30+((chim++)*13)%47}
+   else if(p.group==='Tanks'){out.geometry={type:'Polygon',coordinates:circlePoly(g.coordinates,7)};p.h=10}
+   else if(p.group==='Substations'){out.geometry={type:'Polygon',coordinates:squarePoly(g.coordinates,9)};p.h=6}
+   else{out.geometry={type:'Polygon',coordinates:circlePoly(g.coordinates,3)};p.h=4}
+  }else if(type.includes('Line')&&extGroups.includes(p.group)){
+   const parts=type==='MultiLineString'?g.coordinates:[g.coordinates]
+   out.geometry={type:'MultiPolygon',coordinates:parts.map(c=>linePoly(c,{Cranes:3,Conveyors:3,Embankments:6}[p.group]||3))}
+   p.h={Cranes:12,Conveyors:7,Embankments:5}[p.group]||6
+  }else if(p.group==='Embankments'){p.h=5
+  }else if(p.group==='Buildings'){
+   const rings=type==='MultiPolygon'?g.coordinates.flat():g.coordinates
+   p.h=namedHeights[p.key]||Math.max(8,Math.min(20,Math.round(7+Math.sqrt(rings.reduce((s,r)=>s+areaOf(r),0))/9)))
+   if(namedHeights[p.key])p.label=p.name
+  }
+  if(extGroups.includes(p.group))p.h0=0
+  features.push(out)
  }
- if(extGroups.includes(p.group))p.h0=0
- features.push(out)
+ return {type:'FeatureCollection',features}
 }
-const plantFC={type:'FeatureCollection',features}
+const plantFC=model(site)
+const laterFC=model(after.features)
+const roads06=censusRoads.features.filter(({properties:p})=>p.validYear<=2006&&!p.overlapsAir)
+const records06=after.features.concat(roads06)
 const zoneTones={pre:['','#926746','#bc803f','#53736e','#b25136','#85719b'],post:['','#91796c','#967e60','#63837f','#97716b','#827793']}
 const zonesFor=y=>{const t=y>=1998?null:y>=1989?zoneTones.post:zoneTones.pre;return {type:'FeatureCollection',features:worksAtlas.filter(f=>y>=f.properties.from&&y<=f.properties.to).map(f=>({type:'Feature',geometry:f.geometry,properties:{...f.properties,tone:t?t[f.properties.zone]||'#b27639':'#6a8780'}}))}}
 const style={
@@ -137,23 +168,45 @@ const style={
   {id:'labels',type:'symbol',source:'plant',filter:['has','label'],layout:{'text-field':['get','label'],'text-size':11.5,'text-anchor':'top','text-offset':[0,-.4]},paint:{'text-color':'#ffffff','text-halo-color':'#101821','text-halo-width':1.2}}
  ]
 }
-const map=new maplibregl.Map({container:'map',style,center:[-60.1897,46.1519],zoom:15.3,pitch:40,bearing:-20,maxPitch:70,attributionControl:{compact:true}})
+// Keep both canvases at full size. Clip the upper one without moving its camera.
+const laterStyle={
+ version:8,
+ sources:{
+  context:{type:'geojson',data:{type:'FeatureCollection',features:roads06}},
+  plant:{type:'geojson',data:laterFC}
+ },
+ layers:style.layers.filter(l=>['bg','town-lines','fill-water','line-water','fill-ground','line-rail','line-streets','ext-buildings'].includes(l.id))
+  .map(l=>l.id==='ext-buildings'?{...l,paint:{...l.paint,'fill-extrusion-color':'#72dcc7'}}:l)
+  .concat({id:'line-docks',type:'line',source:'plant',filter:['==',['get','group'],'Docks'],paint:{'line-color':'#d6aa74','line-width':3}})
+}
+const camera={center:[-60.1853,46.1501],zoom:innerWidth<760?14.4:14.85,pitch:53,bearing:-32,maxPitch:70}
+const map=new maplibregl.Map({container:'map',style,...camera,attributionControl:{compact:true,customAttribution:'2006 · Service Nova Scotia aerial · NRCan CanVec'}})
+const overlay=document.createElement('div')
+overlay.id='later'
+overlay.setAttribute('aria-hidden','true')
+map.getCanvasContainer().after(overlay)
+const later=new maplibregl.Map({container:overlay,style:laterStyle,...camera,interactive:false,attributionControl:false})
+later.getCanvas().removeAttribute('tabindex')
+map.on('move',()=>later.jumpTo({center:map.getCenter(),zoom:map.getZoom(),pitch:map.getPitch(),bearing:map.getBearing()}))
+window.__later3d=later
 window.__m3d=map
-window.__m3dReady=new Promise(res=>map.once('load',()=>res(map)))
+window.__m3dReady=Promise.all([map.once('load'),later.once('load')]).then(()=>map)
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-left')
 const yearSel=$=>document.querySelector($)
 const extrusionLayers=style.layers.filter(l=>l.type==='fill-extrusion').map(l=>l.id)
 yearSel('#streetSource').onclick=()=>StreetSources.open({
- title:'1994 base · 3D',sheet:1994,records:historic.features,
- message:'The works year changes the zones only. The street layout stays fixed.'
+ title:yearSel('#title').textContent,sheet:scene==='2006'?2006:1994,
+ records:scene==='compare'?historic.features.concat(records06):scene==='2006'?records06:historic.features,
+ message:scene==='1994'?'Works zones have a separate date.':'2006 includes aerial traces and 2005–06 reference roads.'
 })
 const popup=new maplibregl.Popup({closeButton:false,offset:12})
 map.on('mousemove',e=>{
- const fs=map.queryRenderedFeatures(e.point,{layers:extrusionLayers})
+ const right=isLater(e.point)
+ const fs=right?later.queryRenderedFeatures(e.point,{layers:['ext-buildings']}):map.queryRenderedFeatures(e.point,{layers:extrusionLayers})
  map.getCanvas().style.cursor=fs.length?'pointer':''
  if(!fs.length){popup.remove();return}
  const p=fs[0].properties
- popup.setLngLat(e.lngLat).setHTML('<b>'+esc(p.name)+'</b><br><small>'+esc(p.group)+(p.h?' · model height '+p.h+' m':'')+'<br>'+esc(p.key)+'</small>').addTo(map)
+ popup.setLngLat(e.lngLat).setHTML('<b>'+(right?'2006 · ':'1994 · ')+esc(p.name)+'</b><br><small>'+esc(p.group)+(p.h?' · model height '+p.h+' m':'')+'<br>'+(right?'Aerial trace · illustrative height':esc(p.key))+'</small>').addTo(map)
 })
 map.on('mouseleave',()=>{popup.remove();map.getCanvas().style.cursor=''})
 yearSel('#view3d').onclick=()=>map.easeTo({pitch:58,bearing:-32,zoom:15.6,duration:900})
@@ -193,8 +246,10 @@ function selectZone(zone){
 sel.disabled=true
 map.on('load',()=>{
  sel.disabled=false
+ map.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')
  showHistory()
  map.on('click','fill-zones',e=>{
+  if(isLater(e.point))return
   panel.open=true
   selectZone(e.features[0].properties.zone)
  })
@@ -203,7 +258,44 @@ sel.onchange=()=>{
  map.getSource('zones').setData(zonesFor(Number(sel.value)))
  showHistory()
 }
-yearSel('#legend').innerHTML=[['Plant roofs','#fc985c'],['Building points','#8c5035'],['Chimneys','#e94732'],['Tanks','#177e89'],['Substations','#8465bb'],['Cranes','#b45e19'],['Conveyors','#5c6575'],['Embankments','#af8c54'],['Rail','#b2bfce'],['Streets','#53606a'],['Water','#123448'],['Works zones','#91796c'],['Ground','#4b453e']].map(([t,c])=>'<i style="background:'+c+'"></i><span>'+t+'</span>').join('')
+const originalLegend=[['Plant roofs','#fc985c'],['Building points','#8c5035'],['Chimneys','#e94732'],['Tanks','#177e89'],['Substations','#8465bb'],['Cranes','#b45e19'],['Conveyors','#5c6575'],['Embankments','#af8c54'],['Rail','#b2bfce'],['Streets','#53606a'],['Water','#123448'],['Works zones','#91796c'],['Ground','#4b453e']]
+const laterLegend=[['Roof traces','#72dcc7'],['Docks','#d6aa74'],['Rail','#b2bfce'],['Streets','#53606a'],['Water','#123448'],['Ground','#4b453e']]
+const divider=yearSel('#divider')
+let scene='1994', split=50
+function isLater(point){
+ return scene==='2006'||(scene==='compare'&&point.x>=innerWidth*split/100)
+}
+function setSplit(value){
+ split=Math.max(5,Math.min(95,Math.round(value)))
+ document.body.style.setProperty('--split',(scene==='compare'?split:scene==='1994'?100:0)+'%')
+ divider.setAttribute('aria-valuenow',split)
+ divider.setAttribute('aria-valuetext',split+'% 1994, '+(100-split)+'% 2006')
+ popup.remove()
+}
+const drag=e=>setSplit(e.clientX*100/innerWidth)
+divider.onpointerdown=e=>{divider.setPointerCapture(e.pointerId);drag(e)}
+divider.onpointermove=e=>{if(divider.hasPointerCapture(e.pointerId))drag(e)}
+divider.onkeydown=e=>{
+ const value={ArrowLeft:split-2,ArrowRight:split+2,ArrowUp:split+2,ArrowDown:split-2,Home:5,End:95}[e.key]
+ if(value!==undefined){e.preventDefault();setSplit(value)}
+}
+function setScene(mode){
+ scene=mode
+ const compare=mode==='compare', single06=mode==='2006'
+ for(const button of document.querySelectorAll('[data-scene]'))button.setAttribute('aria-pressed',button.dataset.scene===mode)
+ divider.hidden=!compare
+ setSplit(split)
+ panel.hidden=sel.hidden=yearSel('label[for=zoneYear]').hidden=single06
+ panel.open=false
+ yearSel('#title').textContent='Sydney Steel · '+(compare?'1994 left / 2006 right':mode+' BASE')
+ yearSel('#streets').textContent=compare?'1988–96 / 2005–06':single06?'Streets · 2005–06':'Streets · 1988–96'
+ yearSel('#note').textContent=mode==='1994'?'Heights are illustrative. Point symbols show approximate locations. Works zones have their own date.':
+  (compare?'Works zones on left only. ':'')+'2006 aerial traces are partial. Missing features do not prove removal. Heights are illustrative.'
+ const items=single06?laterLegend:compare?[...originalLegend,...laterLegend.slice(0,2)]:originalLegend
+ yearSel('#legend').innerHTML=items.map(([t,c])=>'<i style="background:'+c+'"></i><span>'+t+'</span>').join('')
+}
+for(const button of document.querySelectorAll('[data-scene]'))button.onclick=()=>setScene(button.dataset.scene)
+setScene('1994')
 window.__3dStats={
  roofs:site.filter(f=>f.properties.group==='Buildings').length,
  pins:site.filter(f=>f.properties.group==='Structure pins').length,
@@ -226,7 +318,11 @@ function focusArea(features){
  const camera=map.cameraForBounds(bounds,{padding,bearing:map.getBearing(),maxZoom:16})
  if(camera)map.easeTo({...camera,pitch:0,duration:600})
 }
-yearSel('#whole').onclick=()=>{panel.open=false;focusArea([...plantFC.features,...zonesFor(Number(sel.value)).features])}
+yearSel('#whole').onclick=()=>{
+ panel.open=false
+ const old=[...plantFC.features,...zonesFor(Number(sel.value)).features]
+ focusArea(scene==='1994'?old:scene==='2006'?laterFC.features:old.concat(laterFC.features))
+}
 window.__3dBounds=bboxOf({type:'FeatureCollection',features:[...plantFC.features,...zonesFor(1994).features]})
 // Manual framing: MapLibre v5 fitBounds can throw on tilted maps, so pick center and zoom directly.
 window.__frame3d=(m,b,pad=90)=>{

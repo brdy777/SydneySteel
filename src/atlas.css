@@ -1,0 +1,203 @@
+:root {
+  --ink: #1d3134;
+  --deep: #152d31;
+  --text: #25383a;
+  --muted: #5f6f70;
+  --teal: #086c62;
+  --wash: #e1f0eb;
+  --paper: #f9f9f5;
+  --line: #d9dfdb;
+  --gold: #f5bd71;
+  --rail: clamp(306px, 24vw, 400px);
+  font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  background: var(--paper);
+}
+* {box-sizing: border-box}
+[hidden] {display: none !important}
+body {margin: 0; height: 100dvh; display: grid; grid-template-rows: auto auto minmax(0,1fr)}
+h1,h2,h3,p {margin: 0}
+a {color: var(--teal); text-underline-offset: 3px}
+button, input, select, textarea {font: inherit; color: inherit}
+button,select,.action {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  background: transparent; border: 1px solid transparent; border-radius: 6px;
+  padding: 6px 11px; font-size: 13px; font-weight: 550; white-space: nowrap;
+  cursor: pointer; text-decoration: none; min-height: 33px;
+}
+button:hover:not(:disabled),.action:hover,select:hover {background: #e8eeeb}
+button:disabled {opacity: .4; cursor: default}
+:focus-visible {outline: 3px solid #c97e30; outline-offset: -2px}
+svg.lucide {width: 17px; height: 17px; stroke-width: 1.85; flex-shrink: 0}
+.icon {padding: 5px; min-width: 32px}
+button.primary {background: var(--teal); color: white; border-color: var(--teal)}
+button.primary:hover:not(:disabled) {background: #045249}
+button.saved,.tools button[aria-pressed=true],#onlySaved[aria-pressed=true] {background: var(--wash); color: #045c51; border-color: #a4c6bc}
+.saved .lucide-bookmark {fill: currentColor}
+.mast,.brand,nav,.row,.toolbar,.tools,.search,.byline,.actions,.titleline,#exports,#toolbarInfo {display: flex; align-items: center}
+.mast {justify-content: space-between; background: var(--deep); padding: 0 24px; color: #f9f6ea; min-height: 64px}
+.brand {gap: 13px}
+.brand svg {color: var(--gold)}
+.brand b {font: 500 26px Georgia,serif; letter-spacing: -.7px}
+.brand span {color: #b5c8c7; border-left: 1px solid #416266; padding-left: 15px; margin-left: 5px; font-size: 13px}
+.mast nav {height: 100%; gap: 10px}
+.mast button {height: 100%; font-weight: 550; font-size: 14px; border-radius: 0; padding: 0 16px; color: #ccdcdb; position: relative}
+.mast button:hover:not(:disabled),.mast button[aria-pressed=true] {background: #ffffff0d; color: white}
+.mast button[aria-pressed=true]::after {content:""; position:absolute; height: 3px; background: var(--gold); bottom: 0; left: 10px; right: 10px}
+.mast button[aria-pressed=true] svg {color: var(--gold)}
+#savedCount {color: #d2e3df; background: #385054; border-radius: 5px; padding: 1px 6px; font: 600 12px/18px "Segoe UI",sans-serif}
+#savedCount.active {background: var(--gold); color: var(--deep)}
+#decades {overflow-x: auto; background: white; border-bottom: 1px solid var(--line); padding: 10px 17px; gap: 4px; scrollbar-width: thin}
+#decades button {flex: 1; padding: 5px 7px; font-variant-numeric: tabular-nums; min-height: 32px; color: #4f6062}
+#decades button[aria-pressed=true] {background: var(--deep); color: white}
+#decades .rule {margin: 0 7px}
+.rule {height: 20px; width: 1px; background: var(--line); flex-shrink: 0}
+.desk {display: grid; grid-template-columns: var(--rail) minmax(0,1fr); min-height: 0}
+aside {min-height: 0; display: flex; flex-direction: column; background: white; border-right: 1px solid var(--line)}
+.filters {padding: 12px 16px 14px; border-bottom: 1px solid var(--line); display: grid; gap: 10px}
+.row {gap: 9px}
+h1 {font: 600 18px/1.3 "Segoe UI",sans-serif; letter-spacing: -.45px}
+#count {font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted)}
+#sort {margin-left: auto; color: #34615c; border: 0; font-size: 12px; padding: 4px; min-height: 30px; width: 108px}
+.copy small.range b {color: #865523}
+.search,select,textarea {border: 1px solid #ced8d4; border-radius: 6px; background: white}
+.search {padding: 0 10px; height: 36px; gap: 8px; color: var(--muted); background: #f7f8f6}
+.search input {outline: none; padding: 0; border: none; background: transparent; flex: 1; min-width: 0; color: var(--text); font-size: 13px}
+.search:focus-within {outline: 2px solid var(--teal)}
+.choices:has(> [hidden]):not(:has(> :not([hidden]))) {display:none}
+.choices > * {flex: 1; min-width: 0; font-weight: 500; padding: 5px 7px}
+#list {flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c0cbc7 transparent}
+.source {display: flex; align-items: center; padding: 0 9px 0 15px; border-bottom: 1px solid #e4e8e5; position: relative}
+.source:hover {background: #f3f6f4}
+.source.current {background: var(--wash); box-shadow: inset 4px 0 var(--teal)}
+.source .pick {flex: 1; min-width: 0; padding: 11px 0; text-align: left; gap: 12px; border-radius: 0; white-space: normal; justify-content: start}
+.source .pick:hover:not(:disabled) {background: transparent}
+.thumb {width: 69px; height: 50px; flex-shrink: 0; border-radius: 4px; overflow: hidden; background: #e8edeb; color: #5d7577; display: grid; place-items: center}
+.thumb img {width: 100%; height: 50px; object-fit: cover}
+.thumb .lucide {height: 23px; width: 23px; stroke-width: 1.5}
+.thumb.pdf {background: #f4e9df; color: #9a5639}
+.thumb.model {background: #d7e5e6; color: #265860}
+.source .copy {min-width: 0; display: grid; gap: 4px; flex: 1; line-height: 1.32}
+.copy strong {display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-size: 13.5px; font-weight: 600}
+.copy small {font-size: 12px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 400}
+.copy small b {color: #436964; font-weight: 600}
+.source .mark {color: #829492; margin-left: 3px}
+.mark[aria-pressed=true] {color: var(--teal)}
+.mark[aria-pressed=true] svg {fill: currentColor}
+.mark:hover:not(:disabled) {background: #cadfd8; color: var(--teal)}
+#exports {padding: 14px 12px; border-top: 1px solid var(--line); gap: 7px; flex-wrap: wrap}
+#exportScope {flex-basis: 100%; color: var(--muted); font-size: 12px}
+#exports button {flex: 1}
+#files,.border,.action {border-color: #ccd5d2}
+main {min-height: 0; min-width: 0; display: grid; grid-template-rows: auto minmax(0,1fr) auto}
+.toolbar {min-height: 50px; padding: 7px 14px; gap: 13px; background: #f5f6f2; border-bottom: 1px solid var(--line); color: #3f5455}
+#toolbarInfo {min-width: 0; gap: 8px; font-size: 12px; color: var(--muted)}
+#toolbarInfo b {color: #385353; font-weight: 600; font-size: 13px; white-space: nowrap}
+#toolbarInfo span {white-space: nowrap; overflow: hidden; text-overflow: ellipsis}
+.tools {gap: 3px}
+#tools {margin-left: auto}
+#tools button {padding: 5px 8px}
+#tools .rule {margin: 0 6px}
+#steps {border-left: 1px solid var(--line); padding-left: 10px}
+#position,#zoomValue {font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; text-align:center; min-width: 45px}
+#stage {overflow: hidden; position: relative; background-color: #213538; background-image: radial-gradient(#ffffff12 .8px,transparent .9px); background-size: 14px 14px}
+#viewer,#atlasMap,#raster {height: 100%; width: 100%; overflow: hidden; position: relative}
+#raster {background: transparent}
+#onlySaved {border-color: var(--line)}
+#actual {font-variant-numeric:tabular-nums}
+#viewer {display: grid; place-items: center}
+#viewer.drag {touch-action: none; cursor: grab}
+#viewer.drag:active {cursor: grabbing}
+#original {position: absolute; left: 50%; top: 50%; user-select: none; pointer-events: none; transform-origin: center; box-shadow: 0 4px 14px #0004}
+iframe {background: white; border: 0; width: 100%; height: 100%}
+#info {padding: 17px clamp(18px,2vw,32px) 18px; background: var(--paper); max-height: min(34vh,280px); overflow-y: auto; scrollbar-width: thin; border-top: 1px solid var(--line)}
+#info:empty {display: none}
+.titleline {justify-content: space-between; gap: 12px}
+#info h2,.empty h2 {font: 500 clamp(21px,1.75vw,29px)/1.22 Georgia,serif; color: var(--ink); letter-spacing: -.45px; overflow-wrap: anywhere}
+.actions {gap: 8px; flex-wrap: wrap}
+.byline {margin: 6px 0; gap: 6px 11px; flex-wrap: wrap; color: #526768; font-size: 13px}
+.byline .date {font-weight: 650; color: #0b665e; font-variant-numeric: tabular-nums; white-space: nowrap}
+.byline .basis {background: #eee7d6; color: #78521c; padding: 1px 6px; border-radius: 4px; font-size: 12px}
+.byline a {display: inline-flex; align-items: center; gap: 4px; font-weight: 600; text-decoration: none}
+.byline a:hover {text-decoration: underline}
+.byline a svg {width: 14px; height: 14px}
+#caption {font-size: 13px; color: #425657; overflow-wrap: anywhere}
+details {margin-top: 7px; font-size: 12px; color: var(--muted)}
+details summary {cursor: pointer; width: fit-content}
+details p {padding: 4px 0; overflow-wrap:anywhere}
+details a {margin-right: 12px; display: inline-block; overflow-wrap: anywhere}
+details button {font-size:12px; padding: 3px 7px; border-color: var(--line); margin: 4px 7px 2px 0}
+.memo {display: flex; gap: 12px; margin-top: 8px; font-size: 13px; align-items: center}
+textarea {resize: vertical; min-height: 40px; padding: 7px; flex: 1}
+.empty {display: grid; gap: 12px; justify-items: center; text-align: center; padding: 24px; color: var(--muted); font-size: 14px; line-height: 1.5}
+#viewer .empty {max-width: 540px; color: #d3e2df; max-height: 100%; overflow: auto}
+#viewer .empty h2 {color: white}
+#viewer .empty a {display: inline-flex; align-items: center; gap: 6px; color: #f5ce91}
+#viewer .empty > svg {width: 38px; height: 38px; stroke-width: 1.45; color: var(--gold)}
+#viewer .empty button,#viewer .empty .action {color: white; border-color: #79918f}
+#viewer .empty button:hover,#viewer .empty .action:hover {background: #365153}
+#feature {display: flex; align-items: center; gap: 9px; font-size: 13px; margin: 7px 0; color: #194f48}
+#feature:empty {display: none}
+#notice {position: fixed; z-index: 5; bottom: 18px; left: 50%; transform: translateX(-50%); color: white; background: var(--deep); border: 1px solid #466061; border-radius: 7px; padding: 10px 18px; box-shadow: 0 3px 14px #0002; max-width: 85vw; overflow-wrap: anywhere}
+.maplibregl-ctrl-bottom-left .maplibregl-ctrl {margin: 0 0 15px 16px}
+#atlasMap .maplibregl-ctrl-scale {background: #fffc; color: #1b3739; border-color: #1b3739}
+.maplibregl-canvas:focus-visible {outline-offset: -3px}
+@media(min-width:901px){
+  body.listClosed .desk {grid-template-columns: minmax(0,1fr)}
+  body.listClosed aside {display:none}
+}
+@media(max-width:1100px){
+  .toolbar {gap: 7px; padding-inline: 9px}
+  #steps {padding-left: 5px}
+  .brand span {display: none}
+  #decades {padding: 8px; gap: 1px}
+  #decades button {padding: 5px 6px; font-size: 12px}
+  #info {padding: 13px 17px}
+  .titleline {flex-wrap: wrap; gap: 8px}
+  #toolbarInfo span {display:none}
+}
+@media(max-width:900px){
+  .desk {grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr); overflow: hidden}
+  main,aside {grid-area: 1 / 1; height:100%}
+  aside {display:none}
+  body.listOpen main {visibility:hidden}
+  body.listOpen aside {display:flex}
+  .mast {min-height: 54px; padding: 0 12px}
+  .mast button {padding: 0 10px}
+  .brand {gap: 8px}
+  .brand b {font-size: 22px}
+  #decades {scrollbar-width: none}
+  #decades button {padding: 5px 9px}
+  #info {max-height: 39vh}
+}
+@media(max-width:650px){
+  .mast {display:block; padding: 0 6px}
+  .brand {justify-content: center; padding-top: 6px}
+  .brand svg {width: 26px; height: 25px}
+  .brand b {font-size: 19px}
+  .mast nav {height: 42px; justify-content: space-evenly; gap: 0}
+  .mast button {font-size: 12px; padding: 0 6px; gap: 5px}
+  #toolbarInfo,.toolbar > .rule,#position {display:none}
+  .toolbar {gap: 4px; padding: 5px 7px; min-height: 43px}
+  #tools {gap: 0; margin: 0 auto}
+  #tools button {padding: 4px 5px}
+  #tools .rule {margin: 0 3px}
+  #info {padding: 12px 14px}
+  #info h2 {font-size: 21px}
+  .actions {gap: 5px}
+  .actions button {font-size: 12px; padding: 5px 8px}
+  .byline,#caption {font-size: 12.5px}
+  .memo {align-items: stretch; flex-direction: column; gap: 4px}
+}
+@media(max-width:415px){
+  #steps {padding-left: 0; gap: 0}
+  #tools button,#steps button {padding: 3px 4px; min-width: 28px}
+  #zoomValue {min-width: 32px}
+  #tools .rule {display: none}
+}
+@media(max-height:580px){
+  .mast {min-height: 43px}
+  #decades {padding-block: 4px}
+  #info {max-height: 30vh; padding-block: 8px}
+  .toolbar {min-height: 40px; padding-block: 3px}
+}

@@ -1,159 +1,71 @@
 # Sydney Atlas
 
-**[Open Sydney Atlas](https://brdy777.github.io/SydneySteel/)** · [Explore the 3D steel plant](https://brdy777.github.io/SydneySteel/preview3d.html)
+Explore Sydney, Cape Breton and its steelworks through the surviving photographs, plans and surveys. Choose a decade, read the source and save the references you want to use.
 
-Sydney Atlas is an interactive historical map of **Sydney, Cape Breton, Nova Scotia**. Explore the city and its steelworks from 1900 to the present. Trace a street back to an original plan, compare the mill site before and after closure, or follow the rail lines from the harbour into the plant.
+**On this Windows installation**, launch `runtime\Sydney Atlas.exe`. The map, 3D view, scans and PDFs open inside one window. The runtime stays outside Git. From a source checkout with Node and npm installed, run `npm ci` followed by `npm start`. You can also open [index.html](index.html) in Chrome. The map needs WebGL. Only external collection links require internet access.
 
-![Sydney Atlas with the 1994 steelworks on the left, the 2006 site on the right and the Inspector open](previews/Compare.png)
+![Library with the illustrated 1934 plan of Sydney](previews/Library.png)
 
-*The same stretch of Muggah Creek in two reconstructions. Drag the divider in the app to compare the mill buildings, rail lines and roads.*
+## Choose material for a decade
 
-## Open the atlas
+1. In **Library**, choose a decade. The first view shows the 281 local entries. Change **Local files** to **All sources** to include 358 online records and research leads. Search for a subject or press **Ctrl+K**. The left and right arrows move between results.
+2. Choose **Largest scans** to sort images by pixel count within the date groups. Use **1:1**, pan, zoom or rotate to examine details. Expand **Reference details** for credits, links, rights notes and alternate scans. PDFs open on the indexed page.
+3. Bookmark a source. In **Selection**, add a note about what it establishes. For example, the 1942 aerial can help locate a wharf. The same image cannot establish when the wharf was built.
+4. Filter **Selection** to the material you want. **Export JSON** saves the displayed records and notes. **Copy files** in the desktop app creates a new folder containing the local originals, related scans, available map features in GeoJSON and `selection.json`. Online references stay as links. Original data packages can span several years. The GeoJSON contains the selected map only.
+5. For a mapped source choose **View map** or **Open map**. Use **Selected only** in **Map & 3D** to see which saved sources have map data. Select a feature to inspect it. **View source** returns to its reference.
 
-Use the links above to explore the atlas in your browser. For an offline copy, [download the published branch](https://github.com/brdy777/SydneySteel/archive/refs/heads/3d-steelplant.zip), extract it and **open `index.html` in Chrome**. Keep the folders together. The atlas opens locally without a server, build step or Python installation.
+Bookmarks and notes are saved separately in each app or browser profile. Export before moving to another machine or clearing local storage. [See the selection view](previews/Selection.png).
 
-**On Windows**, if your copy includes `runtime/Sydney Atlas.exe`, double-click it. The packaged runtime is excluded from Git. To run the Electron desktop app from a checkout, use Node.js 22.12 or later and npm in the project folder.
+## Coverage by decade
+
+The counts are local library records. The third column counts those you can open as interactive maps, including flat satellite and aerial imagery. A scan can be useful even when no one has placed it on a map. A date range counts in every decade it touches. The rows therefore overlap.
+
+| Period | Local entries | Interactive maps | A place to begin |
+| --- | ---: | ---: | --- |
+| Pre-1900 | 2 | 0 | [Harbour before the works](assets/archive/ns/ns-5108-1.jpg) · c. 1890 |
+| 1900s | 25 | 1 | [Whitney Pier blueprint](assets/archive/ns/ns-1289-1.jpg) · 1904 |
+| 1910s | 11 | 0 | [Nail mill](assets/archive/bi/bi-91-609-22570.jpg) · c. 1912 |
+| 1920s | 12 | 0 | [Troops and police at the strike](assets/archive/bi/bi-89-501-18696.jpg) · 1923 |
+| 1930s | 3 | 1 | [Illustrated city plan](assets/beaton1934.jpg) · 1934 |
+| 1940s | 7 | 0 | [Victoria Park and the works from the air](assets/r42-1.jpg) · 1942-02-19 |
+| 1950s | 19 | 1 | [Aerial view with a handwritten year](assets/archive/ns/ns-5092-1.jpg) · 1956 |
+| 1960s | 5 | 0 | [March of Concern](assets/archive/bi/bi-83-18-8318.jpg) · 1967 |
+| 1970s | 7 | 2 | [Plant layout on PDF page 28](assets/EPS1980.pdf#page=28) · 1979 |
+| 1980s | 10 | 7 | [Sydney and Glace Bay street plans](assets/archive/ns/ns-1996-2.jpg) · 1980 |
+| 1990s | 15 | 11 | [Federal survey covering several years](assets/nt.zip) · 1988–1996 |
+| 2000s | 23 | 17 | [Mill site after closure](assets/ortho2.jpg) · 2006-04-23 |
+| 2010s | 21 | 18 | [Cleanup comparison on PDF page 7](assets/archive/esaa/esaa-2012.pdf#page=7) · 2012 |
+| 2020s | 17 | 15 | [Open Hearth Park from the air](assets/ortho.jpg) · 2024 |
+| Undated | 109 | 2 | [Rail mill equipment](assets/archive/museum/museum-mill-15.jpg) |
+
+A four-digit search such as `1955` matches records assigned to that single year. It omits approximate dates and ranges, including the 1952–1957 plan. A year can refer to a report, a survey, a photograph mount or a publication. Read the date label and caption before treating it as an observation. **Undated** keeps unknown dates separate.
+
+## What the map can establish
+
+![Steelworks and harbour from the multi-year federal survey](previews/Plant.png)
+
+Each map opens one source at a time. There are 19 sets of mapped features and 55 images placed at their recorded bounds. Blank periods stay blank. The original plan can show proposals or approximate routes. A photographic index only lists coverage.
+
+- **1988–1996** combines several federal inputs, including 1994 aerial photography. Rust-coloured roofs follow mapped polygons. Stack markers show recorded locations. Heights are illustrative.
+- **23 April 2006** shows a partial tracing of one aerial image, including ten possible roofs. An absent trace cannot establish demolition. Switching between this view and the federal survey keeps the same camera.
+- **2005–2013 roads** are grouped by each segment’s recorded source year. Each year is a partial set.
+- **Undated** includes provincial and machine-detected footprints with mixed or unknown image dates. On flat plans, the 3D control only tilts the camera.
+
+## Reference files
+
+- [Source register](data/library.csv) has one row per record with dates, attribution, notes, original links, file locations and available dimensions or page numbers. [The app index](data/library.js) is generated from the same records.
+- [Download inventory](data/acquisitions.json) tracks 126 additional files with original download URLs and file hashes. The [new scans and reports](assets/archive/) are grouped by collection. Related versions share a library entry. The 2 scans linked by [Nova Scotia Archives record 1259](https://archives.novascotia.ca/maps/archives/?ID=1259) show Spry Harbour and 1769. They are excluded from Sydney results.
+- The collection includes material from the [Beaton Institute](https://www.flickr.com/photos/beatoninstitute/albums/72157629957505393/), [Historic Nova Scotia](https://historicnovascotia.ca/items/show/112), [Nova Scotia Archives](https://archives.novascotia.ca/maps/archives/?ID=1289) and [Sydney Steel Museum](https://sydneysteelmuseum.ca/gallery/). These are local research copies. Check each source’s terms before publication or redistribution.
+
+## Rebuild and verify
+
+The existing files are sufficient for an offline rebuild with Node and the Python dependencies installed. To collect newly listed material, optionally run `uv run --no-project --with pillow --with requests --with beautifulsoup4 --with pymupdf python tools/collect_sources.py` first. Inspect changed descriptions and dates in `tools/build_library.py` before rebuilding.
 
 ```sh
-npm ci
-npm start
+uv run --no-project --with pillow --with pymupdf python tools/build_library.py
+uv run --no-project python tools/write_guide.py
+npm test
+npm run test:desktop
 ```
 
-The maps, scans, local image collection and 3D preview work offline. External archive records and on-demand Wikimedia previews need internet access. The 3D view requires WebGL.
-
-## Three places to start
-
-### Compare the steelworks in 1994 and 2006
-
-1. Choose **Steel Plant** at the upper left. Open **Places → Steelworks** and set the timeline to **1994**.
-2. Open **Compare**, select **2006 · roads 2005–06** and choose **Show on right**. Drag the divider across the mill. The left side follows the timeline while the right side stays on the chosen map.
-3. Click a roof, stack or rail line on the left. The **Inspector** shows the source, measurements where available and notes about what the record establishes.
-4. For a different view of the site, choose **Years → Compare on map** to see the selected year's satellite image. Choose **Map only** to clear the comparison.
-
-[View the steelworks map](previews/Steel.png) · [See a Landsat comparison](previews/Years.png)
-
-### Find George Street on the 1934 plan
-
-1. Switch to **Sydney** and choose **Years → 1934 · illustrated plan**.
-2. Press **Ctrl+K**, search for `George St` and choose the street from the results.
-3. Open **Street sources** on the map or in the Inspector. Look for the orange line in both panes.
-
-![George Street highlighted in orange on the reconstructed network and the original 1934 illustrated plan of Sydney](previews/Street-sources-1934.png)
-
-The street skeleton faces north. The original keeps its printed orientation. Zoom and drag each pane independently, then use **Fit** to reset. **Trace** overlays the recorded lines on the [1934 plan](https://archives.novascotia.ca/communityalbums/capebreton/archives/?ID=741) and the 2006 aerial. The other scans support side-by-side comparison. Digital road layers link to the provider or source download.
-
-When comparing two reconstructions, use **Left sources** and **Right sources** to check each side without moving the map.
-
-### Follow the coke works in 3D
-
-Open **3D** in the header or open `preview3d.html` directly. Select **Works history → Coke batteries** and change **Works zones** from **1987** to **1989** to **2000**. The notes follow the site from the No. 6 battery through demolition and later removals.
-
-![Oblique 3D view of the steel plant, rail lines, works zones and surrounding city streets](previews/3d.png)
-
-**Full site** frames the works. **Top** looks straight down. The five works zones and their descriptions change with the year. Buildings and streets stay on the 1994 map. Heights are illustrative, and point symbols give approximate locations.
-
-## Reading the timeline
-
-**The timeline shows the year you asked for. The map badge shows the evidence available.** Streets and the base map can have different dates. For example, the plan indexed under 1955 covers 1952–57. Choose **Period map** to see its 150 street segments. **Dated streets** leaves them out because the plan cannot pin them to 1955 alone.
-
-| Mode | What appears |
-| --- | --- |
-| **Dated streets** | A period base with streets documented in the selected historical year. Sydney starts here. From 2024 onward the atlas uses the mixed modern layer. |
-| **Period map** | The preceding mapped period, with the federal survey used for 1987–2001. Steel Plant starts here. Earlier street records can remain visible as references. |
-| **Closest date** | The nearest available historical base, which can be later than the selected year. Streets follow their own source dates. |
-| **Strict dates** | Historical bases only for matching index years or the 1952–57 range. Streets require same-year evidence. The mixed modern base is hidden. |
-
-A blank area can mean missing evidence or a hidden layer. A line on a plan shows that the source recorded a route. Its construction date, closure date and exact alignment may still be unknown.
-
-## Explore the collections
-
-| Open | What you can do |
-| --- | --- |
-| **Places** | Jump to Whitney Pier, the rail mills, the harbour or downtown. Sydney and Steel Plant each remember their own map position, year and layers. |
-| **Layers** and **Style** | Isolate railways, buildings, stacks or water. Switch between Colour, Archive, Night and [Blueprint](previews/Style.png). Custom colours apply across both projects until you choose a preset. |
-| **Photos** | Browse 333 indexed locations, filter by year and switch heritage sites on separately. A marker may identify a subject, address or camera position. |
-| **Assets** | Search 154 local items, including photographs, plans, reports and satellite images. Star favourites and switch between the map and documents in tabs. |
-| **Research** | Look up the source register, engineering records, finding aids and outstanding research questions. |
-| **Export** | Save the rendered map as PNG or export the left map's features as GeoJSON. **Enabled layers** covers the study area. **In view** keeps whole features, including paths that extend beyond the screen. |
-
-Drag a panel edge to resize it or double-click the edge to reset it. Use **Ctrl+K** to search, **F** to frame a selection, **Space** to play or pause the timeline and **?** for help. Choose **Zoom 1987–2000** to step through the final steelmaking years one year at a time.
-
-<details>
-<summary><strong>Map coverage and source dates</strong></summary>
-
-Counts describe the reference datasets. The active date mode, layers and overlays affect what you see.
-
-| Map index | Records | Coverage |
-| --- | ---: | --- |
-| [1900](https://archives.novascotia.ca/maps/archives/?ID=1265) | 64 | Town and waterfront, including 50 street segments |
-| [1934](https://archives.novascotia.ca/communityalbums/capebreton/archives/?ID=741) | 47 | Illustrated plan with 37 street segments, harbour, railway and wharves |
-| [1952–57](https://archives.novascotia.ca/maps/archives/?ID=1639) | 153 | City plan indexed under 1955, including 150 street segments |
-| [1978](https://archives.novascotia.ca/maps/archives/?ID=1966) | 155 | Street map with 152 street segments and shoreline |
-| 1994 | 3,808 | Federal sheet 011K01, compiled from 1988–96 sources. The plant boundary contains 142 records, including 29 stack points. |
-| 2006 | 132 | 36 aerial interpretations and 96 reference road segments dated 2005–06 |
-| 2008 | 21 | Survey points and areas. Alignment is approximate. One candidate check differs by about 56 metres. |
-| Modern | 29,233 | Provincial data and 10,661 machine-detected building footprints from a 2019 file. The atlas indexes this mix under 2024. |
-
-**Roads.** The CanVec extract contains 2,408 segments with source dates from 2005–13. Reference views retain earlier observations through 2023 and omit known overlaps with the seven routes traced from the 2006 aerial.
-
-**Photographs.** The 1942 aerial and its restoration show the same exposure. Treat them as a single observation.
-
-**Satellite imagery.** The library includes 43 Landsat scenes from 1984–2026 and 11 Sentinel-2 scenes from 2016–26. **Years** prefers Sentinel-2 when both are available. Clouds and scan gaps can obscure changes, especially in 2012.
-
-**Plant history.** The 1979 layout, the federal survey and the works zones interpreted from the 2006 assessment describe different things. A mapped stack alone cannot establish whether a furnace was operating. Connected roofs may represent multiple halls.
-
-</details>
-
-## Working on the atlas
-
-<details>
-<summary><strong>Run the tests and refresh screenshots</strong></summary>
-
-Install Chrome and run `npm ci` once in the project folder. The browser tests use Playwright Core with an isolated profile.
-
-| Command | Result |
-| --- | --- |
-| `npm test` | Runs the viewer, timeline, layout, street, source reader and 3D checks. Screenshots go to the ignored `.test-previews/` folder. |
-| `npm run previews` | Runs the suites and refreshes the generated screenshots in [previews](previews/). |
-
-Set `ATLAS_PREVIEWS` to override the output folder for either command. The Electron app reloads when files in `src/` change. Reload for data changes and relaunch for desktop shell changes.
-
-</details>
-
-<details>
-<summary><strong>Add a documented feature or correct a map</strong></summary>
-
-Add a GeoJSON Feature to `window.datedFeatures` in [src/features.js](src/features.js). Use WGS84 longitude, latitude coordinates and a Point, LineString or closed Polygon.
-
-| Property | What to supply |
-| --- | --- |
-| `key`, `name`, `group` | A unique key, a readable name and an existing layer such as `Buildings`, `Rail`, `Streets` or `Docks` |
-| `src`, `source`, `note` | Set `src` to `PROJECT`, cite the source with its page or sheet, and describe confidence and uncertainty. |
-| `from`, `to` | Inclusive integer years. Keep a single observation to one year until continuity is established. |
-| `site` | Set to `true` for steel plant roofs. |
-
-Check the feature before, during and after its supported dates in both projects and comparison panes. For a correction to an existing record, update its generator and preserve the original evidence to avoid drawing it twice.
-
-- [Map rendering and date selection](src/map.js) · [Comparison](src/compare.js) · [Street sources](src/street-sources.js) · [Project views](project/projects.js)
-- [Data preparation scripts](tools/) process the scans, geographic data and imagery. Python dependencies vary by script and include Pillow, NumPy, SciPy, pyproj, pyshp, Shapely 2 and requests. Regeneration can overwrite outputs. The complete acquisition pipeline remains unverified on a clean machine.
-- [Landsat records](data/scenes.js) and [Sentinel-2 records](data/sentinel.js) document the imagery dates and scene identifiers.
-
-</details>
-
-<details>
-<summary><strong>Open research questions</strong></summary>
-
-- **Mill halls and sidings.** Look for the 1987 SNC/DRAVO Stage II volume 4 drawings, equipment list and revisions. The [Nova Scotia Archives inventory](assets/records.pdf) lists 1992-244/013 - 05 and 1994-004/014 - 05 on pages 10 and 16. Check Beaton Institute MG 14.206, finding aid 117, in the [collection guide](assets/cbu.pdf) on page 148. Current custody remains unverified.
-- **Earlier street layouts.** Look for the 1975 provincial orthophotos and the 1957 fire insurance atlas revised in 1969, including its key sheet and correction slips. Check Whitney Pier, downtown, Ashby and Sydney River against directories, newspapers and dated photographs.
-- **Survey accuracy.** Identify the original 1994 air photo flight and frame numbers for sheet 011K01. Align additional sheets in NAD83 UTM zone 20N using stable junctions away from altered shorelines. Reserve independent checkpoints and record errors in metres.
-- **Operating dates.** Distinguish proposed works from completed construction and reconcile the conflicting 1987–88 coke closure dates.
-
-</details>
-
-## Sources and reuse
-
-Start with the [source register](data/Source-register.csv) and [additional references](project/references.js). The atlas draws on Natural Resources Canada, Service Nova Scotia, Nova Scotia Archives, the Beaton Institute, Sydney Steel Museum, Build Nova Scotia, Historic Nova Scotia, the Donald MacLeod Collection and Wikimedia contributors. Satellite material includes USGS Landsat and modified Copernicus Sentinel imagery via Microsoft Planetary Computer.
-
-Contains information licensed under the Open Government Licence – Nova Scotia. Microsoft Canadian Building Footprints are under ODbL. Check individual source terms before redistributing scans, photographs or derived data.
-
-Built with [Leaflet](vendor/LICENSE), [Lucide](vendor/icons-license.txt), [MapLibre GL JS](vendor/maplibre/LICENSE.txt) and Electron.
+The browser checks use installed Chrome. The desktop check supplies a temporary folder in place of the native folder picker. `npm run previews` runs the browser checks and updates the screenshots. The [previous interface](legacy.html), [standalone comparison](preview3d.html) and [previous guide](LEGACY.md) remain for reference. Their date rules differ from this app. `npm run test:legacy` checks those views.

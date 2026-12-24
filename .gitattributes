@@ -1,0 +1,8 @@
+# Archive originals and derived raster maps must remain byte-for-byte intact.
+*.pdf binary
+*.jpg binary
+*.png binary
+*.webp binary
+*.zip binary
+.githooks/* text eol=lf
+*.sh text eol=lf
