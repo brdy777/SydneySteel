@@ -19,4 +19,10 @@ Done when a reader can reproduce the comparison and see a supported explanation 
 
 ## Verification
 
-Initial checkout checks passed with `npm test`, `npm run test:desktop` using Sydney Atlas.exe, `npm run test:legacy` and `node tests/alignment.cjs`. Verify the current tip before relying on these results. Update this section at each handoff with the commands run, outcome and any remaining limits.
+Workflow implementation at `8818785` passed `npm ci` and `npm run check:full` in a clean detached worktree using electron.exe. All eight regenerated files matched. Four deliberate drift cases and all four application suites passed. The primary checkout also passed the desktop test with Sydney Atlas.exe.
+
+The staged hook rejected a stale report even when the unstaged copy was correct, then passed after the disposable index was restored. Simulated pre-push input for master, Pages and a branch carrying the research baseline was rejected. No push or live deployment occurred. Hosted GitHub Actions and the first scheduled Monday review remain unverified.
+
+`npm run check:gemini` passed with agy 1.6.4 and gemini-4-neon-high. For synthetic gaps of 2, 3 and 20 metres the reply gave median 3 and RMS 11.73 and identified the single-street limitation. No historical evidence was submitted. Image review and sandbox isolation remain unverified.
+
+At the next handoff replace this section with the revision, commands, outcomes and remaining limits.

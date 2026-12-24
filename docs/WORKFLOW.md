@@ -4,7 +4,9 @@ Start with [AGENTS.md](../AGENTS.md), [NEXT.md](NEXT.md), [the plan](PLAN.md) an
 
 ## Local setup
 
-Use Git Bash on Windows, Git, Python 3.12 or later on PATH, uv, Node with npm and installed Chrome. From a fresh checkout run `npm ci`, `npm run hooks:install` and `npm run check` separately. The hook installer uses repository-local Git configuration and will stop if it finds an unrelated hooks path or active hooks. The complete check uses uv to resolve pinned dependencies on first use. A worktree needs its own node_modules. Shared Git configuration applies to all worktrees of this clone.
+Use Git Bash on Windows, Git, Python 3.12 or later on PATH, uv, Node 24 or newer with npm and installed Chrome. From a fresh checkout run `npm ci`, `npm run hooks:install` and `npm run check` separately. The hook installer uses repository-local Git configuration and will stop if it finds an unrelated hooks path or active hooks. The complete check uses uv to resolve pinned dependencies on first use. A worktree needs its own node_modules. Shared Git configuration applies to all worktrees of this clone.
+
+This clone has `git config --local push.default nothing`. A plain push without an explicit target fails even when an older branch lacks the hooks. This setting is separate from the hook installer.
 
 ## Git and releases
 
@@ -41,7 +43,7 @@ The [GitHub Actions file](../.github/workflows/atlas.yml) defines read-only Wind
 - Change [the plan](PLAN.md) when direction changes and [decisions](DECISIONS.md) when a consequential choice needs a rationale. Avoid copying measurements into hand-maintained summaries.
 - Change library inputs or `tools/build_library.py`, run `uv run tools/build_library.py`, then `python tools/write_guide.py`. README is generated. Archival acquisition is a separate, intentional action.
 - For the map follow [ALIGNMENT](ALIGNMENT.md). Use `uv run tools/align1900.py` only for deliberate regeneration. Use `node tests/alignment.cjs --previews` and `npm run previews` for intended visual updates. Review both output and diff.
-- A weekly desktop review should inspect the local integration checkout, run the fast check and report drift. Skip a dirty or busy checkout. No automatic corrections, quota-consuming reviews or publication. The machine and desktop app must be running. The scheduler is separate from Git.
+- The device-only desktop task “Sydney Atlas weekly consistency check” is scheduled for Mondays at 10 am local time. It inspects the clean local integration checkout, runs the fast check and reports drift. It skips dirty, busy or other-branch checkouts. No automatic corrections, Gemini requests or publication. The machine and desktop app must be running. Manage the task in Scheduled on this device. Cloning the repo does not install a schedule.
 
 ## Gemini through agy
 
