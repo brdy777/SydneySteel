@@ -69,7 +69,8 @@ window.directory1907 = (() => {
   add('Lingan Road','1242, 1296','Libbey & Sons','G. A. Libbey & Sons, general merchants, 14–16 Lingan Road. The street listing puts the business before Tupper on the east side.')
   add('Lingan Road',1296,'Lingan Road crossings','From the Sydney & Louisburg Railway north to the town line. The west side lists Tupper, Laurier, Hankard, Muggah, Mount Pleasant, Henry, Bay and Hankard Road in order.')
   add('Lingan Road','1294, 1296','Cokeville school','On the west side between Henry and Bay. The Henry entry also lists the school after 207 on its north side. The corner is approximate.')
-  add('Henry St',1294,'Cokeville school and St Mark’s','Henry ran from steel company land across Roberts and Victoria to Lingan. Cokeville school was on the north side. St Mark’s Presbyterian Church was on the south side between 194 and 230. The plan stops short of the school.')
+  add('Henry St',1294,'Henry Street','Henry ran from steel company land across Roberts and Victoria to Lingan. Cokeville school was on the north side.')
+  add('Henry St',1294,'St Mark’s Presbyterian Church','South side of Henry between the entries for 194 and 230, beyond Victoria Road.')
   add('Jameson St',1295,'Jamieson Street','Printed as Jamieson, from the railway east past steel company works, Brow and Roberts. Those crossings support the match to Jameson on the plan.')
   add('Furnace St',1292,'Furnace Street','From the railway east to Victoria Road. Brow crossed on the north side. The south side was recorded as vacant lots.')
   add('Roberts St',1299,'Roberts Street','Ran north from Henry. Bay and Ferris intersected on the west-side listing and Furnace on the east. The plan represents only part of the route.')
@@ -80,6 +81,8 @@ window.directory1907 = (() => {
   add('French St',1292,'French Street','Listed north from Cow Bay, with five entries. The street name agrees with the early plan, but the start is uncertain.')
   add('pier',1303,'William Street','Runs north from Jameson across Furnace. The two William lines on the early plan require separate identification.')
   add('pier',1295,'James Street','Holy Redeemer church and convent on the route from Dominion Coal property to Victoria Road. The directory distinguishes Jamieson Street.')
+  add('pier',1295,'Holy Redeemer convent','The church and convent follow 61 James on the north side, before 95. The street directory does not assign a number to either building.')
+  add('Lingan Road',1296,'37 Lingan Road','William Legere is listed at 37 on the west side between Tupper and Laurier. A change of occupant alone cannot establish a replacement building.')
 
   block('whitney-school','Whitney Avenue school','Whitney Ave','1709.4,965.4','1674,932','South side beyond Terrace toward the Rigby Road end of the listing. The older line provides only a short reference segment.')
   add('whitney-school','1299, 1303','Whitney Avenue school','Listed after 276 Whitney Avenue and also on the north side of Rigby Road beyond Terrace. The two listings support a single school.')

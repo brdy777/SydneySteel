@@ -53,5 +53,22 @@ window.placeHistory = (() => {
   record('works',1908,'Steelmaking capacity','Reported plant capacity was 1,000 tons of steel per day. The inventory includes open hearth, billet, blooming and rod facilities.','p. 149',april08)
   record('Blast furnaces',1908,'Four blast furnaces','Four blast furnaces are again listed in the April profile. This inventory predates the 1909 construction record.','p. 149',april08)
   record('Blooming mill',1908,'Blooming mill','The April inventory again includes the blooming mill. It does not establish whether the building changed.','p. 149',april08)
+  // Beaton quotes and synthesizes earlier directories. Those references
+  // are secondary evidence, never direct readings of the 1903/1914 editions.
+  record('Henry St',1903,'William Bolden','Beaton cites the 1903 Sydney directory for rented housing on Henry Street. The lot and owner are unknown.','p. 132')
+  record('Tupper St',1903,'Isaiah Robinson','Beaton places this steelworker in rented housing on Tupper in her discussion of the 1903 directory. The house number is unknown.','p. 132')
+  record('Lingan Road',1903,'37 Lingan Road','Beaton’s account of the 1903 directory puts furnace worker Louis Fletcher here as a boarder.','p. 132')
+  record('works',1903,'General Office','Beaton dates the stone and brick office on Sydney Harbour in front of the plant to 1903. The alleged earlier use of a Bay Street house remains unverified.','p. 132, note 51')
+  record('pier',1904,'Ferris Street fire','A May 1904 newspaper report cited by Beaton describes a fire in a double house occupied by the MacDonald and Corbet families. The lot remains unknown.','p. 142, note 66')
+  record('pier',1907,'Bonnie View boarding house','Beaton compares the 1903 and 1907 directories. The former hotel was described as a boarding house by 1907, uphill from the coal wash plant and blast furnaces.','pp. 159–160')
+  record('pier',1912,'MacQuarrie’s Crossing','Beaton reports that an underpass replaced the grade crossing on Victoria Road in 1912. The track alignment still needs verification.','pp. 63–64')
+  record('Laurier St',1913,'Laurier block survey','A social survey counted four double houses, a three-family house and a five-family house among other dwellings. It also reported three vacancies. Exact block limits are unknown.','pp. 111–112')
+  record('pier',1913,'Victoria Road paving','The Daily Post announced paving from the railway underpass to Dominion Street. The announcement does not confirm the completion date.','p. 64')
+  record('pier',1914,'Victoria Road hotels','Beaton’s comparison cites several directories including 1914. She places the Globe, Castle, Quirk’s and Brunswick House around 1907–14. Individual 1914 listings and closing dates remain unverified.','pp. 161–162, note 105')
+  record('Tupper St',1914,'Martinello hotel evidence','Beaton describes a Tupper Street hotel that survived through the First World War. The account gives no opening date or confirmed 1914 address. The 1907–08 grocery and Tremont listings remain distinct.','pp. 161–162')
+  // https://www.archivesvirtuelles-cnd.org/en/school-album/holy-redeemer-convent
+  entries.push({place:'pier',year:1902,subject:'Holy Redeemer Convent',
+    text:'The congregation dates the institution to 1902 and lists 1135 Victoria Road before a location near 77 James. The date of the move is unknown.',
+    source:'Congrégation de Notre-Dame Archives · Holy Redeemer Convent, Sydney'})
   return entries
 })()

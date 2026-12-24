@@ -77,14 +77,30 @@ async function check(folder) {
       },year)
       await ready(year)
     }
+    await goToYear(1903)
+    await page.fill('#search','Morley double house')
+    await click('#item-0')
+    await page.waitForFunction(()=>!map.isMoving() && map.loaded())
+    assert.match(await page.innerText('#history-list'),/Open Hearth foreman/)
     await goToYear(1907)
-    for (const [query,match] of [['Royal Oak',/572–576/],['119-121 Tupper',/Martinello/],['1199 Victoria',/Ward 5/]]) {
+    for (const [query,match] of [['Royal Oak',/572–576/],['119-121 Tupper',/Martinello/],
+      ['1199 Victoria',/Ward 5/],['1287 Victoria',/post office/],['Whitney Pier school',/1076/],
+      ['Cokeville school',/Henry/]]) {
       await page.fill('#search',query)
       await click('#item-0')
       await page.waitForFunction(()=>!map.isMoving() && map.loaded() && !document.querySelector('#info').hidden)
       const first=await page.innerText('#history-list article:first-child')
       assert.match(first,match)
       assert.match(first,/1907–08.*McAlpine/s)
+      if (['1199 Victoria','1287 Victoria','Whitney Pier school','Cokeville school'].includes(query)) {
+        assert.match(await page.innerText('#category'),/Approximate site/i)
+        assert(await page.evaluate(()=>map.queryRenderedFeatures({layers:['pin']}).some(f=>f.properties.key===selection[0].properties.key)))
+        if (query==='1199 Victoria' || query==='Cokeville school') {
+          await page.evaluate(()=>map.jumpTo({zoom:15.25}))
+          await page.waitForFunction(()=>map.loaded())
+          await capture(query)
+        }
+      }
       if (query==='Royal Oak') {
         assert(await page.evaluate(()=>map.queryRenderedFeatures({layers:['pin']}).some(f=>f.properties.key==='directory-royal-oak')))
         await capture('directory')
@@ -94,6 +110,10 @@ async function check(folder) {
     }
     await goToYear(1909)
     assert.equal(await page.evaluate(()=>records.filter(f=>f.properties.src==='DIRECTORY').length),0)
+    await goToYear(1914)
+    await page.fill('#search','Victoria Road hotels')
+    await click('#item-0')
+    assert.match(await page.innerText('#history-list'),/Individual 1914 listings/)
     await goToYear(1900)
     await click('#home')
     await click('#photos')
