@@ -1,0 +1,32 @@
+name: Publish Sydney Atlas
+on:
+  workflow_dispatch:
+  push:
+    branches: [atlas/integration]
+    paths: [.github/workflows/pages.yml]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Stage browser files
+        run: |
+          mkdir site
+          echo '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=live-app/map.html"><a href="live-app/map.html">Sydney Atlas</a>' > site/index.html
+          cp --parents live-app/map.html live-app/map.css live-app/*.js vendor/maplibre/dist/maplibre-gl.{css,js} src/atlas-scenes.js data/early.js data/terrainAtlas.js data/streetAtlas.js data/beatonAtlas.js data/historic.js data/censusRoads.js data/after.js data/modern.js data/viewLabels.js data/heritage.js data/worksAtlas.js data/placeHistory.js data/directory1907.js data/library.js site/
+          find assets -type f -iregex '.*\.\(jpe?g\|png\|webp\)' -exec cp --parents -t site/ {} +
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deploy
