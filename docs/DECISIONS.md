@@ -23,3 +23,7 @@ Use reproducible checks for calculations, dates, hashes and generated outputs. C
 ## 2026-12-24 · Local 1900 correction
 
 Use the [bounded adjustment](JUNCTIONS.md) for review. Keep both versions available offline and keep the modern bend at Pitt in the comparison. Report tentative correspondences separately. A smaller gap cannot establish a historical street identity. The existing Atlas layers remain independent.
+
+## 2026-12-24 · Retired viewer
+
+Removed the former reconstruction studio, its guide, exclusive scripts, tests and historical screenshots. Kept the current Atlas, research overlay, standalone 3D comparison and archival data. The 3D test now runs directly. Earlier interface files remain recoverable through Git at 6f3751a.

@@ -4,6 +4,8 @@ Explore Sydney, Cape Breton and its steelworks through the surviving photographs
 
 **On this Windows installation**, launch `runtime\Sydney Atlas.exe`. The map, 3D view, scans and PDFs open inside one window. The runtime stays outside Git. From a source checkout with Node and npm installed, run `npm ci` followed by `npm start`. You can also open [index.html](index.html) in Chrome. The map needs WebGL. Only external collection links require internet access.
 
+[Compare the 1900 plan with modern roads](alignment.html) · [Before and after](previews/AlignmentChanges.png) · [Registration notes](docs/ALIGNMENT.md)
+
 ![Library with the illustrated 1934 plan of Sydney](previews/Library.png)
 
 ## Choose material for a decade
@@ -74,4 +76,4 @@ npm run check
 npm run check:full
 ```
 
-The browser checks use installed Chrome. The desktop check supplies a temporary folder in place of the native folder picker. `npm run previews` runs the browser checks and updates the screenshots. The [previous interface](legacy.html), [standalone comparison](preview3d.html) and [previous guide](LEGACY.md) remain for reference. Their date rules differ from this app. `npm run test:legacy` checks those views.
+The browser checks use installed Chrome. The desktop check supplies a temporary folder in place of the native folder picker. `npm run previews` runs the browser checks and updates the screenshots. Run `npm run test:3d` for the [standalone steelworks comparison](preview3d.html) and `npm run test:alignment` for the 1900 overlay.

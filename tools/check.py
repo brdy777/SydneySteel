@@ -235,5 +235,5 @@ if __name__ == "__main__":
             rebuild()
         if args.full:
             run(sys.executable, "-B", "tests/workflow.py")
-            for script in ["alignment", "atlas", "desktop", "run"]:
+            for script in ["alignment", "atlas", "desktop", "three"]:
                 run("node", f"tests/{script}.cjs")

@@ -28,5 +28,5 @@ jobs:
       - run: python tests/workflow.py
       - run: npm run test:alignment
       - run: npm test
-      - run: npm run test:legacy
+      - run: npm run test:3d
       - run: git diff --exit-code

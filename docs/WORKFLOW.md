@@ -29,7 +29,7 @@ This clone has `git config --local push.default nothing`. A plain push without a
 | `npm run test:alignment` | Offline overlay, map modes, navigation and check markers |
 | `npm test` | Atlas, library, selection, exports and offline browser behaviour |
 | `npm run test:desktop` | Uses runtime/Sydney Atlas.exe when present, otherwise installed Electron. Record which ran |
-| `npm run test:legacy` | Viewer, timeline, views, streets, sources and 3D |
+| `npm run test:3d` | Standalone 3D scenes, dated zones, shared camera and offline behaviour |
 | `npm run check:full` | Rebuild, rejection tests and all four application suites |
 | `npm run check:gemini` | Optional external synthetic probe. Consumes quota. Excluded from Git hooks and CI |
 

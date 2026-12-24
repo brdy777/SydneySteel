@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),path=require('node:path'),url=require('node:url')
-module.exports=async p=>{
+async function inspect(p){
  const root=path.join(__dirname,'..')
  const remote=[]
  await p.route(/^https?:/,route=>{
@@ -19,7 +19,6 @@ module.exports=async p=>{
  await p.evaluate(()=>{const m=window.__m3d;window.__frame3d(m,window.__3dBounds);m.easeTo({pitch:58,bearing:-32})})
  await p.waitForFunction(()=>!window.__m3d.isMoving(),null,{timeout:30000})
  await p.waitForTimeout(800)
- await p.screenshot({path:'3d.png'})
  const view=await p.evaluate(()=>{const m=window.__m3d,q=(l,f)=>m.queryRenderedFeatures({layers:[l],filter:f}),keys=l=>new Set(m.queryRenderedFeatures({layers:[l]}).map(x=>x.properties.key)).size;return {
   pitch:Math.round(m.getPitch()),
   roofs:q('ext-buildings',['==',['get','group'],'Buildings']).length,
@@ -54,7 +53,6 @@ module.exports=async p=>{
  await p.evaluate(()=>window.__m3d.easeTo({pitch:0,bearing:0,zoom:15.3}))
  await p.waitForFunction(()=>!window.__m3d.isMoving(),null,{timeout:30000})
  await p.waitForTimeout(500)
- await p.screenshot({path:'3d-top.png'})
  await p.click('#streetSource')
  assert.match(await p.innerText('.street-reader'),/NTDB 011K01/)
  assert.equal(await p.locator('.street-reader svg path').count(),1)
@@ -78,7 +76,6 @@ module.exports=async p=>{
  assert.match(await p.innerText('.street-reader'),/2006 · Aerial photograph/)
  await p.keyboard.press('Escape')
  await p.click('[data-scene="compare"]')
- await p.screenshot({path:'3d-compare.png'})
  const slider=p.locator('#divider')
  await p.mouse.move(640,344)
  await p.mouse.down()
@@ -105,3 +102,16 @@ module.exports=async p=>{
  assert(await p.isVisible('#zones'))
  assert.deepEqual(remote,[],'3D preview attempted external requests')
 }
+
+async function run(){
+ const browser=await require('playwright-core').chromium.launch({channel:'chrome'})
+ try{
+  const p=await browser.newPage({viewport:{width:1280,height:688},offline:true})
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  await inspect(p)
+  assert.deepEqual(errors,[])
+  console.log('Standalone 3D comparison passed offline')
+ }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

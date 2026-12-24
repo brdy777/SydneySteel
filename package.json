@@ -12,7 +12,7 @@
     "start": "electron .",
     "test": "node tests/atlas.cjs",
     "test:desktop": "node tests/desktop.cjs",
-    "test:legacy": "node tests/run.cjs",
+    "test:3d": "node tests/three.cjs",
     "previews": "node tests/atlas.cjs --refresh-previews"
   },
   "devDependencies": {

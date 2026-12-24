@@ -1,5 +1,5 @@
 'use strict'
-// The studio and the standalone 3D preview use the same source reader.
+// Source reader for the standalone 3D comparison.
 const StreetSources=(()=>{
  const archive=(title,id,note)=>({
   title,file:id+'.jpg',credit:'Nova Scotia Archives · '+id,note,
