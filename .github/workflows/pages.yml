@@ -1,8 +1,6 @@
 name: Publish Sydney Atlas
 on:
   workflow_dispatch:
-  push:
-    branches: [gh-pages]
 permissions:
   contents: read
 jobs:
