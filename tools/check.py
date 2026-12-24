@@ -150,7 +150,13 @@ def check_revision(root):
     require(read(folder / "plan.wld") == read(folder.parent / "plan.wld"), "Different comparison grids")
     original = {r["junction"]:r for r in rows(folder.parent / "residuals.csv")}
     table = rows(folder / "comparison.csv")
-    markers = bundle(folder / "markers.js", "window.localMarkers=")
+    revision = bundle(folder / "markers.js", "window.revision=")
+    markers = revision["markers"]
+    for version, groups in revision["medians"].items():
+        for group, value in groups.items():
+            count = 15 if group == "original" else 8
+            require(f"| {group} | {version.title()} | {count} | {value} |" in read(folder / "report.md"),
+                    "Viewer median differs from report")
     unique([r["junction"] for r in table], "revised junction")
     require(len(markers) == len(table) == 63, "Missing revision points")
     gaps = []

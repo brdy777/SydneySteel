@@ -22,6 +22,7 @@ async function run(){
     assert.equal(measures[0],3757)
     assert.equal(measures[1],15)
     assert(measures[2]<7)
+    assert.match(await p.innerText('#stats'),/15 original 2.53 m.*8 tentative 9.92 m/)
     if(process.argv.includes('--previews')){
       await p.screenshot({path:path.join(root,'previews','Alignment1900.png')})
       await p.selectOption('#place','City overview')
@@ -53,6 +54,7 @@ async function run(){
     const camera=()=>p.evaluate(()=>[x,y,z])
     const view=await camera()
     await p.selectOption('#version','first')
+    assert.match(await p.innerText('#stats'),/15 original 2.92 m.*8 tentative 24.73 m/)
     assert.match(await p.innerText('#hint'),/13.1 m/)
     assert.deepEqual(await camera(),view)
     assert(!revised.equals(await p.locator('canvas').screenshot()))

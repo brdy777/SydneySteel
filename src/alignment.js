@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s)
 const map=window.reviewMap, canvas=$('canvas'), ctx=canvas.getContext('2d')
 const plans={first:new Image(),local:new Image()}
-let plan=plans.local, markers=window.localMarkers
+let plan=plans.local, markers=window.revision.markers
 const presets={
   'Downtown':[1658,2639,670,440],
   'North End':[1484,2375,545,365],
@@ -22,14 +22,14 @@ const streets=path(map.lines.map(r=>r[1])), shore=path(map.coast)
 function switchFit(){
   const first=$('#version').value==='first'
   plan=plans[$('#version').value]
-  markers=first ? [...map.markers.filter(m=>!m.test),...window.localMarkers.filter(m=>m.test)
-    .map(m=>({...m,gap:m.firstGap,scan:m.firstScan}))] : window.localMarkers
+  markers=first ? [...map.markers.filter(m=>!m.test),...window.revision.markers.filter(m=>m.test)
+    .map(m=>({...m,gap:m.firstGap,scan:m.firstScan}))] : window.revision.markers
   selected=markers.find(m=>m.name===selected?.name)
   const checks=markers.filter(m=>m.test).sort((a,b)=>b.gap-a.gap)
   const old=checks.filter(m=>!m.fresh), fresh=checks.filter(m=>m.fresh)
-  const median=group=>((group[Math.floor(group.length/2)].gap+group[Math.floor((group.length-1)/2)].gap)/2).toFixed(2)
+  const median=window.revision.medians[$('#version').value]
   $('#report').textContent='Street checks ↗'
-  $('#stats').textContent='Median gap  ·  '+old.length+' original '+median(old)+' m  ·  '+fresh.length+' tentative '+median(fresh)+' m'
+  $('#stats').textContent='Median gap  ·  '+old.length+' original '+median.original+' m  ·  '+fresh.length+' tentative '+median.new+' m'
   $('#summary').textContent=(markers.length-checks.length)+' junctions set the fit. The original checks measure agreement with modern roads, including a bend at Pitt. The new matches are tentative. The Hospital Street crossings may be different streets.'
   $('#list').replaceChildren()
   for(const [label,group] of [['Original checks',old],['Tentative matches',fresh]]){

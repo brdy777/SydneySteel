@@ -84,7 +84,10 @@ with (out/"comparison.csv").open("w", encoding="utf8", newline="") as f:
         writer.writerow([p["district"],name,roles[i],*X[i],*Y[i].round(2),*local[i].round(2),
                          round(old_gap[i],2),round(gap[i],2),round(local_gap[i],2)])
 
-(out/"markers.js").write_text("window.localMarkers="+json.dumps(markers,separators=(",",":"))+";\n",encoding="utf8")
+medians = {version: {group: f"{np.median(errors[roles == group]):.2f}" for group in ("original","new")}
+           for version,errors in [("first",old_gap),("local",local_gap)]}
+payload = dict(markers=markers, medians=medians)
+(out/"markers.js").write_text("window.revision="+json.dumps(payload,separators=(",",":"))+";\n",encoding="utf8")
 report = [
     "# Sydney 1900 · second registration",
     "", "Rebuild with `uv run tools/revise1900.py`. [Open comparison](../../../alignment.html) · [Observations and interpretation](../../../docs/JUNCTIONS.md) · [Every result](comparison.csv)",
