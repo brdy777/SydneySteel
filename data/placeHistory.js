@@ -33,5 +33,25 @@ window.placeHistory = (() => {
   record('ovens',1900,'Battery No. 1','Coking was underway by 1900. CBCL gives conflicting start years of 1899 and 1900. Its count of 400 ovens describes the battery as a whole.','pp. 47, 53',cbcl)
   record('domtar',1901,'Dominion Tar and Chemical','The site history dates tar processing to 1901–1963. The chronology gives a later start. The precise opening year is disputed.','pp. 47, 54, 65',cbcl)
   record('domtar',1903,'Tar recycling','Table 2-9 places the start of tar recycling in 1903. Products included creosote and pitch.','p. 47',cbcl)
+  record('Blast furnaces',1900,'First furnace lighting','The first of four original blast furnaces was lit under A. J. Moxham. The account does not identify its position within the furnace group.','p. 20','Environmental Protection Service · EPS1980.pdf')
+  record('works',1901,'Furnace construction','CBCL records the first steel tap while construction continued on blast furnaces and ten open hearth furnaces. The date of the first tap does not establish completion of the whole works.','p. 47',cbcl)
+  record('works',1905,'Sydney Cement Company','CBCL places the new cement plant on the eastern shore of Muggah Creek. The steelworks label gives the industrial area only.','p. 47',cbcl)
+  // Commercial and Financial Chronicle, Railway and Industrial Section.
+  // FRASER, Federal Reserve Bank of St. Louis, Dominion Iron & Steel entries.
+  // https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19060428_supplement.pdf#page=163
+  // https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19080425_supplement.pdf#page=149
+  const april06='Commercial & Financial Chronicle · 28 April 1906 · p. 161'
+  const april08='Commercial & Financial Chronicle · 25 April 1908 · p. 153'
+  record('ovens',1904,'Coke oven count','The 1906 company profile reports 450 ovens complete by January 1904. It treats the larger expansion target as future work. These are site totals.','p. 163',april06)
+  record('works',1905,'Rail mill operation','The company profile dates rail mill operation to June 1905. CBCL’s earlier 1904 entry concerns construction.','p. 163',april06)
+  record('works',1906,'Open Hearth','The April profile reports five of ten furnaces operating. This is an operating count for that report, separate from the number installed.','p. 163',april06)
+  record('works',1906,'Rail mill capacity','Reported capacity was 400 tons per day. Actual daily output is unknown.','p. 163',april06)
+  record('Blast furnaces',1906,'Four blast furnaces','The company profile lists four blast furnaces. It does not specify how many were lit.','p. 163',april06)
+  record('Blooming mill',1906,'Blooming mill','The April inventory lists a blooming mill alongside billet and rod mills. The outline is still the approximate 1900 reference.','p. 163',april06)
+  record('ovens',1907,'Coke oven count','The April 1908 company profile reports 500 ovens completed by January 1907. The report does not allocate them to individual banks.','p. 149',april08)
+  record('works',1908,'Rail mill capacity','The April profile gives a capacity of 700 tons per day, up from 400 in the 1906 profile. The reports do not date the change.','p. 149',april08)
+  record('works',1908,'Steelmaking capacity','Reported plant capacity was 1,000 tons of steel per day. The inventory includes open hearth, billet, blooming and rod facilities.','p. 149',april08)
+  record('Blast furnaces',1908,'Four blast furnaces','Four blast furnaces are again listed in the April profile. This inventory predates the 1909 construction record.','p. 149',april08)
+  record('Blooming mill',1908,'Blooming mill','The April inventory again includes the blooming mill. It does not establish whether the building changed.','p. 149',april08)
   return entries
 })()

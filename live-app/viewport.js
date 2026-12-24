@@ -11,7 +11,9 @@ const periods = [1900,1934,1952,1978,1988].map((year,i)=>({...sources[i],year,en
 function atYear(year) {
   if (year>1996) return {year,key:'year-'+year,label:String(year),...atlasCoverage(year)}
   const base=periods.findLast(p=>p.year<=year)
-  return {...base,year,caption:year>base.end ? 'Using '+base.label+' reference · No separate survey for '+year : base.caption}
+  const caption=year===1907 || year===1908 ? '1900 plan · McAlpine’s 1907–08 directory · Approximate blocks' :
+    year>base.end ? 'Using '+base.label+' reference · No separate survey for '+year : base.caption
+  return {...base,year,caption}
 }
 const storage = 'sydney.maplibre.camera.v1'
 const home = {center:[-60.1933,46.1414],zoom:14.45,bearing:0,pitch:0}
@@ -52,7 +54,7 @@ $('home').onclick=()=>{clearSelection(); map.easeTo({...home,pitch:map.getPitch(
 $('city').onclick=()=>{clearSelection(); map.fitBounds([[-60.204,46.127],[-60.168,46.168]],{padding:{top:95,bottom:125,left:55,right:55}})}
 const typeNames = {Buildings:'Building',Streets:'Street',Rail:'Railway',Industry:'Industrial site',Ground:'Grounds',
   Trees:'Green space',Docks:'Waterfront',Landmark:'Landmark',Park:'Park',District:'District',Stacks:'Chimney'}
-function category(f) { return typeNames[f.properties.group] || f.properties.group }
+function category(f) { return f.properties.src==='DIRECTORY'?'Directory block':typeNames[f.properties.group] || f.properties.group }
 function clearSelection() {
   for (const f of selection) map.removeFeatureState({source:'city',id:f.id},'selected')
   selection=[]
@@ -77,7 +79,8 @@ function select(features,focus=false,subject='') {
   for (const entry of entries) {
     const item=document.createElement('article')
     const title=document.createElement('strong'), source=document.createElement('div')
-    title.textContent=entry.year+' · '+entry.subject
+    const date=entry.end ? entry.year+'–'+String(entry.end).slice(-2) : entry.year
+    title.textContent=date+' · '+entry.subject
     source.textContent=entry.source
     item.append(title,entry.text,source)
     list.append(item)
@@ -113,9 +116,11 @@ function dismiss() {
   input.setAttribute('aria-expanded','false')
   input.removeAttribute('aria-activedescendant')
 }
-const normalize=s=>s.toLowerCase().replace(/[.’']/g,'').trim()
+const normalize=s=>s.toLowerCase().replace(/[.’']/g,'').replace(/[–—]/g,'-').trim()
 function matchedSubject(p,term) {
-  if (!normalize(p.name).includes(term)) return p.history?.find(e=>normalize(e.subject).includes(term))?.subject
+  if (normalize(p.name).includes(term)) return
+  return p.history?.find(e=>normalize(e.subject).includes(term))?.subject ||
+    p.history?.find(e=>e.pages && normalize(e.text).includes(term))?.subject
 }
 function choose(i) {
   if (!choices[i]) return
@@ -132,12 +137,14 @@ function suggestions() {
     const p=f.properties
     if (p.anonymous || !p.name || p.group==='Water' || p.group==='Water label' || p.name==='Wharf' ||
         (p.src==='NT' && !p.site)) continue
-    if (!normalize(p.name).includes(term) && !p.history?.some(e=>normalize(e.subject).includes(term))) continue
-    const key=p.group+'|'+p.name
+    if (!normalize(p.name).includes(term) && !matchedSubject(p,term)) continue
+    const key=p.place || p.group+'|'+p.name
     if (!groups.has(key)) groups.set(key,[])
     groups.get(key).push(f)
   }
-  const rank=([f])=>f.properties.group==='District'?0:normalize(f.properties.name).startsWith(term)?1:2
+  const rank=([{properties:p}])=>normalize(p.name)===term ? 0 :
+    normalize(p.name).startsWith(term) ? 1 : normalize(p.name).includes(term) ? 2 :
+    p.history?.some(e=>normalize(e.subject).includes(term)) ? 3 : 4
   choices=[...groups.values()].sort((a,b)=>rank(a)-rank(b)||a[0].properties.name.localeCompare(b[0].properties.name)).slice(0,9)
   matches.replaceChildren()
   cursor=-1

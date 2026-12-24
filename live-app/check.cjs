@@ -69,6 +69,32 @@ async function check(folder) {
     await click('#previous')
     await ready(1900)
     assert.equal(await page.innerText('#history-list'),'')
+    const goToYear=async year=>{
+      await page.evaluate(y=>{
+        const slider=document.querySelector('#timeline')
+        slider.value=y
+        slider.dispatchEvent(new Event('input'))
+      },year)
+      await ready(year)
+    }
+    await goToYear(1907)
+    for (const [query,match] of [['Royal Oak',/572–576/],['119-121 Tupper',/Martinello/],['1199 Victoria',/Ward 5/]]) {
+      await page.fill('#search',query)
+      await click('#item-0')
+      await page.waitForFunction(()=>!map.isMoving() && map.loaded() && !document.querySelector('#info').hidden)
+      const first=await page.innerText('#history-list article:first-child')
+      assert.match(first,match)
+      assert.match(first,/1907–08.*McAlpine/s)
+      if (query==='Royal Oak') {
+        assert(await page.evaluate(()=>map.queryRenderedFeatures({layers:['pin']}).some(f=>f.properties.key==='directory-royal-oak')))
+        await capture('directory')
+        await goToYear(1908)
+        assert.match(await page.innerText('#name'),/Royal Oak/)
+      }
+    }
+    await goToYear(1909)
+    assert.equal(await page.evaluate(()=>records.filter(f=>f.properties.src==='DIRECTORY').length),0)
+    await goToYear(1900)
     await click('#home')
     await click('#photos')
     await page.waitForFunction(()=>document.querySelector('#photo-image').naturalWidth>0)
@@ -86,12 +112,7 @@ async function check(folder) {
     assert(await page.evaluate(()=>map.queryRenderedFeatures({layers:['side-street','avenue']}).some(f=>f.properties.src==='NT-label')))
     await capture('survey')
     for(const year of [1996,1997,2006,2016,2026,1900]){
-      await page.evaluate(y=>{
-        const slider=document.querySelector('#timeline')
-        slider.value=y
-        slider.dispatchEvent(new Event('input'))
-      },year)
-      await ready(year)
+      await goToYear(year)
       console.log(year,await page.innerText('#coverage'))
       if(year===2026) await capture('latest')
     }

@@ -71,14 +71,43 @@ function historicalPlaces(year, features) {
   }
   const bindings = new Map([
     ['Whitney Pier','pier'], ['Steelworks','works'], ['Coke ovens','ovens'],
+    ['Blast furnaces','Blast furnaces'], ['Blooming mill','Blooming mill'],
     ...['Whitney Ave','Railroad St','Hankard St','Laurier St','Tupper St'].map(n=>[n,n])
   ])
   const byPlace = new Map()
-  for (const entry of window.placeHistory) {
+  const observations = window.placeHistory.slice()
+  if (year>=1907 && features.some(f=>f.properties.src==='1900')) {
+    const {blocks,entries}=window.directory1907
+    const fallback=new Map()
+    for (const b of blocks) {
+      const street=features.find(({properties:p})=>p.src==='1900' && p.group==='Streets' && p.name===b.street)
+      const pixels=street?.properties.pixels.split(' ') || []
+      const a=pixels.indexOf(b.start), z=pixels.indexOf(b.end)
+      if (year>1908 || a<0 || z<0) {
+        // Keep past observations in the street history without implying survival.
+        fallback.set(b.place,b)
+        continue
+      }
+      const coords=street.geometry.coordinates
+      // Use the middle vertex or adjacent pair, always on the reference line.
+      const mid=(a+z)/2
+      const point=coords[Math.floor(mid)].map((v,i)=>(v+coords[Math.ceil(mid)][i])/2)
+      pin({key:'directory-'+b.place,place:b.place,name:b.name,src:'DIRECTORY',
+        note:'Approximate block on the 1900 plan. '+b.basis},point)
+    }
+    for (const e of entries) {
+      const block=fallback.get(e.place)
+      const place=block?.street || e.place
+      if (!bindings.has(place)) bindings.set(place,place)
+      observations.push(block ? {...e,place,text:e.text+' '+block.basis} : e)
+    }
+  }
+  for (const entry of observations) {
     if (entry.year>year) continue
     if (!byPlace.has(entry.place)) byPlace.set(entry.place,[])
-    byPlace.get(entry.place).unshift(entry)
+    byPlace.get(entry.place).push(entry)
   }
+  for (const history of byPlace.values()) history.sort((a,b)=>b.year-a.year)
   // Only bind to the named symbols on this sheet. Later sheets can supply
   // different locations for the same places without changing their histories.
   const laurier = features.find(f=>f.properties.src==='1900' && f.properties.name==='Laurier St')

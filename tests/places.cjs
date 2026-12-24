@@ -4,6 +4,7 @@ global.window = {}
 require('../data/heritage.js')
 require('../data/worksAtlas.js')
 require('../data/placeHistory.js')
+require('../data/directory1907.js')
 const places = require('../live-app/places.js')
 const fs=require('node:fs'), vm=require('node:vm')
 const context=vm.createContext({window})
@@ -12,20 +13,46 @@ for (const file of ['grid','plan1900']) {
 }
 const sheet=vm.runInContext('plan1900()',context)
 const linked=new Set()
+const directory=window.directory1907
+const pages=new Set()
 for (let year=1900;year<=1933;year++) {
   const rows=places(year,sheet)
   const find=name=>rows.find(f=>f.properties.name===name)?.properties
   assert.equal(Boolean(find('Cokeville')),year>=1901)
   assert.equal(Boolean(find('Whitney Ave').history),year>=1901)
   assert.equal(Boolean(find('Railroad St').history),year>=1907)
+  const pins=rows.filter(f=>f.properties.src==='DIRECTORY')
+  const edition=year===1907 || year===1908
+  assert.equal(pins.length,edition ? directory.blocks.length : 0)
+  assert.equal(new Set(pins.map(f=>f.geometry.coordinates.join(','))).size,pins.length)
+  const listings=[]
   for (const {properties:p} of rows) {
     for (const e of p.history || []) {
-      assert(e.year<=year && e.place===p.place && e.source.includes('.pdf'))
+      assert(e.year<=year && e.place===p.place)
+      if (e.pages) {
+        assert.equal(e.end,1908)
+        assert.equal(e.year,1907)
+        assert(e.source.includes('McAlpine'))
+        e.pages.split(', ').forEach(n=>pages.add(Number(n)))
+        // St Patrick’s has both a plan symbol and a point for selection.
+        if (p.name!=='St Patrick’s Church' || p.group==='Landmark') listings.push(e.subject)
+        continue
+      }
+      assert(e.source.includes('.pdf') || e.source.includes('Chronicle'))
       linked.add(e)
     }
   }
+  assert.deepEqual(listings.sort(),year<1907 ? [] : directory.entries.map(e=>e.subject).sort())
+  if (edition) {
+    assert(find('Royal Oak Hotel block').history.some(e=>e.text.includes('572–576')))
+    assert(find('Tupper St').history.some(e=>e.text.includes('119–121')))
+    assert(!find('William St').history)
+  }
 }
+for(let page=1286;page<=1303;page++) assert(pages.has(page))
+console.log(directory.entries.length+' directory entries, '+directory.blocks.length+' blocks, all 18 street pages represented.')
 assert.equal(linked.size,window.placeHistory.length)
+for(let y=1900;y<=1909;y++) assert(window.placeHistory.some(e=>e.year===y))
 assert(!sheet.some(f=>f.properties.history))
 assert(!places(1934,[]).some(f=>f.properties.place==='pier'))
 assert(places(1963,[]).some(f=>f.properties.place==='domtar'))
