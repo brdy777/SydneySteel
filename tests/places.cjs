@@ -7,6 +7,7 @@ require('../data/placeHistory.js')
 require('../data/directory1907.js')
 require('../data/streetAtlas.js')
 require('../live-app/pier.js')
+require('../live-app/earlyTown.js')
 const places = require('../live-app/places.js')
 const fs=require('node:fs'), vm=require('node:vm')
 const context=vm.createContext({window})
@@ -27,16 +28,21 @@ for (let year=1900;year<=1933;year++) {
   const pins=rows.filter(f=>f.properties.src==='DIRECTORY')
   const edition=year===1907 || year===1908
   const roads=rows.filter(f=>f.properties.src==='PIER' && f.properties.group==='Streets')
-  assert.equal(roads.length,year<1903 ? 0 : year<1907 ? 1 : 16)
+  assert.equal(roads.length,year<1903 ? 0 : year<1904 ? 1 : year<1907 ? 4 : 24)
+  const earlyRoads=rows.filter(f=>f.properties.src==='EARLY' && f.properties.group==='Streets')
+  assert.equal(earlyRoads.length,year<1907 ? 0 : 33)
   assert.equal(Boolean(find('Scotia House')),year>=1901 && year<=1912)
   assert.equal(Boolean(find('Morley double house')),year>=1903 && year<=1908)
+  assert.equal(Boolean(find('General Office')),year>=1903 && year<=1908)
+  assert.equal(Boolean(find('Sydney Cement Company')),year>=1905 && year<=1908)
   assert.equal(Boolean(find('Royal Oak Hotel block')),year>=1907 && year<=1918)
-  assert.equal(Boolean(find('Ward 5 fire station')),edition)
+  assert.equal(Boolean(find('Ward 5 fire station')),year>=1904 && year<=1908)
+  assert.equal(Boolean(find('Brookland Hospital')),edition)
   assert.equal(new Set(rows.map(f=>f.properties.key)).size,rows.length)
   assert.equal(rows.filter(f=>f.properties.name==='School (1900)').length,year>=1907 ? 2 : 0)
   assert.equal(rows.filter(f=>f.properties.name==='Post office (1900)').length,year>=1907 ? 2 : 0)
   assert.equal(rows.filter(f=>f.properties.name==='Post office').length,year>=1907 ? 2 : 4)
-  for (const r of roads) {
+  for (const r of [...roads,...earlyRoads]) {
     const c=r.geometry.coordinates
     for (let i=1;i<c.length-1;i++) {
       const ax=c[i][0]-c[i-1][0], ay=c[i][1]-c[i-1][1]
@@ -66,15 +72,18 @@ for (let year=1900;year<=1933;year++) {
       assert(touches(path(name).at(-1),point('Lingan Road')),name+' to Lingan')
     for(const name of ['Bryan St','Bay St','Ferris St'])
       assert(path(name).some(p=>touches(p,path('Roberts St'))),name+' to Roberts')
-    const james=path('James St').at(-1)[1], matilda=path('Matilda St')[0][1]
+    const james=path('James St').find(p=>touches(p,v))[1], matilda=path('Matilda St')[0][1]
     assert(james>point('Jameson St')[0][1])
     assert(james<lat('Ward 5 fire station') && lat('Ward 5 fire station')<matilda)
     assert(matilda<lat('Whitney Pier post office') && lat('Whitney Pier post office')<path('Dominion St').at(-1)[1])
     assert(path('Henry St').at(-1)[1]<lat('Cokeville school') && lat('Cokeville school')<path('Bay St').at(-1)[1])
     assert(path('Ferris St').at(-1)[1]<lat('Whitney Pier school') && lat('Whitney Pier school')<path('Columbus Ave')[0][1])
     const sites=rows.filter(f=>f.properties.src==='PIER' && f.properties.site)
-    assert.equal(sites.length,14)
+    assert.equal(sites.length,16)
     assert(sites.every(f=>f.geometry.type==='Point' && f.properties.history.length))
+    const earlySites=rows.filter(f=>f.properties.src==='EARLY' && f.properties.site)
+    assert.equal(earlySites.length,12)
+    assert(earlySites.every(f=>f.geometry.type==='Point' && f.properties.history.length))
   }
   assert.equal(pins.length,edition ? directory.blocks.length : 0)
   assert.equal(new Set(pins.map(f=>f.geometry.coordinates.join(','))).size,pins.length)
@@ -91,7 +100,7 @@ for (let year=1900;year<=1933;year++) {
         listings.add(e)
         continue
       }
-      assert(e.source.includes('.pdf') || e.source.includes('Chronicle') || e.source.includes('Notre-Dame Archives'))
+      assert(e.source.includes('.pdf') || e.source.includes('Chronicle') || e.source.includes('Notre-Dame Archives') || e.source.includes('NS Archives'))
       if (window.placeHistory.includes(e)) linked.add(e)
     }
   }
@@ -108,7 +117,7 @@ assert.equal(linked.size,window.placeHistory.length)
 for(let y=1900;y<=1909;y++) assert(window.placeHistory.some(e=>e.year===y))
 assert(!sheet.some(f=>f.properties.history))
 assert.equal(JSON.stringify(sheet),original)
-console.log('Verified 16 Pier street sections, 14 approximate sites and the 1903–1918 boundaries.')
+console.log('Verified 24 Pier + 33 Ashby/Downtown early street sections, 28 approximate sites and the 1903–1918 boundaries.')
 assert(!places(1934,[]).some(f=>f.properties.place==='pier'))
 assert(places(1963,[]).some(f=>f.properties.place==='domtar'))
 assert(!places(1964,[]).some(f=>f.properties.place==='domtar'))

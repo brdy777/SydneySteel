@@ -12,7 +12,7 @@ function atYear(year) {
   if (year>1996) return {year,key:'year-'+year,label:String(year),...atlasCoverage(year)}
   const base=periods.findLast(p=>p.year<=year)
   const caption=year===1907 || year===1908 ? '1900 plan · McAlpine’s 1907–08 directory · Approximate blocks' :
-    year>=1909 && year<1934 ? '1900 plan · Pier streets from 1907–08 carried forward' :
+    year>=1909 && year<1934 ? '1900 plan · 1907–08 streets carried forward' :
     year>base.end ? 'Using '+base.label+' reference · No separate survey for '+year : base.caption
   return {...base,year,caption}
 }
@@ -57,7 +57,7 @@ const typeNames = {Buildings:'Building',Streets:'Street',Rail:'Railway',Industry
   Trees:'Green space',Docks:'Waterfront',Landmark:'Landmark',Park:'Park',District:'District',Stacks:'Chimney'}
 function category(f) {
   const p=f.properties
-  if (p.src==='PIER' && p.site) return 'Approximate site'
+  if ((p.src==='PIER' || p.src==='EARLY') && p.site) return 'Approximate site'
   return p.src==='DIRECTORY'?'Directory block':typeNames[p.group] || p.group
 }
 function clearSelection() {

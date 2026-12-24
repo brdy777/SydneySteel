@@ -179,11 +179,81 @@ def reviewed():
             # The catalogue title says Sydney, but both scans show an unrelated land grant.
             assert r["status"] == "excluded" and not r["date"]
             continue
-        if uid in ("bi-77-620-754", "ns-5108-2", "ns-1616-1") or uid.startswith("ns-2003-"):
+        if uid in ("bi-77-620-754", "ns-5108-2", "ns-1616-1", "ns-958-2",
+                   "ns-5093-2", "ns-5097-2", "ns-5099-2", "ns-5101-2",
+                   "ns-5143-2", "ns-5144-2", "ns-5145-2", "ns-5145-3", "ns-5146-2") or uid.startswith("ns-2003-"):
             continue
         note, title, date, kind, credit = (r[k] for k in ["note", "title", "date", "kind", "credit"])
         basis, also = "", []
         links = [v["url"] for v in r.get("alternates", [])]
+        if uid == "ns-958-1" and "ns-958-2" in records:
+            also = ["ns-958-2"]
+        curated = {
+            "ns-686-1": dict(date="1849–1902", basis="Chart corrections",
+                note="Admiralty Chart No. 2042 (surveyed 1849, outer harbour 1896, large corrections to July 1902). Includes 1890 French survey inset of Sydney plus iron and coke works labels along the South Arm."),
+            "ns-1213-1": dict(note="Hand-drawn survey at 100 ft to 1 in showing Mining Company’s coal wharf and adjacent harbour water lots (Lowden, McLean, Fraser, Mortimer). Undated pre-1900 waterfront context."),
+            "ns-1214-1": dict(note="Blueprint town-lot plan of downtown Sydney (Esplanade, Charlotte, Great George, Dorchester through Townsend, Louisa Gardens, Oyster Cove, Maloney Creek and street widths). Undated."),
+            "ns-1345-1": dict(date="1914-01-17", basis="Certified copy date",
+                note="Certified Crown Land plan of the Southwest Arm of Sydney River and Matthews Creek (40 chains to 1 inch), dated 17 January 1914."),
+            "ns-1619-1": dict(note="Hand-drawn tracing of Sydney Commons (East and West Common), Kilkenny Lake, S.W. Brook and the 1,375-acre General Mining Association tract. Undated regional grant context."),
+            "ns-1621-1": dict(note="Blueprint of Part of Rockaway along Sydney River (100 ft to 1 in), showing East Bay Road, Intercolonial Railway, Asylum, farm structures and river soundings. Undated."),
+            "ns-5093-1": dict(also=["ns-5093-2"], date="1890s", basis="Reverse inscription", title="Wentworth Creek Bridge, Kings Road",
+                note="Reverse inscribed ‘1890’s’. Shows the wooden truss bridge on Kings Road over Wentworth Creek with the Old Reserve coal pier and town skyline behind."),
+            "ns-5097-1": dict(also=["ns-5097-2"], date="1901", basis="Mount inscription", title="Charlotte Street fire · I",
+                note="Inscribed ‘Fire 1901’ on print and reverse. Shows burned-out commercial blocks and utility poles along Charlotte Street."),
+            "ns-5099-1": dict(also=["ns-5099-2"], date="1901", basis="Mount inscription", title="Charlotte Street fire from Prince Street",
+                note="Inscribed ‘Big Sydney Fire 1901 · Charlotte St from Prince’, marking Smart Shop and Buckley’s corner along Charlotte Street."),
+            "ns-5101-1": dict(also=["ns-5101-2"], date="1901", basis="Mount inscription", title="Charlotte Street fire · Prowse Bros and Crowell’s corner",
+                note="Reverse inscribed ‘Sydney Fire 1901 · Charlotte St’. Shows brick ruins at Prowse Bros & Crowell’s corner."),
+            "ns-5106-1": dict(title="St Patrick’s Church and waterfront",
+                note="Mount labels St. Patrick’s Church (with round steeple) above waterfront wharves and timber houses. Exposure date unverified."),
+            "ns-5109-1": dict(date="1953", basis="Mount inscription", credit="Nova Scotia Archives · photocollection 5109 · E. G. L. Wetmore",
+                note="Mount dated 1953, photographed by E. G. L. Wetmore. Confirms the five-storey brick City of Sydney Hospital in Ashby."),
+            "ns-5110-1": dict(date="1953", basis="Mount inscription", credit="Nova Scotia Archives · photocollection 5110 · E. G. L. Wetmore",
+                note="Mount dated 1953, photographed by E. G. L. Wetmore. Confirms St. Rita’s Roman Catholic Hospital along Kings Road."),
+            "ns-5137-1": dict(note="Kelly & Dodge photograph of the Bear Creek reservoir dam core-wall under construction, marking the material storehouse and engineer’s office. Exposure date unverified."),
+            "ns-5139-1": dict(kind="Postcard", date="1920-07-31", basis="Printed caption",
+                note="Real-photo postcard printed ‘July 31st 1920’ showing the Governor General’s inspection in Sydney."),
+            "ns-5143-1": dict(also=["ns-5143-2"], kind="Postcard", date="1900s", basis="Reverse inscription", title="Charlotte Street · streetcar tracks",
+                note="Reverse inscribed ‘Early 1900’s’. Shows electric tram tracks, overhead wires, horse carriage and brick commercial blocks on Charlotte Street."),
+            "ns-5144-1": dict(also=["ns-5144-2"], date="1890s", basis="Reverse inscription", title="Charlotte Street · unpaved roadway",
+                note="Reverse inscribed ‘1890’s’. Looks along unpaved Charlotte Street from a wooden bridge past mansard-roofed shops toward the Court House."),
+            "ns-5145-1": dict(also=["ns-5145-2", "ns-5145-3"], kind="Postcard", date="1906-02-25", basis="Postmark date", title="Dorchester Street · Post Office and streetcar",
+                note="Albert M. MacLeod postcard postmarked 25 February 1906. Shows the Post Office & Customs House, Royal Bank corner, electric streetcar and Sydney Hotel overlooking the harbour."),
+            "ns-5146-1": dict(also=["ns-5146-2"], title="North Esplanade and harbour",
+                note="Woodill photograph showing frame houses along North Esplanade overlooking Sydney Harbour and shipping piers. Exposure date unverified."),
+            "ns-5147-1": dict(date="c. 1890", basis="Mount inscription", title="Sydney and Louisburg coaling pier",
+                note="Mount inscribed ‘c. 1890’. Shows the timber coal-loading pier and vessels in Sydney Harbour."),
+            "ns-5148-1": dict(date="1900-09-29", basis="Publication date", title="Whitney Pier coal trestle",
+                note="Mount inscribed ‘Whitney Pier 1900 · Sept 29, 1900 Halifax Chronicle’. Shows the timber coal-loading trestle with S. & L. Ry hoppers and loading gantry."),
+            "nsis-13556": dict(kind="Aerial", title="Downtown Sydney and Esplanade · aerial",
+                note="Oblique aerial looking north along the Esplanade, Isle Royale Hotel, Charlotte Street, Muggah Creek rail yards and the DOSCO Open Hearth stacks. Exposure date unverified (late 1950s–early 1960s visual detail)."),
+            "nsis-13600": dict(kind="Aerial", title="Sydney waterfront, downtown and steelworks · aerial",
+                note="Oblique aerial covering harbour wharves, Esplanade, Isle Royale Hotel, churches, Muggah Creek and the DOSCO blast-furnace and open-hearth skyline. Exposure date unverified (late 1950s–early 1960s visual detail)."),
+            "nsis-19719": dict(kind="Aerial", title="Muggah Creek, CNR roundhouse, steelworks and Whitney Pier · aerial",
+                note="High-angle aerial looking north across North End houses, CNR roundhouse and yards, Muggah Creek, storage tanks, blast furnaces, five open-hearth stacks, piers and Whitney Pier. Exposure date unverified (CN logo on cars indicates 1960 or later)."),
+            "nsis-16072": dict(note="Exterior view of the three-storey brick Sydney Provincial Building. Exposure date unverified (mid-century / early 1960s)."),
+            "nsis-17167": dict(note="View of the Cape Breton County Court House across Wentworth Park pond. Exposure date unverified (mid-century / early 1960s)."),
+            "wm-protector": dict(date="1943", basis="Dated",
+                note="Winter 1943 view from HMCS Protector (Point Edward) looking east across Sydney Harbour to the DOSCO steel plant skyline."),
+            "wm-harbour1910": dict(date="1910", basis="Dated",
+                note="High-resolution 1910 panorama looking along a residential street toward Sydney Harbour wharves and steamships."),
+            "wm-coalpier": dict(date="c. 1903", basis="Approximate",
+                note="C. W. Vernon view (c. 1903) of the coal-loading pier in Sydney Harbour."),
+            "wm-cokeovens": dict(date="c. 1900", basis="Approximate",
+                note="C. W. Vernon general view (c. 1900) of the Sydney coke ovens during early plant operations."),
+            "wm-kinsaak": dict(date="1903", basis="Publication year", credit="Nation Publishing · Wikimedia Commons",
+                note="1903 view of the town of Sydney from the Tower of Kinsaak (Nation Publishing)."),
+        }
+        if uid in curated:
+            c = curated[uid]
+            title = c.get("title", title)
+            date = c.get("date", date)
+            kind = c.get("kind", kind)
+            credit = c.get("credit", credit)
+            basis = c.get("basis", basis)
+            note = c.get("note", note)
+            also = c.get("also", also)
         if uid == "bi-77-620-754-scan":
             also = ["bi-77-620-754"]
             date, basis = "c. 1901–1903", "Conflicting dates"

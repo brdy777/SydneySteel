@@ -72,7 +72,7 @@ function historicalPlaces(year, features) {
   const bindings = new Map([
     ['Whitney Pier','pier'], ['Steelworks','works'], ['Coke ovens','ovens'],
     ['Blast furnaces','Blast furnaces'], ['Blooming mill','Blooming mill'],
-    ...['Whitney Ave','Railroad St','Hankard St','Laurier St','Tupper St'].map(n=>[n,n])
+    ...['Whitney Ave','Railroad St','Hankard St','Laurier St','Tupper St','Henry St','Lingan Road','Grand Lake Road'].map(n=>[n,n])
   ])
   const byPlace = new Map()
   const observations = window.placeHistory.slice()
@@ -107,6 +107,7 @@ function historicalPlaces(year, features) {
     }
   }
   window.pierCrossings(year,rows,observations)
+  if (window.earlyTown) window.earlyTown(year,rows,observations)
   for (const entry of observations) {
     if (entry.year>year) continue
     if (!byPlace.has(entry.place)) byPlace.set(entry.place,[])

@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 import re
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urljoin
@@ -103,10 +104,16 @@ def historic():
 def archives(only=None):
     entries = [
         (958, "1877", "Sydney Town · A. F. Church inset", "Pre-plant streets, Washing Brook, Capt. J. Lorway and Colby (Mr. Rigby) along Cottage Road."),
+        (686, "1849–1902", "Sydney Harbour · Bayfield chart No. 2042", "Surveyed 1849 with corrections to 1902. Reference for harbour shoreline, wharves and depths."),
+        (1213, "", "Sydney water lots", "Historical water-lot survey along Sydney Harbour. Check sheet annotations for date."),
+        (1214, "", "Plan of Sydney · F/240", "Early municipal plan of Sydney. Check sheet annotations and street extents."),
         (1259, "", "Spry Harbour · catalogue mismatch", "Record 1259 describes Sydney furnace lands. The displayed scans refer to Spry Harbour and 1769. Excluded."),
         (1266, "1900", "Sydney · Burns property subdivision", "Cornishtown, Cabot, Spruce and Vulcan near Grand Lake Road. Does not show the Hospital Street block in Ashby."),
         (1289, "1904", "Whitney Pier area", "Check street and lot alignments against the sheet."),
+        (1345, "1914", "Sydney River · Southwest Arm land grants", "17 January 1914. Reference for Sydney River and southern road approaches."),
         (1618, "", "Sydney street blueprint · Ashby and Whitney Pier", "Undated. A handwritten tag suggests 1905 with a question mark. Two crossings on Whitney Avenue between High and Center have different extents. Neither is labelled Hospital Street."),
+        (1619, "", "Plan of Sydney · V7 240", "Undated Sydney city plan in the V7 240 series. Inspect for road extensions and period landmarks."),
+        (1621, "", "Sydney · part of Rockaway", "Undated subdivision plan in the V7 240 series. Inspect for South End and Rockdale street alignments."),
         (1362, "1916", "Dorchester and Charlotte block", "3 April 1916. Local detail only."),
         (1966, "1978", "Sydney street map · reverse", "Companion sheet to the street plan. Check the dates printed on the map."),
         (1979, "1979", "Industrial Cape Breton", "Regional context and transport links."),
@@ -115,15 +122,31 @@ def archives(only=None):
         (181, "1903", "Coal railways and shipping piers", "Bird’s-eye illustration by Nation Publishing. Diagrammatic."),
         (749, "1967", "March of Concern", "Xavier College students protesting the proposed plant closure."),
     ]
+    map_ids = {686, 958, 1213, 1214, 1259, 1266, 1289, 1345, 1362, 1618, 1619, 1621, 1966, 1979, 1996, 2003}
     for idx, title in [(1616, "Steel industry in Sydney"), (5091, "Sydney from the air · I"),
                        (5092, "Sydney from the air · II"), (5105, "Sydney and the steel mills"),
                        (5107, "Harbour vessels and piers"), (5108, "Sydney from Hardwood Hill"),
-                       (5142, "Approach to the DOSCO mills")]:
+                       (5142, "Approach to the DOSCO mills"),
+                       (5093, "Wentworth Creek Bridge"),
+                       (5097, "Charlotte Street fire · I"),
+                       (5099, "Charlotte Street fire from Prince Street"),
+                       (5101, "Charlotte Street fire · Prowse Bros and Crowell’s corner"),
+                       (5106, "St Patrick’s Church · sepia view"),
+                       (5109, "City of Sydney Hospital"),
+                       (5110, "St Rita’s Roman Catholic Hospital"),
+                       (5137, "Bear Creek reservoir dam core-wall"),
+                       (5139, "Visit of the Duke of Devonshire to Sydney"),
+                       (5143, "Charlotte Street · I"),
+                       (5144, "Charlotte Street · II"),
+                       (5145, "Dorchester Street · litho postcard"),
+                       (5146, "North Esplanade"),
+                       (5147, "Sydney and Louisburg coaling pier"),
+                       (5148, "Whitney Pier · Chronicle Herald")]:
         entries.append((idx, "", title, "The archive record supplies no exposure date."))
     for idx, date, title, note in entries:
         if only is not None and idx not in only:
             continue
-        series = {181: "meninmines", 749: "communityalbums/CapeBreton", 1259: "maps", 1618: "maps"}.get(idx, "maps" if date else "photocollection")
+        series = {181: "meninmines", 749: "communityalbums/CapeBreton"}.get(idx, "maps" if idx in map_ids else "photocollection")
         url = f"{NSA}{series}/archives/?ID={idx}"
         page = BeautifulSoup(fetch(url).content, "html.parser")
         pages = [urljoin(url, a["href"]) for a in page.select('a[href*="&Page="]')] or [url]
@@ -131,7 +154,12 @@ def archives(only=None):
             if idx == 1966 and number == 1:
                 continue
             scan = page if number == 1 else BeautifulSoup(fetch(link).content, "html.parser")
-            image = urljoin(link, scan.select_one("a[href$='.jpg']")["href"])
+            anchor = scan.select_one("a[href$='.jpg']")
+            if anchor:
+                image = urljoin(link, anchor["href"])
+            else:
+                img_el = scan.select_one("img[src*='/images/']")
+                image = urljoin(link, img_el["src"])
             uid = "bi-83-18-8318" if idx == 749 else f"ns-{idx}-{number}"
             name = title + (f" · sheet {number}" if len(pages) > 1 else "")
             credit = "Beaton Institute · bi-83-18-8318" if idx == 749 else f"Nova Scotia Archives · {series} {idx}"
@@ -158,6 +186,17 @@ def information_service():
     yield record("bi-77-620-754-scan", "Dominion works from Sydney Harbour", "Photo", "c. 1903",
                  "Beaton Institute · 77-620-754", NSA + "communityalbums/capebreton/archives/?ID=737",
                  NSA + "images/150CapeBreton/201732926.jpg", "Same accession dated circa 1901 on Flickr.")
+    for idx, ref, title, kind, note in [
+        (1445, "13556", "Sydney · The Esplanade", "Photo", "Nova Scotia Information Service mid-century streetscape along the Esplanade."),
+        (1451, "13600", "City of Sydney", "Photo", "Nova Scotia Information Service general view of Sydney."),
+        (1539, "14226", "Wentworth Park, Sydney", "Photo", "Nova Scotia Information Service evening view at Wentworth Park."),
+        (1937, "16072", "Sydney Provincial Building", "Photo", "Nova Scotia Information Service view of the Sydney Provincial Building."),
+        (2087, "17167", "Court House in Sydney", "Photo", "Nova Scotia Information Service view of the Sydney Court House."),
+        (2440, "19719", "Sydney area · aerial", "Aerial", "Nova Scotia Information Service aerial view of Sydney."),
+    ]:
+        link = f"{NSA}information-service/archives/?ID={idx}"
+        img = f"{NSA}images/information-service/{ref}.jpg"
+        yield record("nsis-" + ref, title, kind, "", "Nova Scotia Information Service · " + ref, link, img, note)
 
 
 def museum():
@@ -200,6 +239,11 @@ def commons():
         "FMIB 35367 Dominion Iron and Steel Company.jpeg": ("disco", "Dominion Iron and Steel Company", "1903"),
         "Sydney Tar Pond Nova Scotia.jpeg": ("pond", "Sydney tar pond", "2005"),
         "Open Hearth Park.jpg": ("park", "Open Hearth Park", "2017"),
+        "HMCS Protector 1943.jpg": ("protector", "HMCS Protector, Sydney Harbour and steel plant", "1943"),
+        "Sydney, Cape Breton and its harbour.jpg": ("harbour1910", "Sydney and its harbour", "1910"),
+        "CoalPierCapeBretonCa1900.jpg": ("coalpier", "Coal loading pier, Sydney", "c. 1903"),
+        "SydneyCokeOvenGeneralViewCa1900.jpg": ("cokeovens", "Sydney coke ovens general view", "c. 1900"),
+        "FMIB 35398 Town of Sydney from the Tower of Kinsaak.jpeg": ("kinsaak", "Town of Sydney from the Tower of Kinsaak", "1903"),
     }
     params = dict(action="query", format="json", titles="|".join("File:" + name for name in items),
                   prop="imageinfo", iiprop="url|extmetadata|size")
@@ -257,8 +301,11 @@ def collect(group):
 if __name__ == "__main__":
     existing = json.loads(INDEX.read_text("utf8")) if INDEX.exists() else []
     stored = {r["id"]: r for r in existing if (ROOT / r["file"]).is_file()}
+    all_series = dict(museum=museum, information_service=information_service, documents=documents,
+                      commons=commons, beaton=beaton, historic=historic, archives=archives)
+    chosen = [all_series[n] for n in sys.argv[1:]] if len(sys.argv) > 1 else list(all_series.values())
     groups = {}
-    for series in (museum, information_service, documents, commons, beaton, historic, archives):
+    for series in chosen:
         for source in series():
             if source["id"] not in stored:
                 groups.setdefault(source["id"], []).append(source)

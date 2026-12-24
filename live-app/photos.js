@@ -2,7 +2,7 @@
 
 // Show contemporary evidence for a year without guessing a camera position.
 const photographs = window.atlasLibrary.filter(r =>
-  ['Photo','Aerial'].includes(r.kind) && r.start && r.end &&
+  ['Photo','Aerial','Postcard'].includes(r.kind) && r.start && r.end &&
   /^assets\/.+\.(?:jpe?g|png|webp)$/i.test(r.file || ''))
 function photosFor(year) {
   const photos = photographs.filter(r=>r.start<=year && r.end>=year)

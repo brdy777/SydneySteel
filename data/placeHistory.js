@@ -70,5 +70,22 @@ window.placeHistory = (() => {
   entries.push({place:'pier',year:1902,subject:'Holy Redeemer Convent',
     text:'The congregation dates the institution to 1902 and lists 1135 Victoria Road before a location near 77 James. The date of the move is unknown.',
     source:'Congrégation de Notre-Dame Archives · Holy Redeemer Convent, Sydney'})
+  // Survey blueprints preserved locally in assets/archive/ns/.
+  const bp1904='NS Archives · map 1289 (1904) · assets/archive/ns/ns-1289-1.jpg'
+  entries.push({place:'pier-site-fire',year:1904,subject:'Ward 5 fire station (1904 blueprint)',
+    text:'Survey blueprint of Victoria Road, St Alban’s Avenue, Columbus Avenue and James Street marks the Fire Station on the west side of Victoria Road between James and Columbus.',
+    source:bp1904})
+  entries.push({place:'pier-road-St Albans Ave',year:1904,subject:'St Alban’s Avenue survey',
+    text:'Measured 1,791 ft 6 in east from Victoria Road to the eastern fence line on the 1904 blueprint.',
+    source:bp1904})
+  entries.push({place:'pier-road-Columbus Ave',year:1904,subject:'Columbus Avenue survey',
+    text:'Surveyed east from Victoria Road between St Alban’s Avenue and James Street, with Acton House and Rockett House marked near Lingan Road.',
+    source:bp1904})
+  entries.push({place:'pier-road-James St',year:1904,subject:'James Street survey',
+    text:'Measured 2,315 ft east from Victoria Road to Lingan Road on the 1904 blueprint.',
+    source:bp1904})
+  entries.push({place:'Grand Lake Road',year:1900,subject:'Burns property subdivision',
+    text:'H. P. Morrison’s November 1900 plan lays out lots along Grand Lake Road, Cornishtown Road, Cabot, Willow, Spruce, Vulcan, Beech, Birch, Ash, Elm and Forrest streets. Individual construction dates require separate evidence.',
+    source:'NS Archives · map 1266 (1900) · assets/archive/ns/ns-1266-1.jpg'})
   return entries
 })()
