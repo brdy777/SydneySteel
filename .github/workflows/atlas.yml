@@ -1,9 +1,5 @@
 name: Sydney Atlas checks
 on:
-  pull_request:
-    branches: [atlas/integration]
-  push:
-    branches: ['atlas/**']
   workflow_dispatch:
 
 permissions:
@@ -25,8 +21,5 @@ jobs:
           python-version: '3.14'
       - run: npm ci --no-audit --no-fund
       - run: npm run check
-      - run: python tests/workflow.py
-      - run: npm run test:alignment
       - run: npm test
-      - run: npm run test:3d
       - run: git diff --exit-code

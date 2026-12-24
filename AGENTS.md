@@ -1,21 +1,19 @@
 # Sydney Atlas
 
-## Start each session
+Build one desktop map of Sydney, Cape Breton and surrounding areas through time. The owner launches **Start Sydney Atlas.cmd**. Keep every new user feature in that window. The active app is in `live-app`. Older research screens are inactive. Never send the owner to a web file, a test command, a review queue or a separate viewer.
 
-- Read [the next task](docs/NEXT.md) and the relevant part of [the plan](docs/PLAN.md). Check [decisions](docs/DECISIONS.md) before changing historical assumptions. Follow current user instructions first.
-- Run `git status -sb`, `git log -3 --oneline` and `git worktree list`. Surface existing changes before working. Confirm paths, actual behaviour and the active branch. Announce target folders before writing. Use Git Bash on this Windows machine.
-- “Continue Sydney Atlas” means resume the first ready task unless the owner directs otherwise. Name its scope and proof. Preserve unrelated work. Stay read-only for planning requests unless asked to save.
-- Local development starts at `atlas/integration`. Use a short-lived `atlas/<task>` branch for each independent change. One writer per shared input. Do not push, publish, change remote settings or send research material outside the project without authorization. The public site serves the root of `3d-steelplant`. Local history contains rights-sensitive originals.
+## Start here
 
-## Working rules
+- Read [the next task](docs/NEXT.md), [the plan](docs/PLAN.md) and relevant [decisions](docs/DECISIONS.md). Current owner instructions take priority. “Continue Sydney Atlas” resumes the first ready map task. Stay read-only for planning unless asked to save.
+- Use Git Bash. Run `git status -sb`, `git log -3 --oneline` and `git worktree list`. Surface pending changes before working and announce target folders. Preserve unrelated edits and owner deletions. Branch from local atlas/integration for independent work and coordinate shared inputs.
+- Keep the viewer usable as work proceeds. Prefer a small visible improvement with evidence and a clear path to correction. Existing placement is good enough to build on. Revisit a particular location only for a visible problem or new evidence. Never turn historical map calibration into the default task.
 
-- Preserve originals and stable IDs. Record source, date precision, page or pixel location, interpretation and uncertainty. Never infer historical existence, removal or exact dates from modern geometry or missing traces. Treat proposals and approximate heights explicitly.
-- For map work read [the registration notes](docs/ALIGNMENT.md). Keep the original benchmark and any new validation set separate. Report failures and sparse areas. Avoid live imagery.
-- Edit generators and input records. Regenerate outputs, including README via `python tools/write_guide.py`. Keep documentation, tests and changed behaviour together. Avoid duplicating generated measurements.
-- Use `uv` for Python dependencies. Run `npm run check` and affected suites from [the workflow](docs/WORKFLOW.md). Inspect changed screens and map evidence. Before integration run `npm run check:full`. Record the actual commands, outcomes and unverified parts. Stop temporary processes.
-- Update [NEXT](docs/NEXT.md) with evidence, blockers and the next action at a handoff. Update [DECISIONS](docs/DECISIONS.md) for significant choices and the plan for changes in direction. Leave completed implementation history in Git.
-- Inspect the staged diff and `git diff --cached --check`. Stage only task paths. Read test results before a separate commit. Integrate locally after review. No blanket staging, hard resets or automatic publishing.
+## Historical evidence
 
-## Code Review Rules
+- Prefer dated photos, aerials, records and observed layouts. Only use plans as a last resort. Distinguish existing map references from confirmed construction. Exclude proposed geometry from the observed scene.
+- Keep stable identities across dates. Preserve original files, credits, rights, source locations, date precision and uncertainty. Record observations separately from inferred intervals. A gap in coverage cannot establish demolition. Current features do not establish earlier existence.
+- Reuse the same shore, brooks and street paths where justified. Record dated exceptions for actual changes. Label inferred names, approximate sites and illustrative heights. Use the same evidence for 2D and 3D. Keep local sources offline.
 
-Check source rights, historical date leakage, duplicate or missing IDs, evidence for moved geometry, holdout independence, generator drift, offline use and regression coverage. Gemini through agy is an optional second reader. Use only authorized material, verify the response independently and keep the reviewer out of the main checkout.
+## Finish
+
+Follow [developer checks](docs/WORKFLOW.md). Verify changed views in the app, stop test processes and report commands, outcomes and limitations. Update NEXT with a useful map task, evidence and blockers. Keep completed work in Git. Update decisions or the plan when direction changes. Review staged paths and whitespace, read test results before committing separately and integrate locally after review. Never push, publish, alter remote settings or send project materials externally without permission. History contains restricted originals.

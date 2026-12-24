@@ -1,6 +1,6 @@
 # Sydney 1900 · second registration
 
-Rebuild with `uv run tools/revise1900.py`. [Open comparison](../../../alignment.html) · [Observations and interpretation](../../../docs/JUNCTIONS.md) · [Every result](comparison.csv)
+Rebuild with `uv run tools/revise1900.py`. [Every result](comparison.csv)
 
 Distances in metres. All three models use identical check pixels. First is the original registration. Trial is the predeclared global refit. Local limits the same adjustment to the neighbourhoods with new evidence. All points are compared with the frozen modern road network.
 

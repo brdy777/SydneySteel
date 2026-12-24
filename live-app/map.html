@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src blob:; connect-src 'self' blob: data:">
+<title>Sydney Atlas</title>
+<link rel="stylesheet" href="../vendor/maplibre/dist/maplibre-gl.css">
+<link rel="stylesheet" href="map.css">
+</head>
+<body>
+<main id="map" aria-label="Historical map of Sydney, Cape Breton"></main>
+<header class="float">
+  <button id="home" title="Return to downtown" aria-label="Return to downtown">
+    <svg class="emblem" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#163f40"/><circle cx="20" cy="20" r="14" fill="none" stroke="#86af9f"/><path fill="#fffcef" d="M20 2 23 17 38 20 23 23 20 38 17 23 2 20 17 17Z"/><path fill="#dfa353" d="M20 2 20 20 17 17ZM20 20 20 38 23 23ZM2 20 20 20 17 23ZM38 20 20 20 23 17Z"/></svg>
+    <span>Sydney Atlas<small>Cape Breton &nbsp;·&nbsp; Nova Scotia</small></span>
+  </button>
+  <div id="finder">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input type="search" id="search" aria-label="Find a street or place" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="matches" autocomplete="off" spellcheck="false" placeholder="Find a street or place">
+    <kbd>/</kbd>
+    <div class="float" role="listbox" id="matches" hidden></div>
+  </div>
+</header>
+<output class="float" id="live" role="status">Opening…</output>
+<nav class="float" aria-label="Map controls">
+  <button id="north" title="Reset north" aria-label="Reset north">
+    <svg id="needle" viewBox="0 0 30 30" aria-hidden="true"><path fill="#bb543b" d="M15 1 21 16 15 13 9 16Z"/><path fill="#243f3f" d="M15 29 21 16 15 19 9 16Z"/></svg>
+  </button>
+  <button id="plus" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+  <button id="minus" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button id="city" title="Show the city" aria-label="Show the city"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
+</nav>
+<aside id="info" class="float" aria-live="polite" hidden>
+  <button id="close" title="Close" aria-label="Close place details"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <small id="category"></small><h2 id="name"></h2><p id="detail"></p>
+</aside>
+<section class="float" id="time" aria-label="Change map date">
+  <div id="scrub">
+    <button id="previous" aria-label="Previous year">‹</button>
+    <output id="year" for="timeline">1900</output>
+    <input id="timeline" type="range" min="1900" max="2026" value="1900" aria-label="Map year">
+    <button id="following" aria-label="Next year">›</button>
+  </div>
+  <div id="dates" role="group" aria-label="Available dates"></div>
+  <div id="coverage"><span id="caption"></span> <button id="photos" hidden></button></div>
+</section>
+<dialog id="photograph" aria-labelledby="photo-title">
+  <div class="photo-controls">
+    <button id="photo-back" aria-label="Previous photograph">‹</button>
+    <span id="photo-index"></span>
+    <button id="photo-next" aria-label="Next photograph">›</button>
+    <button id="photo-close">Close</button>
+  </div>
+  <img id="photo-image" alt="">
+  <h2 id="photo-title"></h2>
+  <p id="photo-source"></p>
+  <p id="photo-note"></p>
+</dialog>
+<div id="credit"></div>
+<div class="float" id="error" role="alert" hidden></div>
+<script src="../vendor/maplibre/dist/maplibre-gl.js"></script>
+<script src="../src/atlas-scenes.js"></script>
+<script src="../data/early.js"></script>
+<script src="../data/terrainAtlas.js"></script>
+<script src="../data/streetAtlas.js"></script>
+<script src="../data/beatonAtlas.js"></script>
+<script src="../data/historic.js"></script>
+<script src="grid.js"></script>
+<script src="plan1900.js"></script>
+<script src="../data/censusRoads.js"></script>
+<script src="../data/after.js"></script>
+<script src="../data/modern.js"></script>
+<script src="../data/viewLabels.js"></script>
+<script src="../data/heritage.js"></script>
+<script src="../data/worksAtlas.js"></script>
+<script src="geography.js"></script>
+<script src="places.js"></script>
+<script src="style.js"></script>
+<script src="../data/library.js"></script>
+<script src="photos.js"></script>
+<script src="viewport.js"></script>
+<script src="appearance.js"></script>
+</body>
+</html>

@@ -2,4 +2,3 @@ runtime/
 node_modules/
 __pycache__/
 *.tmp
-/.test-previews/

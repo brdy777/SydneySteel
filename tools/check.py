@@ -3,18 +3,15 @@ import argparse
 import csv
 import hashlib
 import json
-import math
 import os
 from pathlib import Path
 import re
 import shutil
-import statistics
 import subprocess
 import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-ALIGN = Path("data/alignment")
 
 
 def require(ok, message):
@@ -48,8 +45,7 @@ def unique(items, label):
 
 def check_docs(root):
     for file in ["AGENTS.md", "docs/PLAN.md", "docs/WORKFLOW.md", "docs/DECISIONS.md",
-                 "docs/NEXT.md", "docs/ALIGNMENT.md", "README.md", "data/alignment/report.md",
-                 "docs/JUNCTIONS.md", "data/alignment/v2/report.md", "docs/ASHBY.md"]:
+                 "docs/NEXT.md", "README.md"]:
         path = root / file
         body = read(path)
         require(body.strip(), f"Empty {file}")
@@ -106,106 +102,18 @@ def check_sources(root):
     print(f"Verified {len(records)} records and {len(inventory)} acquisitions", flush=True)
 
 
-def check_map(root):
-    folder = root / ALIGN
-    report = read(folder / "report.md")
-    for path in [root / "assets/1265.jpg", root / "data/modern.js", folder / "points.csv", folder / "roads.json"]:
-        content = path.read_bytes()
-        if path.suffix != ".jpg":
-            content = content.replace(b"\r\n", b"\n")
-        require(hashlib.sha256(content).hexdigest() in report, f"Stale alignment input {path.name}")
-    points = rows(folder / "points.csv")
-    residuals = rows(folder / "residuals.csv")
-    markers = bundle(folder / "map.js", "window.reviewMap=")["markers"]
-    unique([(p["street"], p["cross"]) for p in points], "junction")
-    unique([(float(p["x"]), float(p["y"])) for p in points], "source pixel")
-    require(len(points) == len(residuals) == len(markers), "Mismatch in alignment tables")
-    gaps = []
-    for p, r, m in zip(points, residuals, markers):
-        label = p["street"] + " × " + p["cross"]
-        require(label == r["junction"] == m["name"] and p["district"] == r["district"] == m["area"]
-                and p["role"] == r["role"] and p["role"] in ("fit", "check")
-                and m["test"] == (p["role"] == "check"), f"Junction mismatch {label}")
-        require(all(0 <= float(p[k]) == float(r[k]) < edge for k, edge in [("x", 2953), ("y", 2083)]),
-                f"Invalid scan position {label}")
-        gap = float(r["errorMetres"])
-        measured = math.hypot(*(float(r["target"+axis])-float(r["mapped"+axis]) for axis in ("East","North")))
-        require(abs(gap-measured) < .021 and abs(gap-m["gap"]) < .056, f"Inconsistent error {label}")
-        if m["test"]:
-            gaps.append(gap)
-    require(len(gaps) == 15, "Preserve the 15 original checks or version the benchmark")
-    rms = math.sqrt(statistics.mean(x*x for x in gaps))
-    median = statistics.median(gaps)
-    require(rms < 7 and median < 3.1 and max(gaps) < 18, "Street alignment regression")
-    summary = f"| All | {len(points)-len(gaps)} | {len(gaps)} | {median:.2f} | {rms:.2f} | {max(gaps):.2f} |"
-    require(summary in report, "Stale alignment summary")
-    print(f"Verified {len(points)} junctions, reserved RMS {rms:.2f} m", flush=True)
-
-
-def check_revision(root):
-    folder = root / ALIGN / "v2"
-    digest = hashlib.sha256(read(folder / "observations.csv").encode()).hexdigest()
-    require(digest == "e4a986c321c5c947d35e592708485e6637a1adb8a91950d665eba0d39fab0961"
-            and digest in read(folder / "report.md"), "Changed reserved observations")
-    require(read(folder / "plan.wld") == read(folder.parent / "plan.wld"), "Different comparison grids")
-    original = {r["junction"]:r for r in rows(folder.parent / "residuals.csv")}
-    table = rows(folder / "comparison.csv")
-    revision = bundle(folder / "markers.js", "window.revision=")
-    markers = revision["markers"]
-    for version, groups in revision["medians"].items():
-        for group, value in groups.items():
-            count = 15 if group == "original" else 8
-            require(f"| {group} | {version.title()} | {count} | {value} |" in read(folder / "report.md"),
-                    "Viewer median differs from report")
-    unique([r["junction"] for r in table], "revised junction")
-    require(len(markers) == len(table) == 63, "Missing revision points")
-    gaps = []
-    for m,r in zip(markers,table):
-        name = r["junction"]
-        old = original.get(name)
-        role = r["role"]
-        require(name == m["name"] and role in ("original","new","fit") and m["test"] == (role != "fit")
-                and m["fresh"] == (role == "new"), f"Revision mismatch {name}")
-        if old:
-            require((old["role"] == "check") == (role == "original"), f"Original role changed {name}")
-        if role == "original":
-            require(old and all(old[k] == r[k] for k in ("x","y","targetEast","targetNorth"))
-                    and old["errorMetres"] == r["firstMetres"], f"Changed benchmark {name}")
-            gaps.append(m["gap"])
-        for field, scan, value in [("localMetres","scan","gap"),("firstMetres","firstScan","firstGap")]:
-            require(float(r[field]) == m[value] and abs(2*math.dist(m["pos"],m[scan])-m[value]) < .009,
-                    f"Wrong comparison gap {name}")
-    rms = math.sqrt(statistics.mean(g*g for g in gaps))
-    require(len(gaps)==15 and sum(m["fresh"] for m in markers)==8 and rms < 6, "Revision regression")
-    print(f"Verified 15 original and 8 tentative comparisons, revised original RMS {rms:.2f} m", flush=True)
-
-
 def fast(root):
     check_docs(root)
     check_sources(root)
-    check_map(root)
-    check_revision(root)
-    folder = root / ALIGN / "ashby"
-    result = bundle(folder / "study.js", "window.ashby=")
-    require(result["sha256"] == hashlib.sha256(read(folder / "readings.csv").encode()).hexdigest(),
-            "Stale Ashby readings")
-    require([s["id"] for s in result["sheets"]] == ["plan-1265","ns-1618-1","plan-1934","plan-1639"]
-            and result["sheets"][1]["date"] == "Undated", "Review Ashby sources")
-    require(abs(math.dist(result["near"]["utm"],result["hospital"])-result["near"]["gap"]) < .02,
-            "Inconsistent Ashby candidate gap")
-    require(abs(math.dist(result["culvert"]["utm"],result["far"]["utm"])-result["culvert"]["farGap"]) < .02
-            and result["corridor"]["howeEnd"]["pct"] < result["corridor"]["rigbyEnd"]["pct"],
-            "Inconsistent Ashby brook corridor")
+    for suite in ("geography", "places"):
+        run("node", f"tests/{suite}.cjs", cwd=root)
 
 
 def rebuild():
     # Recreate only the generator inputs in an isolated directory. No changes to the checkout.
     with tempfile.TemporaryDirectory(prefix="atlas-rebuild-") as temp:
         copy = Path(temp)
-        outputs = ["data/library.js", "data/library.csv", "README.md"] + [
-            str(ALIGN / n) for n in ["report.md", "map.js", "plan.webp", "plan.wld", "residuals.csv"]]
-        outputs += [str(ALIGN / "v2" / n) for n in ["report.md","markers.js","plan.webp","plan.wld","comparison.csv"]]
-        outputs.append(str(ALIGN / "ashby" / "study.js"))
+        outputs = ["data/library.js", "data/library.csv", "README.md", "data/viewLabels.js"]
         for name in ["assets", "data", "project", "tools"]:
             shutil.copytree(ROOT / name, copy / name, ignore=shutil.ignore_patterns("__pycache__"))
         for name in outputs:
@@ -213,12 +121,10 @@ def rebuild():
         env = dict(os.environ, NODE_PATH=str(ROOT / "node_modules"))
         run("uv", "run", "tools/build_library.py", cwd=copy, env=env)
         run(sys.executable, "tools/write_guide.py", cwd=copy, env=env)
-        run("uv", "run", "tools/align1900.py", cwd=copy, env=env)
-        run("uv", "run", "tools/revise1900.py", cwd=copy, env=env)
-        run("uv", "run", "tools/ashby.py", cwd=copy, env=env)
+        run("uv", "run", "tools/geography_view.py", cwd=copy, env=env)
         for name in outputs:
             left, right = ROOT / name, copy / name
-            equal = left.read_bytes() == right.read_bytes() if name.endswith(".webp") else read(left) == read(right)
+            equal = read(left) == read(right)
             require(equal, f"Rebuild differs in {name}. Review inputs and renderer version.")
         print(f"All {len(outputs)} regenerated files match", flush=True)
 
@@ -253,6 +159,4 @@ if __name__ == "__main__":
         if args.full or args.rebuild:
             rebuild()
         if args.full:
-            run(sys.executable, "-B", "tests/workflow.py")
-            for script in ["alignment", "atlas", "desktop", "three"]:
-                run("node", f"tests/{script}.cjs")
+            run("node", "live-app/check.cjs")

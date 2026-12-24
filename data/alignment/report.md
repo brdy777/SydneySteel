@@ -27,7 +27,7 @@ Each scan coordinate uses the original upper left corner. The north-up derivativ
 Largest leave-one-out miss was 53.0 m at Buller St × Kitchener St. Sparse areas depend heavily on individual matches.
 These are offsets between mapped intersections. Nearby checks share road geometry with controls. Neither the results nor the display resolution imply survey accuracy.
 
-[Every junction](residuals.csv) · [Source notes and limitations](../../docs/ALIGNMENT.md)
+[Every junction](residuals.csv)
 
 ## Input fingerprints
 

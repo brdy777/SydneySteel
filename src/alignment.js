@@ -1,11 +1,13 @@
 'use strict'
 const $=s=>document.querySelector(s)
 const map=window.reviewMap, canvas=$('canvas'), ctx=canvas.getContext('2d')
-const plans={first:new Image(),local:new Image()}
+// The standalone research page supplies extra inputs and controls.
+const research=!!$('#report')
+const plans=research ? {first:new Image(),local:new Image()} : {local:new Image()}
 const toPixel=p=>p.map((value,i)=>(value-map.origin[i])/(i?-2:2))
-const branch={name:'Near branch at Whitney',area:'Ashby',test:true,gap:window.ashby.near.gap,
+const branch=research && {name:'Near branch at Whitney',area:'Ashby',test:true,gap:window.ashby.near.gap,
   pos:toPixel(window.ashby.hospital),scan:toPixel(window.ashby.near.utm)}
-let plan=plans.local, markers=window.revision.markers
+let plan=plans.local, markers=research ? window.revision.markers : []
 const presets={
   'Downtown':[1658,2639,670,440],
   'North End':[1484,2375,545,365],
@@ -155,6 +157,7 @@ function draw(){
   const dist=[1,2,5,10,20,50,100,200,500,1000,2000].filter(d=>d*z/2<110).at(-1)||1
   $('#distance').textContent=dist+' m'
   $('#scale div').style.width=dist*z/2+'px'
+  if(!research)return
   const msg=marked&&selected?selected.name+' · '+selected.gap+' m '+(selected===branch?'candidate':selected.name.startsWith('Hospital St ×')?'unlikely match':selected.fresh?'tentative':selected.test?'check':'fit'):
     (['Full sheet','Steelworks','City overview'].includes($('#place').value)?'Unverified away from street checks':'')
   $('#hint').hidden=!msg
@@ -206,13 +209,15 @@ $('#strength').oninput=e=>{
   else opacity=e.target.value/100
   setMode(mode)
 }
-$('#points').onclick=()=>mark(!marked)
+if(research)$('#points').onclick=()=>mark(!marked)
 $('#place').onchange=reset
 $('#reset').onclick=reset
 $('#in').onclick=()=>zoom(1.5)
 $('#out').onclick=()=>zoom(1/1.5)
-$('#report').onclick=()=>$('dialog').showModal()
-$('#close').onclick=()=>$('dialog').close()
+if(research){
+  $('#report').onclick=()=>$('dialog').showModal()
+  $('#close').onclick=()=>$('dialog').close()
+}
 function inspectBranch(){
   $('dialog').close()
   $('#version').value='local'
@@ -225,7 +230,7 @@ function inspectBranch(){
   setMode('overlay')
   mark(true)
 }
-$('#branch').onclick=inspectBranch
+if(research)$('#branch').onclick=inspectBranch
 function addCheck(m){
   const button=document.createElement('button')
   button.textContent=m.name
@@ -281,13 +286,15 @@ canvas.onkeydown=e=>{
   }
 }
 new ResizeObserver(resize).observe(canvas)
-$('#version').onchange=switchFit
-plans.first.src='data/alignment/plan.webp'
+if(research){
+  $('#version').onchange=switchFit
+  plans.first.src='data/alignment/plan.webp'
+}
 plans.local.src='data/alignment/v2/plan.webp'
 Promise.all(Object.values(plans).map(img=>img.decode())).then(()=>{
-  switchFit()
+  if(research)switchFit()
   resize()
   reset()
-  if(location.hash==='#ashby')inspectBranch()
+  if(research && location.hash==='#ashby')inspectBranch()
   canvas.dataset.ready='true'
-}).catch(()=>{$('#stats').textContent='Could not load both local maps. Check the alignment files.'})
+}).catch(()=>{$('#stats').textContent=research?'Could not load both local maps. Check the alignment files.':'The local map could not load.'})

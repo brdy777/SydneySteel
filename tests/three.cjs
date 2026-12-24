@@ -6,7 +6,7 @@ async function inspect(p){
   remote.push(route.request().url())
   return route.abort()
  })
- await p.goto(url.pathToFileURL(path.join(root,'preview3d.html')).href,{waitUntil:'load',timeout:90000})
+ await p.goto(url.pathToFileURL(path.join(root,'project/research/preview3d.html')).href,{waitUntil:'load',timeout:90000})
  await p.waitForFunction(()=>window.__m3dReady,null,{timeout:90000})
  const counts=await p.evaluate(()=>window.__3dStats)
  console.table(counts)

@@ -130,7 +130,7 @@ def export():
     hardest = np.flatnonzero(train)[np.argmax(cv)]
     summary.extend(['',f'Largest leave-one-out miss was {max(cv):.1f} m at {markers[hardest]["name"]}. Sparse areas depend heavily on individual matches.',
        'These are offsets between mapped intersections. Nearby checks share road geometry with controls. Neither the results nor the display resolution imply survey accuracy.',
-       '','[Every junction](residuals.csv) · [Source notes and limitations](../../docs/ALIGNMENT.md)','', '## Input fingerprints',''])
+       '','[Every junction](residuals.csv)','', '## Input fingerprints',''])
     for file in [ROOT/'assets/1265.jpg',DATA/'points.csv',DATA/'roads.json',ROOT/'data/modern.js']:
         content = file.read_bytes()
         if file.suffix!='.jpg':

@@ -15,7 +15,7 @@ function start(){
     if(result.canceled)return null
     return require('./src/copy-selection.cjs')(picks,result.filePaths[0])
   })
-  win.maximize();win.show();win.loadFile(path.join(root,'studio.html'))
+  win.maximize();win.show();win.loadFile(path.join(root,'project/research/studio.html'))
   let timer
   watcher=fs.watch(path.join(root,'src'),()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!win.isDestroyed())win.webContents.reloadIgnoringCache()},900)})
 }

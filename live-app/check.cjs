@@ -1,0 +1,102 @@
+'use strict'
+const { _electron } = require('playwright-core')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const assert = require('node:assert/strict')
+
+async function check(folder) {
+  const root = path.dirname(__dirname)
+  const project = path.join(folder,'Sydney Atlas')
+  const files = fs.readFileSync(path.join(__dirname,'map.html'),'utf8').matchAll(/(?:src|href)="([^"]+)"/g)
+  for (const relative of ['package.json','live-app/main.cjs','live-app/map.html',
+    ...Array.from(files,m=>path.join('live-app',m[1]))]) {
+    const dest = path.join(project,relative)
+    fs.mkdirSync(path.dirname(dest),{recursive:true})
+    fs.copyFileSync(path.join(root,relative),dest)
+  }
+  const photos=JSON.parse(fs.readFileSync(path.join(root,'data/library.js'),'utf8').split(/^window.atlasLibrary=/)[1].trim().replace(/;$/,''))
+  for(const r of photos.filter(r=>r.start<=1900 && r.end>=1900 && ['Photo','Aerial'].includes(r.kind) && r.file)){
+    const dest=path.join(project,r.file)
+    fs.mkdirSync(path.dirname(dest),{recursive:true})
+    fs.copyFileSync(path.join(root,r.file),dest)
+  }
+  const app = await _electron.launch({executablePath:require('electron'),args:[
+    project,'--user-data-dir='+path.join(folder,'profile'),'--atlas-test','--no-first-run'
+  ],timeout:25000})
+  try {
+    const page = await app.firstWindow()
+    page.setDefaultTimeout(18000)
+    const errors = []
+    page.on('pageerror',error=>{console.error(error.message); errors.push(error.message)})
+    page.on('request',req=>{if (/^https?:/.test(req.url())) errors.push(req.url())})
+    const ready=async year=>{
+      await page.waitForFunction(y=>document.body.dataset.ready===String(y)||!document.querySelector('#error').hidden,year)
+      assert.equal(await page.innerText('#error'),'')
+    }
+    const click=id=>page.locator(id).evaluate(el=>el.click())
+    const capture=async name=>{
+      if(!process.argv[2]) return
+      await page.waitForTimeout(700)
+      const data=await app.evaluate(async ({BrowserWindow})=>{
+        const shot=await BrowserWindow.getAllWindows()[0].capturePage(undefined,{stayHidden:true})
+        return shot.resize({width:1000}).toPNG().toString('base64')
+      })
+      fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(data,'base64'))
+    }
+    await ready(1900)
+    assert.equal(app.windows().length,1)
+    assert.equal(await page.inputValue('#theme'),'dark')
+    await capture('downtown')
+    await click('#photos')
+    await page.waitForFunction(()=>document.querySelector('#photo-image').naturalWidth>0)
+    await click('#photo-close')
+    await page.fill('#search','Victoria Park')
+    await click('#matches button')
+    await page.waitForFunction(()=>!map.isMoving() && !document.querySelector('#info').hidden)
+    assert.match(await page.innerText('#name'),/Victoria Park/)
+    await click('#home')
+    await click('[data-key=federal]')
+    await ready(1988)
+    await page.fill('#search','Charlotte')
+    assert.match(await page.innerText('#matches'),/Charlotte/)
+    await page.keyboard.press('Escape')
+    assert(await page.evaluate(()=>map.queryRenderedFeatures({layers:['side-street','avenue']}).some(f=>f.properties.src==='NT-label')))
+    await capture('survey')
+    for(const year of [1996,1997,2006,2016,2026,1900]){
+      await page.evaluate(y=>{
+        const slider=document.querySelector('#timeline')
+        slider.value=y
+        slider.dispatchEvent(new Event('input'))
+      },year)
+      await ready(year)
+      console.log(year,await page.innerText('#coverage'))
+      if(year===2026) await capture('latest')
+    }
+    await page.selectOption('#theme','paper')
+    await page.selectOption('#theme','coast')
+    await click('#dimension')
+    await page.waitForFunction(()=>map.getPitch()>51 && !map.isMoving())
+    assert.equal(await page.evaluate(()=>map.getLayoutProperty('volumes','visibility')),'visible')
+    await page.evaluate(()=>map.jumpTo({zoom:16,center:[-60.193,46.14]}))
+    await page.waitForFunction(()=>map.loaded())
+    await capture('tilted')
+    await click('#following')
+    await ready(1901)
+    const state=()=>page.evaluate(()=>[...map.getCenter().toArray(),map.getZoom(),map.getPitch()].map(n=>n.toFixed(4)).concat(theme.value))
+    const before=await state()
+    for(const file of ['data/viewLabels.js','live-app/viewport.js']){
+      const target=path.join(project,file)
+      fs.writeFileSync(target+'.tmp',fs.readFileSync(target,'utf8')+'\nwindow.lastSaved='+JSON.stringify(file))
+      fs.renameSync(target+'.tmp',target)
+      await page.waitForFunction(name=>window.lastSaved===name,file)
+      await ready(1901)
+      assert.deepEqual(await state(),before)
+    }
+    assert.deepEqual(errors,[])
+    console.log('Verified one offline window, search, dates, themes, 3D, live data and code reloads with saved view')
+  } finally { await app.close() }
+}
+const folder=fs.mkdtempSync(path.join(os.tmpdir(),'sydney-atlas-live-'))
+check(folder).finally(()=>fs.rmSync(folder,{recursive:true,force:true,maxRetries:5}))
+  .catch(error=>{console.error(error);process.exitCode=1})

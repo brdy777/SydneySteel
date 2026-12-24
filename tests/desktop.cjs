@@ -7,13 +7,16 @@ const assert = require('node:assert/strict')
 
 async function run() {
   const project = path.resolve(__dirname,'..')
-  const output = path.join(project,'.test-previews')
-  fs.mkdirSync(output,{recursive:true})
-  const data = fs.mkdtempSync(path.join(output,'desktop-'))
-  const packaged = path.join(project,'runtime','Sydney Atlas.exe')
-  const options = fs.existsSync(packaged)
-    ? {executablePath:packaged,args:[]}
-    : {executablePath:require('electron'),args:[project]}
+  const data = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'sydney-atlas-desktop-'))
+  try {
+    await checkDesktop(project,data)
+  } finally {
+    fs.rmSync(data,{recursive:true,force:true,maxRetries:5})
+  }
+}
+
+async function checkDesktop(project,data) {
+  const options = {executablePath:require('electron'),args:[path.join(project,'desktop.cjs')]}
   options.args.push('--user-data-dir='+data,'--no-first-run')
   const app = await _electron.launch({...options,timeout:25000})
   try {

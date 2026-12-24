@@ -8,10 +8,9 @@ const {chromium} = require('playwright-core')
 const sceneFeatures = require('../src/atlas-scenes.js')
 const copySelection = require('../src/copy-selection.cjs')
 const root = path.resolve(__dirname,'..')
-const scratch = path.join(root,'.test-previews')
-const output = process.env.ATLAS_PREVIEWS || (process.argv.includes('--refresh-previews') ? path.join(root,'previews') : scratch)
+const scratch = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'sydney-atlas-browser-'))
+const output = scratch
 fs.mkdirSync(output,{recursive:true})
-fs.mkdirSync(scratch,{recursive:true})
 const cache = new Map()
 function read(key) {
   if (!cache.has(key)) {
@@ -102,7 +101,7 @@ async function checkUI(browser) {
     await p.waitForTimeout(650)
     await p.screenshot({path:path.join(output,name+'.png')})
   }
-  await p.goto(pathToFileURL(path.join(root,'index.html')).href)
+  await p.goto(pathToFileURL(path.join(root,'project/research/index.html')).href)
   await p.waitForURL('**/studio.html')
   await imageReady()
   assert.equal(await p.locator('input[type=range]').count(),0)
@@ -262,4 +261,6 @@ async function checkUI(browser) {
   await integrity()
   const browser = await chromium.launch({channel:'chrome',headless:true})
   try {await checkUI(browser)} finally {await browser.close()}
-})().catch(e=>{console.error(e); process.exitCode=1})
+})().finally(() => {
+  fs.rmSync(scratch,{recursive:true,force:true,maxRetries:5})
+}).catch(e=>{console.error(e); process.exitCode=1})
