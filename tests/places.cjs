@@ -3,7 +3,34 @@ const assert = require('node:assert/strict')
 global.window = {}
 require('../data/heritage.js')
 require('../data/worksAtlas.js')
+require('../data/placeHistory.js')
 const places = require('../live-app/places.js')
+const fs=require('node:fs'), vm=require('node:vm')
+const context=vm.createContext({window})
+for (const file of ['grid','plan1900']) {
+  vm.runInContext(fs.readFileSync(__dirname+'/../live-app/'+file+'.js','utf8'),context)
+}
+const sheet=vm.runInContext('plan1900()',context)
+const linked=new Set()
+for (let year=1900;year<=1933;year++) {
+  const rows=places(year,sheet)
+  const find=name=>rows.find(f=>f.properties.name===name)?.properties
+  assert.equal(Boolean(find('Cokeville')),year>=1901)
+  assert.equal(Boolean(find('Whitney Ave').history),year>=1901)
+  assert.equal(Boolean(find('Railroad St').history),year>=1907)
+  for (const {properties:p} of rows) {
+    for (const e of p.history || []) {
+      assert(e.year<=year && e.place===p.place && e.source.includes('.pdf'))
+      linked.add(e)
+    }
+  }
+}
+assert.equal(linked.size,window.placeHistory.length)
+assert(!sheet.some(f=>f.properties.history))
+assert(!places(1934,[]).some(f=>f.properties.place==='pier'))
+assert(places(1963,[]).some(f=>f.properties.place==='domtar'))
+assert(!places(1964,[]).some(f=>f.properties.place==='domtar'))
+console.log('Checked '+linked.size+' documentary entries against the early map.')
 const seen = new Set()
 for (let year=1900;year<=2026;year++) {
   const rows = places(year,[])

@@ -1,13 +1,51 @@
-# One historical map of Sydney
+# Sydney Atlas · One landscape from 1900 to 2026
 
-Choose a year, find a place and see what the available evidence supports. Follow the same block, shoreline or piece of the steelworks through time. Start in Sydney and Whitney Pier and extend into neighbouring communities as coverage grows.
+Keep the same camera over a block and follow what changed. Any discovery can enter its own year immediately, even while research concentrates on another decade. Keep search, selection, sources, terrain, 2D and 3D in the single offline desktop window.
 
-## Build outward from evidence
+## Start with the written record
 
-1. Fill visible gaps on the existing map. Start with Victoria Park, downtown landmarks, wharves and the steelworks. Use dated aerials for footprints and tracks, street photographs for names, uses and façades, and directories or operating records for dates. Prefer confirmed layouts. Use plans only where nothing stronger exists and mark their limits.
-2. Track one place across years. Keep its identity when the name changes. Attach dated observations, approximate locations, footprint changes and source references. Distinguish a record of construction, operation, closure and removal. Give the coke ovens, rail yards, industrial buildings and waterfront the same care as downtown.
-3. Keep streets, water and terrain steady between dates unless a source supports a change. Add documented reclamation, channels, bridges and road changes locally. Reuse the best available geography while evidence is incomplete.
-4. Deepen 3D in the same window. Replace illustrative heights with evidence from photographs and records, then add terrain, roofs, chimneys and industrial machinery. Keep date selection and place identity shared with 2D.
-5. Expand one neighbourhood or date at a time. Keep the map responsive offline and check that adjacent years still make sense.
+1. Work through 1900–1909 first. Extract facts from local histories, operating chronologies, environmental reports, archival descriptions and heritage data. Follow their citations into directories, newspapers, council minutes, company records and engineering surveys. Check OCR against context, especially table columns. Track conflicting accounts and dependent copies.
+2. Build the industrial inventory by department. Separate blast furnaces, Open Hearth, mills, shops, utilities, coke batteries, by-products, coal and ore handling, rail yards, storage and piers. Capture dimensions, equipment counts, relative positions and changes of use without deriving walls from capacity.
+3. Follow Whitney Pier and Cokeville street by street. Locate housing, schools, churches, hotels, shops, tram stops and crossings. Then work downtown and along the waterfront, through Ashby and Brookland and out into surrounding settlements. Resolve renumbering and historical names before matching addresses. Track woods, farms, marshes, water and cleared ground alongside development.
+4. Apply the same process to all periods below. Keep unresolved details tied to the best documented area or in research notes.
 
-The [next task](NEXT.md) names a concrete addition. The owner can narrow or redirect it at any time.
+## One history per place
+
+Give each place a stable identity across names, owners and changes in shape. Record each observation with date precision, subject, event, original source, page, credit, rights, local file and location basis where available. Keep construction, operation, closure and physical removal separate. Preserve disagreements. A last sighting cannot date demolition.
+
+Show confirmed geometry directly. Use an approximate point or a parent district when only the locality is known. Distinguish inferred continuity between observations from a dated reference carried forward. Explain these distinctions on selection. Leave unknown features unplotted and exclude proposals. Keep survey ranges intact. Earlier events retain their original dates. Only defensible outlines get 3D geometry.
+
+## Geography shared across years
+
+- **Roads.** Repair 2005–2013 first. The 2007 switch drops the remaining federal reference all at once. Match replacements by segment, test intersections and retain unmatched roads as dated references. Verify extensions, reroutes and removals independently of dataset edit dates. Leave 2026 GIS streets and buildings alone for now.
+- **Water.** Keep stable stretches of the shared 1988–96 reference. Date local exceptions for Muggah Creek, Wash Brook, harbour fill, slag, wharves, Tar Ponds, coke ovens and Open Hearth Park. Separate early reclamation, shutdown, demolition, treatment, channel work, capping, grading and later planting. Prefer as-built surveys, completion and monitoring records. Carry verified finished sections through 2026. Avoid a single completion date for the whole coast.
+- **Rail.** Review the three schematic 1934 lines against surviving main lines, dated rail surveys, bridges, crossings and junctions. Reuse confirmed common stretches. Distinguish active, idle, removed and former corridors. Verify industrial branches, yards, pier approaches, curves and connections separately.
+- **Ground.** Keep 2006 clearing geometry selectable with subdued fills. Hide generic study names by default and reserve remediation boundaries and stages for optional layers. Apply the same convention across years.
+- **Relief and land cover.** Use offline elevation shading for stable slopes and valleys. Account for excavation, fill and regrading separately. Distinguish woodland, open vegetation, farms, marsh, built areas, industrial ground, bare soil and rehabilitation in every palette. Start around Whitney Pier. Unknown cover stays neutral. Never infer trees from missing houses or project all 1988–96 vegetation backward.
+
+## Coverage by period
+
+| Years | Research priorities |
+| --- | --- |
+| 1900–1909 | Plant commissioning, settlements, early transport and natural ground |
+| 1910–1919 | Housing, batteries, crossings and wartime expansion |
+| 1920–1929 | Industrial alterations, commercial streets and neighbourhood growth |
+| 1930–1939 | Railway continuity, wharves and the 1934 industrial layout |
+| 1940–1949 | Wartime harbour, Victoria Park, industry and housing |
+| 1950–1959 | Insurance surveys, mature works and postwar growth |
+| 1960–1969 | Modernization, roads and suburban expansion |
+| 1970–1979 | Industrial infrastructure, land use and environmental records |
+| 1980–1989 | Production changes, survey coverage and vegetation |
+| 1990–1999 | Late works, environmental inventories and site changes |
+| 2000–2006 | Closure, dismantling and clearing |
+| 2007–2013 | Road continuity and remediation milestones |
+| 2014–2019 | Finished landscape, redevelopment and vegetation recovery |
+| 2020–2026 | Verify recent changes and distinguish mixed capture dates |
+
+## Photographs together, later
+
+Reserve photo interpretation for joint work with the owner, including the 1942 Victoria Park aerial and later shoreline comparisons. Start with captions, dates, provenance and metadata. Link the subject separately from camera position and direction. Check bearings against known landmarks. Use aerials for footprints, ground views for roofs, façades and heights, and dated pairs for change intervals. Record incidental tracks, vegetation and neighbouring buildings. Keep uncertainty visible and use the same evidence in 3D.
+
+## Review
+
+Track confirmed and approximate sites, coverage gaps, conflicts, dated changes and eventually located photos by area and period. Check all 127 years for duplicates, missing connections and unexplained changes. Inspect affected transitions in the app with a fixed camera. Follow [developer checks](WORKFLOW.md) and keep [the next task](NEXT.md) current.

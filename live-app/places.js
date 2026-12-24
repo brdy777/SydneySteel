@@ -69,7 +69,36 @@ function historicalPlaces(year, features) {
     pin({...p, name, observed:date, from:date,
       note:date+' · '+p.note+' '+p.source+'.'},anchor(p.zone))
   }
-  return rows
+  const bindings = new Map([
+    ['Whitney Pier','pier'], ['Steelworks','works'], ['Coke ovens','ovens'],
+    ...['Whitney Ave','Railroad St','Hankard St','Laurier St','Tupper St'].map(n=>[n,n])
+  ])
+  const byPlace = new Map()
+  for (const entry of window.placeHistory) {
+    if (entry.year>year) continue
+    if (!byPlace.has(entry.place)) byPlace.set(entry.place,[])
+    byPlace.get(entry.place).unshift(entry)
+  }
+  // Only bind to the named symbols on this sheet. Later sheets can supply
+  // different locations for the same places without changing their histories.
+  const laurier = features.find(f=>f.properties.src==='1900' && f.properties.name==='Laurier St')
+  if (laurier && byPlace.has('cokeville')) {
+    rows.push({type:'Feature',geometry:{type:'Point',coordinates:laurier.geometry.coordinates[1]},
+      properties:{key:'district-cokeville',group:'District',name:'Cokeville',place:'cokeville',
+        note:'Approximate district centre on Laurier Street, using the 1900 plan (NS Archives 1265).'}})
+  }
+  if (year>=1901 && year<=1963) {
+    pin({key:'domtar-processing',name:'DOMTAR · Tar processing',place:'domtar',src:'PROJECT',
+      source:'Joint Review Panel, fig. 4',note:'Approximate works area from Joint Review Panel, fig. 4. '+
+        (year<1903?'Early operation disputed.':'Reported operating interval. Removal date unknown.')},anchor(1))
+  }
+  return rows.map(f=>{
+    const p=f.properties
+    const place=p.place || (p.src==='1900' && bindings.get(p.name))
+    if (!byPlace.has(place)) return f
+    return {...f,properties:{...p,place,history:byPlace.get(place),
+      note:p.note || 'Approximate location on the 1900 plan (NS Archives 1265).'}}
+  })
 }
 
 if (typeof module!=='undefined') module.exports = historicalPlaces

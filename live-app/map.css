@@ -36,7 +36,10 @@ nav button{justify-content:center;width:45px;height:45px}
 nav button:focus-visible{outline-offset:-3px}
 nav button+button{border-top:1px solid var(--edge)}
 #needle{height:30px;width:30px}
-#info{top:calc(var(--gap) + 82px);left:var(--gap);width:292px;padding:18px 19px}
+#info{top:calc(var(--gap) + 82px);left:var(--gap);width:292px;padding:18px 19px;max-height:calc(100vh - 280px);overflow:auto}
+#history-list article{border-top:1px solid var(--edge);margin-top:13px;padding-top:11px;font-size:13px}
+#history-list strong{display:block;margin-bottom:4px}
+#history-list article div{font-size:11px;color:var(--muted);margin-top:5px}
 #close{position:absolute;top:10px;right:10px;border-radius:30px;width:30px;height:30px;padding:6px}
 h2{margin:9px 8px 0 0;font:25px/1.1 Georgia,serif;letter-spacing:-.5px}
 #detail{margin:10px 0 0;color:var(--muted);font-size:13px}

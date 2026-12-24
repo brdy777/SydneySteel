@@ -39,6 +39,9 @@ async function check(folder) {
       if(!process.argv[2]) return
       await page.waitForTimeout(700)
       const data=await app.evaluate(async ({BrowserWindow})=>{
+        // A hidden Electron window can return the previous frame on first capture.
+        await BrowserWindow.getAllWindows()[0].capturePage(undefined,{stayHidden:true})
+        await new Promise(resolve=>setTimeout(resolve,300))
         const shot=await BrowserWindow.getAllWindows()[0].capturePage(undefined,{stayHidden:true})
         return shot.resize({width:1000}).toPNG().toString('base64')
       })
@@ -48,6 +51,25 @@ async function check(folder) {
     assert.equal(app.windows().length,1)
     assert.equal(await page.inputValue('#theme'),'dark')
     await capture('downtown')
+    await page.fill('#search','Open Hearth')
+    assert.match(await page.innerText('#matches'),/No matching place/)
+    await page.keyboard.press('Escape')
+    await click('#following')
+    await ready(1901)
+    for (const [term,expected] of [['Open Hearth',/ten 50-ton/],['Cokeville',/Hankard/],['Whitney Ave',/28 detached/]]) {
+      await page.fill('#search',term)
+      await click('#item-0')
+      await page.waitForFunction(()=>!map.isMoving() && !document.querySelector('#info').hidden)
+      assert.match(await page.innerText('#history-list'),expected)
+      if (term==='Open Hearth') assert.match(await page.innerText('#history-list article:first-child strong'),/Open Hearth/)
+      assert.match(await page.innerText('#history-list'),/history.pdf/)
+      await page.waitForFunction(()=>map.loaded())
+      await capture(term)
+    }
+    await click('#previous')
+    await ready(1900)
+    assert.equal(await page.innerText('#history-list'),'')
+    await click('#home')
     await click('#photos')
     await page.waitForFunction(()=>document.querySelector('#photo-image').naturalWidth>0)
     await click('#photo-close')

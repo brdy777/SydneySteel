@@ -58,7 +58,7 @@ function clearSelection() {
   selection=[]
   $('info').hidden = true
 }
-function select(features,focus=false) {
+function select(features,focus=false,subject='') {
   clearSelection()
   selection=features
   if (!features.length) return
@@ -70,7 +70,20 @@ function select(features,focus=false) {
     'The survey combines several years. Point symbols mark a location only.' :
     period.key==='plan-1265' ? 'Approximate position on the 1900 plan. Construction and opening dates are uncertain.' :
     'Approximate location. Coverage varies between dates.')
+  const list=$('history-list')
+  list.replaceChildren()
+  const entries=[...(p.history || [])]
+  if (subject) entries.sort((a,b)=>Number(b.subject===subject)-Number(a.subject===subject))
+  for (const entry of entries) {
+    const item=document.createElement('article')
+    const title=document.createElement('strong'), source=document.createElement('div')
+    title.textContent=entry.year+' · '+entry.subject
+    source.textContent=entry.source
+    item.append(title,entry.text,source)
+    list.append(item)
+  }
   $('info').hidden=false
+  $('info').scrollTop=0
   if (focus) {
     const box=new maplibregl.LngLatBounds()
     function include(c) {if (typeof c[0]==='number') box.extend(c); else c.forEach(include)}
@@ -100,21 +113,26 @@ function dismiss() {
   input.setAttribute('aria-expanded','false')
   input.removeAttribute('aria-activedescendant')
 }
+const normalize=s=>s.toLowerCase().replace(/[.’']/g,'').trim()
+function matchedSubject(p,term) {
+  if (!normalize(p.name).includes(term)) return p.history?.find(e=>normalize(e.subject).includes(term))?.subject
+}
 function choose(i) {
   if (!choices[i]) return
+  const subject=matchedSubject(choices[i][0].properties,normalize(input.value))
   input.value=''
   dismiss()
   input.blur()
-  select(choices[i],true)
+  select(choices[i],true,subject)
 }
 function suggestions() {
-  const normalize=s=>s.toLowerCase().replace(/[.’']/g,'').trim()
   const term=normalize(input.value)
   const groups=new Map()
   for (const f of records) {
     const p=f.properties
     if (p.anonymous || !p.name || p.group==='Water' || p.group==='Water label' || p.name==='Wharf' ||
-        (p.src==='NT' && !p.site) || !normalize(p.name).includes(term)) continue
+        (p.src==='NT' && !p.site)) continue
+    if (!normalize(p.name).includes(term) && !p.history?.some(e=>normalize(e.subject).includes(term))) continue
     const key=p.group+'|'+p.name
     if (!groups.has(key)) groups.set(key,[])
     groups.get(key).push(f)
@@ -128,7 +146,8 @@ function suggestions() {
     b.setAttribute('role','option')
     b.id='item-'+i
     b.textContent=group[0].properties.name
-    label.textContent=category(group[0])
+    const p=group[0].properties
+    label.textContent=matchedSubject(p,term) || category(group[0])
     b.append(label)
     b.onmousedown=e=>e.preventDefault()
     b.onclick=()=>choose(i)
