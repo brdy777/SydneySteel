@@ -19,3 +19,7 @@ The remote default branch was master. GitHub Pages served the root of 3d-steelpl
 ## 2026-12-24 · Automation and review
 
 Use reproducible checks for calculations, dates, hashes and generated outputs. Codex coordinates work and verifies evidence. Use Gemini through agy for bounded independent readings when useful. A reviewer is never a second historical source. Keep quota-consuming checks out of routine commits and CI.
+
+## 2026-12-24 · Local 1900 correction
+
+Use the [bounded adjustment](JUNCTIONS.md) for review. Keep both versions available offline and keep the modern bend at Pitt in the comparison. Report tentative correspondences separately. A smaller gap cannot establish a historical street identity. The existing Atlas layers remain independent.

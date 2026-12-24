@@ -24,8 +24,8 @@ This clone has `git config --local push.default nothing`. A plain push without a
 | --- | --- |
 | `npm run check` | Local documentation links and handoff sections, generated guide, CSV and JS register parity, IDs, years, credits, rights fields, coordinates, original file hashes, archive inventory, map fingerprints and measurement agreement |
 | `python tools/check.py --staged` | Whitespace and the fast checks against a disposable export of staged files |
-| `python tests/workflow.py` | Controlled failures for a stale report, changed input, reclassified check and broken link |
-| `python tools/check.py --rebuild` | Fast checks and eight generated outputs rebuilt in isolation. Compares text with normalised newlines and WebP bytes exactly |
+| `python tests/workflow.py` | Controlled failures for a stale report, changed input, reclassified checks in both versions and broken link |
+| `python tools/check.py --rebuild` | Fast checks and 13 generated outputs rebuilt in isolation. Compares text with normalised newlines and WebP bytes exactly |
 | `npm run test:alignment` | Offline overlay, map modes, navigation and check markers |
 | `npm test` | Atlas, library, selection, exports and offline browser behaviour |
 | `npm run test:desktop` | Uses runtime/Sydney Atlas.exe when present, otherwise installed Electron. Record which ran |
@@ -42,7 +42,7 @@ The [GitHub Actions file](../.github/workflows/atlas.yml) defines read-only Wind
 - Update [NEXT](NEXT.md) at a handoff. Keep one ready task with its goal, boundaries, proof, dependencies and next safe step. Include the starting revision when work begins. Link evidence and keep completed implementation history in Git.
 - Change [the plan](PLAN.md) when direction changes and [decisions](DECISIONS.md) when a consequential choice needs a rationale. Avoid copying measurements into hand-maintained summaries.
 - Change library inputs or `tools/build_library.py`, run `uv run tools/build_library.py`, then `python tools/write_guide.py`. README is generated. Archival acquisition is a separate, intentional action.
-- For the map follow [ALIGNMENT](ALIGNMENT.md). Use `uv run tools/align1900.py` only for deliberate regeneration. Use `node tests/alignment.cjs --previews` and `npm run previews` for intended visual updates. Review both output and diff.
+- For the map follow [ALIGNMENT](ALIGNMENT.md). For deliberate regeneration run `uv run tools/align1900.py` then `uv run tools/revise1900.py`. Keep the frozen second observation set intact. The revised original-check RMS must remain under 6 m. Use `node tests/alignment.cjs --previews` and `npm run previews` for intended visual updates. Review both output and diff.
 - The device-only desktop task “Sydney Atlas weekly consistency check” is scheduled for Mondays at 10 am local time. It inspects the clean local integration checkout, runs the fast check and reports drift. It skips dirty, busy or other-branch checkouts. No automatic corrections, Gemini requests or publication. The machine and desktop app must be running. Manage the task in Scheduled on this device. Cloning the repo does not install a schedule.
 
 ## Gemini through agy

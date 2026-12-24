@@ -48,7 +48,8 @@ def unique(items, label):
 
 def check_docs(root):
     for file in ["AGENTS.md", "docs/PLAN.md", "docs/WORKFLOW.md", "docs/DECISIONS.md",
-                 "docs/NEXT.md", "docs/ALIGNMENT.md", "README.md", "data/alignment/report.md"]:
+                 "docs/NEXT.md", "docs/ALIGNMENT.md", "README.md", "data/alignment/report.md",
+                 "docs/JUNCTIONS.md", "data/alignment/v2/report.md"]:
         path = root / file
         body = read(path)
         require(body.strip(), f"Empty {file}")
@@ -141,10 +142,43 @@ def check_map(root):
     print(f"Verified {len(points)} junctions, reserved RMS {rms:.2f} m", flush=True)
 
 
+def check_revision(root):
+    folder = root / ALIGN / "v2"
+    digest = hashlib.sha256(read(folder / "observations.csv").encode()).hexdigest()
+    require(digest == "e4a986c321c5c947d35e592708485e6637a1adb8a91950d665eba0d39fab0961"
+            and digest in read(folder / "report.md"), "Changed reserved observations")
+    require(read(folder / "plan.wld") == read(folder.parent / "plan.wld"), "Different comparison grids")
+    original = {r["junction"]:r for r in rows(folder.parent / "residuals.csv")}
+    table = rows(folder / "comparison.csv")
+    markers = bundle(folder / "markers.js", "window.localMarkers=")
+    unique([r["junction"] for r in table], "revised junction")
+    require(len(markers) == len(table) == 63, "Missing revision points")
+    gaps = []
+    for m,r in zip(markers,table):
+        name = r["junction"]
+        old = original.get(name)
+        role = r["role"]
+        require(name == m["name"] and role in ("original","new","fit") and m["test"] == (role != "fit")
+                and m["fresh"] == (role == "new"), f"Revision mismatch {name}")
+        if old:
+            require((old["role"] == "check") == (role == "original"), f"Original role changed {name}")
+        if role == "original":
+            require(old and all(old[k] == r[k] for k in ("x","y","targetEast","targetNorth"))
+                    and old["errorMetres"] == r["firstMetres"], f"Changed benchmark {name}")
+            gaps.append(m["gap"])
+        for field, scan, value in [("localMetres","scan","gap"),("firstMetres","firstScan","firstGap")]:
+            require(float(r[field]) == m[value] and abs(2*math.dist(m["pos"],m[scan])-m[value]) < .009,
+                    f"Wrong comparison gap {name}")
+    rms = math.sqrt(statistics.mean(g*g for g in gaps))
+    require(len(gaps)==15 and sum(m["fresh"] for m in markers)==8 and rms < 6, "Revision regression")
+    print(f"Verified 15 original and 8 tentative comparisons, revised original RMS {rms:.2f} m", flush=True)
+
+
 def fast(root):
     check_docs(root)
     check_sources(root)
     check_map(root)
+    check_revision(root)
 
 
 def rebuild():
@@ -153,6 +187,7 @@ def rebuild():
         copy = Path(temp)
         outputs = ["data/library.js", "data/library.csv", "README.md"] + [
             str(ALIGN / n) for n in ["report.md", "map.js", "plan.webp", "plan.wld", "residuals.csv"]]
+        outputs += [str(ALIGN / "v2" / n) for n in ["report.md","markers.js","plan.webp","plan.wld","comparison.csv"]]
         for name in ["assets", "data", "project", "tools"]:
             shutil.copytree(ROOT / name, copy / name, ignore=shutil.ignore_patterns("__pycache__"))
         for name in outputs:
@@ -161,11 +196,12 @@ def rebuild():
         run("uv", "run", "tools/build_library.py", cwd=copy, env=env)
         run(sys.executable, "tools/write_guide.py", cwd=copy, env=env)
         run("uv", "run", "tools/align1900.py", cwd=copy, env=env)
+        run("uv", "run", "tools/revise1900.py", cwd=copy, env=env)
         for name in outputs:
             left, right = ROOT / name, copy / name
             equal = left.read_bytes() == right.read_bytes() if name.endswith(".webp") else read(left) == read(right)
             require(equal, f"Rebuild differs in {name}. Review inputs and renderer version.")
-        print("All eight regenerated files match", flush=True)
+        print(f"All {len(outputs)} regenerated files match", flush=True)
 
 
 def install():

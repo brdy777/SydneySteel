@@ -51,7 +51,7 @@ async function main(){
       ctx.putImageData(output,0,0)
       return canvas.toDataURL('image/webp',.97).split(',')[1]
     },{mesh,jpg})
-    fs.writeFileSync('data/alignment/plan.webp',Buffer.from(encoded,'base64'))
+    fs.writeFileSync(process.argv[2] || 'data/alignment/plan.webp',Buffer.from(encoded,'base64'))
   } finally { await browser.close() }
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

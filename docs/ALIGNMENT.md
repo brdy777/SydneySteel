@@ -4,6 +4,12 @@
 
 The sepia layer is a north-up registration of the [Plan of Sydney, Cape Breton, 1900](https://archives.novascotia.ca/maps/archives/?ID=1265). The blue lines are modern road centres. Teal lines give modern coastal context. The map opens downtown. Drag or use the arrow keys with the canvas focused. Scroll or use the zoom buttons. Switch between layers, adjust road opacity or use Swipe to move the dividing line. Open the checks list to inspect the largest offsets first.
 
+## Comparing revisions
+
+The viewer opens on the [local revision](../data/alignment/v2/report.md). Change Revised fit to First fit to compare both at the same scale and position. Choose Street checks, then High St × Whitney Ave or Gunn St × French St to reproduce [this comparison](../previews/AlignmentChanges.png). The 15 original checks and eight tentative matches are listed separately. A tentative label means even the street correspondence needs review.
+
+[Investigation](JUNCTIONS.md) · [Original measurements](../data/alignment/report.md) · [Comparison table](../data/alignment/v2/comparison.csv)
+
 ## Inputs
 
 - Nova Scotia Archives Map Collection, V7 240 Sydney, Nova Scotia. [Local original](../assets/1265.jpg), 2953 × 2083. Full source coordinates increase right and down from the upper left. The registration preserves the original file and all printed proposals and annotations. The working derivative is for review. Check reproduction rights before public distribution.
@@ -35,7 +41,7 @@ The raster uses a grid with cells roughly eight original pixels across. Each tri
 
 The reserved junctions sample already recognisable street grids. Several share the same streets and lie between controls, particularly on Laurier. They cannot establish a citywide error bound. The leave-one-out result is more sensitive to sparse areas. Buller at Kitchener has high influence. The plant, harbour, far outskirts and edges lack independent validation. Warping may absorb actual historical change. A blue line without an old counterpart might represent later construction, omission or an entirely different path.
 
-Investigate Pitt and Bentinck and High and Whitney using independently dated plans before moving a point. Check the road IDs, printed widths and neighbouring intersections. Where an observation changes after seeing a residual, retain the first run and create a new validation set. Test whole blocks, local survey dimensions and industrial references before using this for individual footprints.
+Review the [three junctions](JUNCTIONS.md) before further changes. Where an observation changes after seeing a residual, retain the first run and create a new validation set. Test whole blocks, local survey dimensions and industrial references before using this for individual footprints.
 
 ## Reproduce
 
@@ -43,7 +49,8 @@ Use Node with the repository dependencies installed, locally available Chrome an
 
 ```sh
 uv run tools/align1900.py
+uv run tools/revise1900.py
 node tests/alignment.cjs --previews
 ```
 
-The first command reads the preserved inputs, generates the report, table, world file and viewer data, and invokes the local Chrome renderer in tools/warp1900.cjs. The second checks the offline viewer and saves both screenshots. Omit `--previews` for a read-only viewer test. No change to the Atlas entry point is required.
+The first command reads the preserved inputs, generates the report, table, world file and viewer data, and invokes the local Chrome renderer in tools/warp1900.cjs. The second builds the local correction using the same renderer and checks both grid origins and dimensions. The third checks the offline viewer and saves three screenshots. Omit `--previews` for a read-only viewer test. No change to the Atlas entry point is required.

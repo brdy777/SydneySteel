@@ -15,7 +15,7 @@ The first local comparison is available for review. The existing Atlas, earlier 
 - Inspect downtown, North End and Victoria Park, Whitney Pier, Ashby, the works, Muggah Creek, the harbour and Sydney River separately. Track the area covered by each observation. Show uncertainty beyond nearby evidence. A good downtown match cannot establish accuracy at the plant.
 - Use provisional review bands. Below 5 m may support street work with corroboration. At 5–10 m verify the block. At 10–20 m use approximate positions. Above 20 m use context only and investigate large discrepancies. A property corner requires a measured plan and a separate assessment even when street errors are small.
 
-**Next review** — investigate the gaps at Pitt and Bentinck and High and Whitney. Check how strongly the Whitney Pier result depends on Buller and Kitchener. Then obtain independent points around the plant and harbour. Preserve this first run for comparison.
+**Next review** — follow up the [second registration](JUNCTIONS.md). Identify the unnamed Ashby cross street between High and Center and check Dodd by the former station. Then obtain independent points around the plant and harbour. Preserve this first run for comparison.
 
 ## 2. Build a short historical sequence before scaling up
 

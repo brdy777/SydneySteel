@@ -40,9 +40,57 @@ async function run(){
     await p.mouse.up()
     assert.equal(await p.inputValue('#strength'),'63')
     await p.click('#report')
-    assert.equal(await p.locator('#list button').count(),15)
+    assert.equal(await p.locator('#list button').count(),23)
     await p.locator('#list button').first().click()
-    assert.match(await p.innerText('#hint'),/Bentinck.*Pitt.*17.7 m/)
+    assert.match(await p.innerText('#hint'),/Bentinck.*Pitt.*17.71 m/)
+    const choose=async text=>{
+      await p.click('#report')
+      await p.locator('#list button').filter({hasText:text}).click()
+    }
+    await choose('High St × Whitney Ave')
+    assert.match(await p.innerText('#hint'),/2.48 m/)
+    const revised=await p.locator('canvas').screenshot()
+    const camera=()=>p.evaluate(()=>[x,y,z])
+    const view=await camera()
+    await p.selectOption('#version','first')
+    assert.match(await p.innerText('#hint'),/13.1 m/)
+    assert.deepEqual(await camera(),view)
+    assert(!revised.equals(await p.locator('canvas').screenshot()))
+    await p.selectOption('#version','local')
+    assert(revised.equals(await p.locator('canvas').screenshot()))
+    await choose('Hospital St × Whitney Ave')
+    assert.match(await p.innerText('#hint'),/92.31 m tentative/)
+    if(process.argv.includes('--previews')){
+      const sheet=await browser.newPage({viewport:{width:1120,height:650},offline:true})
+      await sheet.setContent(`<style>
+        body{margin:0;background:#102f35;color:white;font:16px Segoe UI;display:grid;grid-template-columns:1fr 1fr;gap:2px}
+        h1{margin:0;padding:14px 20px;font:23px Georgia;color:#f5d6a4}
+        article{position:relative;height:275px}img{width:100%;height:100%;object-fit:cover}
+        b{position:absolute;left:12px;top:10px;padding:6px 11px;background:#fffdf7;color:#112f35;border-radius:5px}
+        footer{padding:10px 18px;grid-column:1/-1;font-size:14px}
+        </style><h1>1900 · First fit</h1><h1>1900 · Revised fit</h1>`)
+      for(const name of ['High St × Whitney Ave','Gunn St × French St']){
+        await choose(name)
+        for(const version of ['first','local']){
+          await p.selectOption('#version',version)
+          const {x,y,width,height}=await p.locator('canvas').boundingBox()
+          const data=await p.screenshot({clip:{x:x+width/2-280,y:y+height/2-138,width:560,height:275}})
+          await sheet.evaluate(([label,png])=>{
+            const el=document.createElement('article')
+            const img=new Image()
+            img.src='data:image/png;base64,'+png
+            const caption=document.createElement('b')
+            caption.textContent=label
+            el.append(img,caption)
+            document.body.append(el)
+            return img.decode()
+          },[await p.innerText('#hint'),data.toString('base64')])
+        }
+      }
+      await sheet.evaluate(()=>document.body.insertAdjacentHTML('beforeend','<footer>○ Modern junction　 ◆ 1900 reading　 ·　 Blue lines show modern roads　 ·　 Nova Scotia Archives, V7 240 Sydney　 /　 NSRN</footer>'))
+      await sheet.screenshot({path:path.join(root,'previews','AlignmentChanges.png')})
+      await sheet.close()
+    }
     for(const area of ['Ashby','North End','Whitney Pier','Steelworks','Full sheet']){
       await p.selectOption('#place',area)
       await p.click('#in')

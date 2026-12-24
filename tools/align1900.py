@@ -66,12 +66,12 @@ if __name__ == '__main__':
     for i in np.flatnonzero(~train):
         print(points[i]['street'],points[i]['cross'],round(err[i],1))
 
-def export():
-    import hashlib, subprocess
+def render(transform, folder):
+    import subprocess
     width, height = 2953, 2083
     cols, rows = 370, 261
     px, py = np.meshgrid(np.linspace(0,width,cols+1),np.linspace(0,height,rows+1))
-    xy = warp(np.column_stack([px.flatten(),py.flatten()])).reshape(rows+1,cols+1,2)
+    xy = transform(np.column_stack([px.flatten(),py.flatten()])).reshape(rows+1,cols+1,2)
     dx = np.diff(xy,axis=1)/(width/cols)
     dy = np.diff(xy,axis=0)/(height/rows)
     for a,b in [(dx[:-1],dy[:,:-1]),(dx[1:],dy[:,1:])]:
@@ -82,10 +82,15 @@ def export():
         return ((q-origin)/scale).round(3)
     grid = local(xy)
     w,h = np.ceil(grid.max(axis=(0,1))).astype(int).tolist()
-    print('Output',w,h,'origin',origin,'check median',np.median(err[~train]))
+    print('Output',w,h,'origin',origin)
     mesh = dict(w=w,h=h,cols=cols,rows=rows,grid=grid.tolist())
-    subprocess.run(['node','tools/warp1900.cjs'],cwd=ROOT,input=json.dumps(mesh),text=True,check=True)
-    (DATA/'plan.wld').write_text(f'2\n0\n0\n-2\n{origin[0]+1}\n{origin[1]-1}\n')
+    subprocess.run(['node','tools/warp1900.cjs',str(folder/'plan.webp')],cwd=ROOT,input=json.dumps(mesh),text=True,check=True)
+    (folder/'plan.wld').write_text(f'2\n0\n0\n-2\n{origin[0]+1}\n{origin[1]-1}\n')
+    return origin, w, h, local
+
+def export():
+    import hashlib
+    origin, w, h, local = render(warp, DATA)
     def project(line):
         return local(np.column_stack(utm.transform(*np.array(line).T))).round(2).tolist()
     lines = [[name,project(line)] for _,name,line in roads]

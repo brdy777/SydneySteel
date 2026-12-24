@@ -23,3 +23,15 @@ Test a single additional fit point there and leave the other three crossings out
 ## Comparison protocol
 
 Freeze [the proposed observations](../data/alignment/v2/observations.csv) before calculating the trial. Retain all existing checks. Use the same thin plate spline and smoothing of 300 as the first fit. Change only the two Whitney readings and the one additional Pier control. Report all eight new comparisons separately, including Dodd at the end of Mathew by Intercolonial as a downtown comparison. Multiple points on one candidate corridor provide correlated evidence. These checks cannot establish an absolute accuracy for Sydney.
+
+## Result and limits
+
+[Compare all three calculations](../data/alignment/v2/report.md) · [See the overlay changes](../previews/AlignmentChanges.png)
+
+The readings and roles were committed at af00404 before computing the trial. The trial improved the original and tentative groups but moved areas far outside the evidence. The viewer therefore uses a local version chosen after inspecting the trial. The new comparisons are exploratory for this version. Reserve fresh locations for any further model selection.
+
+Each changed control receives the full trial correction within 100 source pixels. It fades to zero at 250 pixels to prevent unsupported extrapolation. These are engineering bounds of roughly one to several city blocks. For each distance d use u = clamp((d − 100) / 150, 0, 1). Multiply the trial displacement by one minus the product of u²(3 − 2u) over the three centres. This keeps the original coordinate frame and leaves the rest of the sheet unchanged beyond the transition. The renderer checks triangle orientation again.
+
+The control readings account for most of the High discrepancy. Two Laurier comparisons worsen slightly. Buller depends heavily on the nearby pair even though the added junction helps when Buller alone is omitted. A straight extension of Bentinck explains almost all of the Pitt offset. Gemini through agy independently estimated a 16.8 m shift from anonymous rounded road coordinates. The script recomputes it from the snapshot. The extrapolation depends on the stability of both street directions.
+
+At Ashby, the two ends of the High–Center interval agree closely in length but the intermediate crossing occupies a different position. The displacement repeats on the parallel road. Possible explanations include an unbuilt subdivision, a later change of alignment or an incorrect identification. Both Hospital matches remain visible and excluded from fitting. At Dodd the station-side street layout may also have changed. Find a dimensioned plan before revising either area.

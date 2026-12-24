@@ -1,7 +1,8 @@
 'use strict'
 const $=s=>document.querySelector(s)
 const map=window.reviewMap, canvas=$('canvas'), ctx=canvas.getContext('2d')
-const plan=new Image()
+const plans={first:new Image(),local:new Image()}
+let plan=plans.local, markers=window.localMarkers
 const presets={
   'Downtown':[1658,2639,670,440],
   'North End':[1484,2375,545,365],
@@ -18,11 +19,27 @@ function path(lines){
   return p
 }
 const streets=path(map.lines.map(r=>r[1])), shore=path(map.coast)
-const checks=map.markers.filter(p=>p.test).sort((a,b)=>b.gap-a.gap)
-const median=checks[Math.floor(checks.length/2)].gap
-$('#report').textContent=checks.length+' checks ↗'
-$('#stats').textContent=checks.length+' checks   ·   '+median+' m median gap   ·   '+checks[0].gap+' m largest'
-$('#summary').textContent='The fit uses '+(map.markers.length-checks.length)+' junctions. The other '+checks.length+' test the result. Their median gap is '+median+' m. These gaps only measure agreement between mapped streets.'
+function switchFit(){
+  const first=$('#version').value==='first'
+  plan=plans[$('#version').value]
+  markers=first ? [...map.markers.filter(m=>!m.test),...window.localMarkers.filter(m=>m.test)
+    .map(m=>({...m,gap:m.firstGap,scan:m.firstScan}))] : window.localMarkers
+  selected=markers.find(m=>m.name===selected?.name)
+  const checks=markers.filter(m=>m.test).sort((a,b)=>b.gap-a.gap)
+  const old=checks.filter(m=>!m.fresh), fresh=checks.filter(m=>m.fresh)
+  const median=group=>((group[Math.floor(group.length/2)].gap+group[Math.floor((group.length-1)/2)].gap)/2).toFixed(2)
+  $('#report').textContent='Street checks ↗'
+  $('#stats').textContent='Median gap  ·  '+old.length+' original '+median(old)+' m  ·  '+fresh.length+' tentative '+median(fresh)+' m'
+  $('#summary').textContent=(markers.length-checks.length)+' junctions set the fit. The original checks measure agreement with modern roads, including a bend at Pitt. The new matches are tentative. The Hospital Street crossings may be different streets.'
+  $('#list').replaceChildren()
+  for(const [label,group] of [['Original checks',old],['Tentative matches',fresh]]){
+    const heading=document.createElement('h3')
+    heading.textContent=label
+    $('#list').append(heading)
+    for(const m of group)addCheck(m)
+  }
+  draw()
+}
 function labelRoads(){
   const used=[],names=new Set()
   const preferred=/^(George St|Charlotte St|Prince St|Victoria Rd|Townsend St|Lingan Rd|Whitney Ave|Esplanade|Dorchester St)$/
@@ -108,7 +125,7 @@ function draw(){
       ctx.fillText('↔',split*W,H/2+6)
     }
   }
-  if(marked)for(const m of map.markers){
+  if(marked)for(const m of markers){
     const [a,b]=screen(m.pos),[c,d]=screen(m.scan)
     ctx.strokeStyle=m.test?'#032e39':'#fff'
     ctx.lineWidth=2
@@ -132,7 +149,7 @@ function draw(){
   const dist=[1,2,5,10,20,50,100,200,500,1000,2000].filter(d=>d*z/2<110).at(-1)||1
   $('#distance').textContent=dist+' m'
   $('#scale div').style.width=dist*z/2+'px'
-  const msg=marked&&selected?selected.name+' · '+selected.gap+' m '+(selected.test?'check':'fit'):
+  const msg=marked&&selected?selected.name+' · '+selected.gap+' m '+(selected.fresh?'tentative':selected.test?'check':'fit'):
     (['Full sheet','Steelworks','City overview'].includes($('#place').value)?'Unverified away from street checks':'')
   $('#hint').hidden=!msg
   $('#hint').textContent=msg
@@ -190,7 +207,7 @@ $('#in').onclick=()=>zoom(1.5)
 $('#out').onclick=()=>zoom(1/1.5)
 $('#report').onclick=()=>$('dialog').showModal()
 $('#close').onclick=()=>$('dialog').close()
-for(const m of checks){
+function addCheck(m){
   const button=document.createElement('button')
   button.textContent=m.name
   const gap=document.createElement('b')
@@ -202,7 +219,7 @@ for(const m of checks){
     selected=m
     x=m.pos[0]
     y=m.pos[1]
-    z=6
+    z=Math.min(6,Math.min(W,H)*.72/Math.max(m.firstGap,m.gap))
     opacity=.78
     setMode('overlay')
     mark(true)
@@ -228,7 +245,7 @@ canvas.onpointermove=e=>{
 canvas.onlostpointercapture=()=>drag=null
 canvas.onclick=e=>{
   if(!marked)return
-  selected=map.markers.find(m=>{
+  selected=markers.find(m=>{
     const [a,b]=screen(m.pos)
     return Math.hypot(a-e.offsetX,b-e.offsetY)<12
   })
@@ -245,5 +262,12 @@ canvas.onkeydown=e=>{
   }
 }
 new ResizeObserver(resize).observe(canvas)
-plan.onload=()=>{resize();reset();canvas.dataset.ready='true'}
-plan.src='data/alignment/plan.webp'
+$('#version').onchange=switchFit
+plans.first.src='data/alignment/plan.webp'
+plans.local.src='data/alignment/v2/plan.webp'
+Promise.all(Object.values(plans).map(img=>img.decode())).then(()=>{
+  switchFit()
+  resize()
+  reset()
+  canvas.dataset.ready='true'
+}).catch(()=>{$('#stats').textContent='Could not load both local maps. Check the alignment files.'})

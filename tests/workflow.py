@@ -40,6 +40,14 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "Junction mismatch"):
             check.check_map(self.root)
 
+    def test_changed_trial_role(self):
+        path = self.root / check.ALIGN / "v2" / "observations.csv"
+        path.parent.mkdir()
+        original = check.read(ROOT / check.ALIGN / "v2" / path.name)
+        path.write_text(original.replace(",check,", ",add,", 1), encoding="utf8")
+        with self.assertRaisesRegex(SystemExit, "Changed reserved observations"):
+            check.check_revision(self.root)
+
     def test_broken_document_link(self):
         (self.root / "AGENTS.md").write_text("[lost](docs/missing.md)", encoding="utf8")
         with self.assertRaisesRegex(SystemExit, "broken link"):
