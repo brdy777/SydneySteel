@@ -2,8 +2,7 @@ name: Publish Sydney Atlas
 on:
   workflow_dispatch:
   push:
-    branches: [atlas/integration]
-    paths: [".github/workflows/pages.yml"]
+    branches: [gh-pages]
 permissions:
   contents: read
 jobs:
