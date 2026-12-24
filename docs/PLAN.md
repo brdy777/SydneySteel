@@ -2,7 +2,7 @@
 
 Build a map of Sydney, Cape Breton, that can show the best supported state of each place for a chosen year. Use a single connected geography with dated changes. Preserve enough evidence for a researcher to reproduce a placement and challenge it. Keep the public map easy to explore.
 
-[Working agreement proposal](WORKFLOW.md) · [1900 comparison](../alignment.html) · [Method](ALIGNMENT.md) · [Measurements](../data/alignment/report.md)
+[Working agreement](WORKFLOW.md) · [Next task](NEXT.md) · [1900 comparison](../alignment.html) · [Method](ALIGNMENT.md) · [Measurements](../data/alignment/report.md)
 
 ## 1. Establish the 1900 reference
 

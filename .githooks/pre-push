@@ -1,0 +1,25 @@
+#!/bin/sh
+# Local accident prevention. Any deliberate publication needs a reviewed revision.
+set -eu
+while read -r local_ref local_oid remote_ref remote_oid
+do
+  protected=false
+  case "$remote_ref" in
+    refs/heads/3d-steelplant|refs/heads/master) protected=true ;;
+  esac
+  case "$local_oid" in
+    *[!0]*)
+      if git merge-base --is-ancestor 3ca1be996ee01af8ba4a43da1e08804dedd5916c "$local_oid"
+      then
+        protected=true
+      elif [ "$?" -gt 1 ]; then
+        echo "Cannot verify research history. Push stopped." >&2
+        exit 1
+      fi
+      ;;
+  esac
+  if [ "$protected" = true ] && [ "${ATLAS_REVIEWED_PUSH:-}" != "$remote_ref@$local_oid" ]; then
+    echo "Stopped push to $remote_ref. Review archive rights, branch and publication approval first. See docs/WORKFLOW.md." >&2
+    exit 1
+  fi
+done

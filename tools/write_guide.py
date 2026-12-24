@@ -1,5 +1,6 @@
 """Generate the project guide and its decade table from the offline library."""
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -96,18 +97,28 @@ Each map opens one source at a time. There are {len(maps)-sum('bounds' in r for 
 - [Download inventory](data/acquisitions.json) tracks {len(register)} additional files with original download URLs and file hashes. The [new scans and reports](assets/archive/) are grouped by collection. Related versions share a library entry. The {excluded} scans linked by [Nova Scotia Archives record 1259](https://archives.novascotia.ca/maps/archives/?ID=1259) show Spry Harbour and 1769. They are excluded from Sydney results.
 - The collection includes material from the [Beaton Institute](https://www.flickr.com/photos/beatoninstitute/albums/72157629957505393/), [Historic Nova Scotia](https://historicnovascotia.ca/items/show/112), [Nova Scotia Archives](https://archives.novascotia.ca/maps/archives/?ID=1289) and [Sydney Steel Museum](https://sydneysteelmuseum.ca/gallery/). These are local research copies. Check each source’s terms before publication or redistribution.
 
+## Project workflow
+
+Start with the [working instructions](AGENTS.md), [next task](docs/NEXT.md) and [reconstruction plan](docs/PLAN.md). The [workflow](docs/WORKFLOW.md) covers branches, checks and releases. See the [decision record](docs/DECISIONS.md) before revising historical assumptions.
+
+The [1900 street comparison](alignment.html) opens separately. See the [method](docs/ALIGNMENT.md) and [accuracy report](data/alignment/report.md) for limits on placement.
+
 ## Rebuild and verify
 
 The existing files are sufficient for an offline rebuild with Node and the Python dependencies installed. To collect newly listed material, optionally run `uv run --no-project --with pillow --with requests --with beautifulsoup4 --with pymupdf python tools/collect_sources.py` first. Inspect changed descriptions and dates in `tools/build_library.py` before rebuilding.
 
 ```sh
-uv run --no-project --with pillow --with pymupdf python tools/build_library.py
+uv run tools/build_library.py
 uv run --no-project python tools/write_guide.py
-npm test
-npm run test:desktop
+npm run check
+npm run check:full
 ```
 
 The browser checks use installed Chrome. The desktop check supplies a temporary folder in place of the native folder picker. `npm run previews` runs the browser checks and updates the screenshots. The [previous interface](legacy.html), [standalone comparison](preview3d.html) and [previous guide](LEGACY.md) remain for reference. Their date rules differ from this app. `npm run test:legacy` checks those views.
 """
-(ROOT / "README.md").write_text(guide, encoding="utf8")
-print("Wrote README.md with", len(table), "coverage rows")
+if "--check" in sys.argv:
+    if (ROOT / "README.md").read_text(encoding="utf8") != guide:
+        sys.exit("Stale README.md. Run python tools/write_guide.py and review the result.")
+else:
+    (ROOT / "README.md").write_text(guide, encoding="utf8")
+    print("Wrote README.md with", len(table), "coverage rows")

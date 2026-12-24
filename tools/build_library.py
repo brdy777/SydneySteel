@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["pymupdf==2.3", "pillow==13.0.0"]
+# ///
 """Build the offline reader and the portable source register from the same records."""
 from collections import Counter
 import csv

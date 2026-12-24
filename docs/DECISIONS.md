@@ -1,0 +1,21 @@
+# Sydney Atlas decisions
+
+Record consequential choices with the date recorded, reason, consequences and links. Supersede a choice with a new entry so its history remains available. See [the plan](PLAN.md) and [current work](NEXT.md).
+
+## 2026-12-24 · Map and timeline
+
+The planned main experience is a continuous historical map with decade navigation and individual years. Keep Library, Selection and exports available for research. Remove All Dates, live imagery and source selection from the future primary map. The existing application still opens on the library. The [comparison](../alignment.html) is a separate research view during registration.
+
+## 2026-12-24 · Evidence and registration
+
+Use dated observations and persistent feature identities. Track location, existence and appearance separately. Use current streets as candidate reference geometry. Historical evidence is required before drawing them for a given year. Establish 2D placements before introducing detailed 3D assets. Preserve original files and record uncertain interpretations.
+
+Keep the first 1900 registration at commit `fb8f390` as the benchmark. A new model or reinterpretation after inspecting reserved errors needs a fresh validation set. Include sparse areas and the effect of dropping controls in reviews. See [method](ALIGNMENT.md) and [report](../data/alignment/report.md).
+
+## 2026-12-24 · Local integration and publication
+
+The remote default branch was master. GitHub Pages served the root of 3d-steelplant. This makes a routine push to the latter a release. The local atlas/integration branch separates development from both. Commit `3ca1be9` preserves pre-existing work including research-only material. Review the entire outgoing history and distribution rights before any publication. A release may need a separately prepared public export since removing a file from the tip leaves older commits accessible.
+
+## 2026-12-24 · Automation and review
+
+Use reproducible checks for calculations, dates, hashes and generated outputs. Codex coordinates work and verifies evidence. Use Gemini through agy for bounded independent readings when useful. A reviewer is never a second historical source. Keep quota-consuming checks out of routine commits and CI.

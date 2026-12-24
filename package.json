@@ -4,6 +4,11 @@
   "version": "0.1.0",
   "main": "desktop.cjs",
   "scripts": {
+    "check": "python tools/check.py",
+    "check:full": "python tools/check.py --full",
+    "check:gemini": "python tools/gemini_smoke.py",
+    "test:alignment": "node tests/alignment.cjs",
+    "hooks:install": "python tools/check.py --install-hooks",
     "start": "electron .",
     "test": "node tests/atlas.cjs",
     "test:desktop": "node tests/desktop.cjs",
