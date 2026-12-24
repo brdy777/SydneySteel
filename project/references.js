@@ -10,7 +10,7 @@ window.references=[
 ]
 window.leads=[
  ['Sydney fire insurance · 58 sheets','1957 / 1969','Western Libraries inventory. Obtain the key sheet and correction index.','https://dev.lib.uwo.ca/collections/fireinsuranceplans/novascotia.html'],
- ['McAlpine’s street directory','1907–08','Sydney city p.1211 and streets p.1286. Cross-check civic numbers against the same year.','https://archives.novascotia.ca/directory/contents/'],
+ ['McAlpine’s street directory','1907–08','Sydney city p.1211 and street directory pp.1286–1303 (Brookland pp.1287–1288, Hospital pp.1294–1295, Park p.1297, Rigby and St. Peter’s p.1299, Whitney Ave p.1303).','https://archives.novascotia.ca/directory/contents/'],
  ['Freeman collection','1911','Street-level photography including Charlotte Street.','https://cbconsul.ednet.ns.ca/the-freeman-collection-intro/sydney1911/'],
  ['Sydney newspapers','From 1901','Cape Breton Regional Library newspaper holdings. Search opening, fire and demolition notices.','https://cbrl.ca/services/local-history-resources/'],
  ['NS registered heritage','Various','Site coordinates, architectural descriptions, build years and registration dates.','https://data.novascotia.ca/d/7pnv-7sdm'],

@@ -102,6 +102,7 @@ def historic():
 
 def archives(only=None):
     entries = [
+        (958, "1877", "Sydney Town · A. F. Church inset", "Pre-plant streets, Washing Brook, Capt. J. Lorway and Colby (Mr. Rigby) along Cottage Road."),
         (1259, "", "Spry Harbour · catalogue mismatch", "Record 1259 describes Sydney furnace lands. The displayed scans refer to Spry Harbour and 1769. Excluded."),
         (1266, "1900", "Sydney · Burns property subdivision", "Cornishtown, Cabot, Spruce and Vulcan near Grand Lake Road. Does not show the Hospital Street block in Ashby."),
         (1289, "1904", "Whitney Pier area", "Check street and lot alignments against the sheet."),

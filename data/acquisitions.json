@@ -1786,6 +1786,22 @@
     "sha256": "29382267acad3858d71d6567f0aed9b1a10b5e0cee0bc7df0e4d6cc059a142ce"
   },
   {
+    "id": "ns-958-1",
+    "title": "Sydney Town · A. F. Church inset",
+    "kind": "Map",
+    "date": "1877",
+    "credit": "Nova Scotia Archives · maps 958",
+    "url": "https://archives.novascotia.ca/maps/archives/?ID=958",
+    "download": "https://archives.novascotia.ca/images/mapsV7/201402270.jpg",
+    "note": "Pre-plant streets, Washing Brook, Capt. J. Lorway and Colby (Mr. Rigby) along Cottage Road.",
+    "rights": "Check archive terms before publication.",
+    "width": 1500,
+    "height": 1811,
+    "file": "assets/archive/ns/ns-958-1.jpg",
+    "bytes": 557479,
+    "sha256": "0441a59edf1d238168f20cb7801cd32f1026b687beba82379fe8ebe611ad1969"
+  },
+  {
     "id": "ns-oversight-2012",
     "title": "Tar ponds and coke ovens · oversight report",
     "kind": "PDF",

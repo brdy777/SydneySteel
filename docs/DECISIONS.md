@@ -31,3 +31,7 @@ Removed the former reconstruction studio, its guide, exclusive scripts, tests an
 ## 2026-12-24 · Ashby street identity
 
 The [near branch](ASHBY.md) is the leading positional match at Whitney. Preserve the unnamed 1900 T junction separately from the farther through street. Do not assign a 1900 Hospital name, a construction date or a continuation to Howe. Keep record 1618 undated. Keep the prior failed matches and both registration models intact. The new reading was chosen after inspecting the discrepancy and stays outside the check sets.
+
+## 2026-12-24 · Brooklands, Colby and the Wash Brook gap
+
+Read the 1900 tracts across High–Center as `BROOKLANDS (B1)` and `COLBY (E1)` from the `LANDS FOR SALE` key; retire `"Colby Place"` because the adjacent `ST` belongs to `CENTER ST`, and keep modern `Colby St` off Cottage Road (near the 1877 Rigby estate in record `ns-958-1`) distinct. Treat the 1900 Colby through-line (57.1%) and the undated blueprint’s two-block `Rigby Road` elbow beside `Washing Brook` (61.0%) as separate features rather than one shifted street. Use McAlpine’s 1907–1908 street directory to bracket `Hospital Street`, `Brookland Hospital` and the unbroken `Rigby Road` name before `Howe Street` split across the hospital parcel and brook, without inferring legal discontinuance or exact opening dates without deed, council or insurance-plate records.

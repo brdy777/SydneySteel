@@ -10,7 +10,7 @@ Explore Sydney, Cape Breton and its steelworks through the surviving photographs
 
 ## Choose material for a decade
 
-1. In **Library**, choose a decade. The first view shows the 283 local entries. Change **Local files** to **All sources** to include 358 online records and research leads. Search for a subject or press **Ctrl+K**. The left and right arrows move between results.
+1. In **Library**, choose a decade. The first view shows the 284 local entries. Change **Local files** to **All sources** to include 358 online records and research leads. Search for a subject or press **Ctrl+K**. The left and right arrows move between results.
 2. Choose **Largest scans** to sort images by pixel count within the date groups. Use **1:1**, pan, zoom or rotate to examine details. Expand **Reference details** for credits, links, rights notes and alternate scans. PDFs open on the indexed page.
 3. Bookmark a source. In **Selection**, add a note about what it establishes. For example, the 1942 aerial can help locate a wharf. The same image cannot establish when the wharf was built.
 4. Filter **Selection** to the material you want. **Export JSON** saves the displayed records and notes. **Copy files** in the desktop app creates a new folder containing the local originals, related scans, available map features in GeoJSON and `selection.json`. Online references stay as links. Original data packages can span several years. The GeoJSON contains the selected map only.
@@ -24,7 +24,7 @@ The counts are local library records. The third column counts those you can open
 
 | Period | Local entries | Interactive maps | A place to begin |
 | --- | ---: | ---: | --- |
-| Pre-1900 | 2 | 0 | [Harbour before the works](assets/archive/ns/ns-5108-1.jpg) · c. 1890 |
+| Pre-1900 | 3 | 0 | [Harbour before the works](assets/archive/ns/ns-5108-1.jpg) · c. 1890 |
 | 1900s | 26 | 1 | [Whitney Pier blueprint](assets/archive/ns/ns-1289-1.jpg) · 1904 |
 | 1910s | 11 | 0 | [Nail mill](assets/archive/bi/bi-91-609-22570.jpg) · c. 1912 |
 | 1920s | 12 | 0 | [Troops and police at the strike](assets/archive/bi/bi-89-501-18696.jpg) · 1923 |
@@ -56,7 +56,7 @@ Each map opens one source at a time. There are 19 sets of mapped features and 55
 ## Reference files
 
 - [Source register](data/library.csv) has one row per record with dates, attribution, notes, original links, file locations and available dimensions or page numbers. [The app index](data/library.js) is generated from the same records.
-- [Download inventory](data/acquisitions.json) tracks 128 additional files with original download URLs and file hashes. The [new scans and reports](assets/archive/) are grouped by collection. Related versions share a library entry. The 2 scans linked by [Nova Scotia Archives record 1259](https://archives.novascotia.ca/maps/archives/?ID=1259) show Spry Harbour and 1769. They are excluded from Sydney results.
+- [Download inventory](data/acquisitions.json) tracks 129 additional files with original download URLs and file hashes. The [new scans and reports](assets/archive/) are grouped by collection. Related versions share a library entry. The 2 scans linked by [Nova Scotia Archives record 1259](https://archives.novascotia.ca/maps/archives/?ID=1259) show Spry Harbour and 1769. They are excluded from Sydney results.
 - The collection includes material from the [Beaton Institute](https://www.flickr.com/photos/beatoninstitute/albums/72157629957505393/), [Historic Nova Scotia](https://historicnovascotia.ca/items/show/112), [Nova Scotia Archives](https://archives.novascotia.ca/maps/archives/?ID=1289) and [Sydney Steel Museum](https://sydneysteelmuseum.ca/gallery/). These are local research copies. Check each source’s terms before publication or redistribution.
 
 ## Project workflow

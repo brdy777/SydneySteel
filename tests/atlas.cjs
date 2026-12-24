@@ -29,6 +29,7 @@ async function integrity() {
   assert.equal(new Set(catalog.map(r=>r.id)).size,catalog.length)
   assert.equal(catalog.filter(r=>r.id.startsWith('ns-1259')).length,0)
   assert.equal(row('plan-1639').date,'1952–1957')
+  assert.equal(row('ns-958-1').start,1877)
   assert.equal(row('ns-1266-1').start,1900)
   assert.equal(row('ns-1618-1').date,'Undated')
   assert.equal(row('ns-1618-1').start,null)

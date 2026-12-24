@@ -15,17 +15,20 @@ nav,footer{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 
 label{cursor:pointer}input{accent-color:#006450}
 a{color:#005a59;text-underline-offset:3px}
 nav a{margin-left:auto}
-.dot,.box{display:inline-block;margin-right:6px;vertical-align:-1px;border:3px solid;border-radius:50%;width:13px;height:13px;color:#00715d}
+.dot,.box,.brook{display:inline-block;margin-right:6px;vertical-align:-1px;border:3px solid;border-radius:50%;width:13px;height:13px;color:#00715d}
 .box{color:#ba421a;border-radius:0}
+.brook{color:#1b7386;border-radius:0;width:12px;height:12px;transform:rotate(45deg)}
 .row{display:grid;grid-template-columns:208px 1fr;border-top:1px solid #cfcec4}
 .info{padding:11px 10px 11px 24px;display:flex;flex-direction:column;justify-content:center}
 .info strong{font:22px Georgia;margin-bottom:3px}
 .info small{font-size:13px;color:#50615f}
 .info b{color:#006552;font-size:15px}
+.info .bk{color:#186678;font-weight:600;font-size:14px}
 .info em{color:#ab401e;font-style:normal;font-weight:600}
 canvas{display:block;width:100%;height:auto}
 .axis{position:relative;height:30px;background:#e4ebe5;font-size:13px;font-weight:600}
 .axis span{position:absolute;top:5px;transform:translateX(-50%);white-space:nowrap}
+#brookLabel{color:#186678}
 .track{background:#f3eee2;align-self:center}
 footer{font-size:13px;color:#4a615e;border-top:1px solid #c7c9bf}
 footer p{margin:0}
@@ -36,28 +39,29 @@ td,th{padding:5px;border-bottom:1px solid #ddd}
 @media(max-width:760px){
 .row{grid-template-columns:1fr}.info{flex-flow:row wrap;gap:5px 10px;align-items:center;justify-content:flex-start;padding:10px 12px}.info strong{font-size:18px;margin:0}
 nav,header,footer,details{padding:12px;gap:6px 12px}nav a{margin:0}.axis{font-size:11px}.axis span:first-child{left:10%!important}.axis span:last-child{left:90%!important}
-#axisLabel{display:none}body{font-size:14px}
+#axisLabel,#brookLabel{display:none}body{font-size:14px}
 }
 </style>
 <main>
 <header><div class="kicker">Sydney Atlas　 /　 Ashby　 ·　 Whitney Avenue</div>
 <h1>Where did Hospital Street meet Whitney?</h1>
 <p id="lead"></p></header>
-<nav><span><i class="dot"></i>Hospital alignment</span><span><i class="box"></i>Farther crossing</span>
+<nav><span><i class="dot"></i>Hospital alignment</span><span><i class="brook"></i>Wash Brook</span><span><i class="box"></i>Farther crossing</span>
 <label><input type="checkbox" id="marks" checked> Show readings</label>
 <label><input type="checkbox" id="guide" checked> Modern guide</label>
 <a href="../alignment.html#ashby">Show branch on overlay ↗</a></nav>
 <div class="row"><div class="info" id="axisLabel">Along Whitney Ave</div>
-<div class="axis"><span style="left:8%">High St</span><span id="hospitalLabel">Hospital today</span><span style="left:92%">Center St</span></div></div>
+<div class="axis"><span style="left:8%">High St</span><span id="hospitalLabel">Hospital today</span><span id="brookLabel">Wash Brook</span><span style="left:92%">Center St</span></div></div>
 <section id="maps"></section>
-<footer><p>Each strip runs from High to Center at the same width. Only the two ends are aligned. The dashed line shows today’s position.
-The 1900 branch is unnamed. The undated blueprint carries a tentative 1905 annotation.</p>
-<p>Nova Scotia Archives · V7 240 and V7 239　 /　 Beaton Institute · bi-map-216　 /　 Nova Scotia Road Network · December 2026 snapshot</p></footer>
+<footer><p>Each strip runs from High to Center at the same width. Only the two ends are aligned. The dashed line shows today’s Hospital junction.
+The 1900 tracts are printed as BROOKLANDS and COLBY. Wash Brook and the hospital parcel occupy the middle of the block.</p>
+<p>Nova Scotia Archives · V7 240, V7 239 and 1907–08 directory　 /　 Beaton Institute · bi-map-216　 /　 NSRN &amp; provincial hydrography</p></footer>
 <details><summary>Measurements, sources and uncertainty</summary>
-<p id="limits"></p><p>Along means toward Center. Across means toward the Howe side of Whitney. Percentages use a straight line between High and Center. The two-component distances below use the unchanged revised registration in metres.</p>
+<p id="limits"></p><p>Along means toward Center. Across means toward the Howe and Rigby side of Whitney. Percentages use a straight line between High and Center. The two-component distances below use the unchanged revised registration in metres.</p>
 <table><thead><tr><th>1900 reading</th><th>Along</th><th>Across</th><th>Gap</th></tr></thead><tbody id="numbers"></tbody></table>
-<p>The nearer branch stops at Whitney. Its continuation to Howe in 1900 remains unverified. The far crossing and blueprint stub may be different features.</p>
-<p><a href="ASHBY.md">Research notes</a> · <a href="../data/alignment/ashby/readings.csv">Scan coordinates</a> · <a href="../data/alignment/roads.json">Modern roads</a></p>
+<p id="corridor"></p>
+<p>On the 1900 plan, the blocks belong to the advertised <strong>BROOKLANDS (B1)</strong> and <strong>COLBY (E1)</strong> sale tracts (the letters <em>ST</em> beside Colby complete <em>CENTER ST</em>, not a Colby Place street name). On the undated blueprint, the parallel corridor stops at the near crossing for a double-width unsubdivided hospital block, and the farther opening turns an L-corner into Rigby Road beside Washing Brook. By McAlpine’s 1907–1908 street directory (pp. 1286–1303), Hospital Street and Brookland Hospital were already established, northern Howe still formed part of Rigby Road, and no second street crossed between Center and Hospital. No digitized subdivision plan or early Ashby fire insurance plate was found online, so whether the 1900 Colby cross-line remained purely on paper or saw brief lane use around the hospital parcel remains open.</p>
+<p><a href="ASHBY.md">Research notes</a> · <a href="../data/alignment/ashby/readings.csv">Scan coordinates</a> · <a href="../assets/archive/ns/ns-958-1.jpg">1877 town inset</a> · <a href="../data/alignment/roads.json">Modern roads</a></p>
 <ul id="sources"></ul></details>
 </main>
 <script src="../data/alignment/map.js"></script>
@@ -65,14 +69,17 @@ The 1900 branch is unnamed. The undated blueprint carries a tentative 1905 annot
 <script>
 'use strict'
 const study=window.ashby, modern=window.reviewMap, $=id=>document.getElementById(id)
+const toPixel=p=>p.map((a,i)=>(a-modern.origin[i])/(i?-2:2))
 const point=name=>modern.markers.find(m=>m.name===name+' St × Whitney Ave')?.pos
 const current={date:'Modern',high:point('High'),center:point('Center'),nearPct:study.modernPct,
-  near:study.hospital.map((a,i)=>(a-modern.origin[i])/(i?-2:2))}
+  near:toPixel(study.hospital),brookPct:study.culvert.pct,brook:toPixel(study.culvert.utm)}
 $('hospitalLabel').style.left=(8+.84*study.modernPct)+'%'
+$('brookLabel').style.left=(8+.84*study.culvert.pct)+'%'
 const frames=[...study.sheets,current], drawings=[]
-const notes=['Short branch','Two crossings','Illustrated plan','City street plan','Provincial roads']
+const notes=['Brooklands & Colby','Hospital & Rigby elbow','City Hospital & brook','City street plan','Provincial roads & brook']
 $('lead').textContent='The 1900 side branch falls '+study.near.gap+' m from today’s junction on the revised overlay. The farther crossing misses by '+study.far.gap+' m.'
 $('limits').textContent='Shifting the branch reading by up to two pixels per axis on the scan gives gaps from '+study.sensitivity[0]+' to '+study.sensitivity[1]+' m in a 25-position test. This tests reading sensitivity alone.'
+$('corridor').textContent='Today Wash Brook passes under Whitney Avenue at '+study.culvert.pct+'% of the High–Center span ('+study.culvert.farGap+' m from the mapped 1900 far crossing). Behind the former hospital block, Howe Court stops at '+study.corridor.howeEnd.pct+'% and Rigby Road stops east of the brook at '+study.corridor.rigbyEnd.pct+'%. Modern Colby Street branches south off Cottage Road '+study.corridor.colby.hospitalMetres+' m from Hospital × Whitney, near the 1877 Colby estate.'
 for(const [title,m] of [['Near branch',study.near],['Far crossing',study.far],['Far crossing at Howe',study.howe]]){
   $('numbers').insertAdjacentHTML('beforeend','<tr><td>'+title+'</td><td>'+m.along+'</td><td>'+m.across+'</td><td>'+m.gap+'</td></tr>')
 }
@@ -88,6 +95,12 @@ function draw(canvas,s,img){
   g.translate(-x,-y)
   if(img)g.drawImage(img,0,0)
   else{
+    for(const line of study.brookLines){
+      g.beginPath()
+      line.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b))
+      g.lineCap='round'
+      g.strokeStyle='#7bb7bf';g.lineWidth=14/scale;g.stroke()
+    }
     for(const [name,line] of modern.lines){
       if(!['Whitney Ave','Hospital St','High St','Center St','Brookland St','Howe St','Howe Crt','Park St','Rigby Rd'].includes(name))continue
       g.beginPath()
@@ -98,11 +111,12 @@ function draw(canvas,s,img){
     }
   }
   if($('marks').checked){
-    for(const [p,color] of [[s.near,'#006953'],[s.far,'#ba421a']]){
+    for(const [p,color,shape] of [[s.near,'#006953','circle'],[s.brook,'#1b7386','diamond'],[s.far,'#ba421a','box']]){
       if(!p)continue
       g.save();g.translate(...p);g.rotate(angle);g.scale(1/scale,1/scale)
       g.beginPath()
-      if(p===s.near)g.arc(0,0,16,0,Math.PI*2)
+      if(shape==='circle')g.arc(0,0,16,0,Math.PI*2)
+      else if(shape==='diamond'){g.rotate(Math.PI/4);g.rect(-12,-12,24,24)}
       else g.rect(-14,-14,28,28)
       g.strokeStyle='white';g.lineWidth=12;g.stroke()
       g.strokeStyle=color;g.lineWidth=7;g.stroke()
@@ -121,7 +135,8 @@ async function start(){
     const row=document.createElement('div')
     row.className='row'
     const link=s.file?'<a href="../'+s.file+'">'+notes[i]+' ↗</a>':notes[i]
-    row.innerHTML='<div class="info"><strong>'+s.date+'</strong><small>'+link+'</small><b>'+s.nearPct.toFixed(1)+'%'+(s.far?'　<em>'+s.farPct.toFixed(1)+'%</em>':'')+'</b></div><div class="track"><canvas width="1920" height="448"></canvas></div>'
+    const metrics='<b>'+s.nearPct.toFixed(1)+'%</b>'+(s.brook?'　<span class="bk">~'+s.brookPct.toFixed(1)+'%</span>':'')+(s.far?'　<em>'+s.farPct.toFixed(1)+'%</em>':'')
+    row.innerHTML='<div class="info"><strong>'+s.date+'</strong><small>'+link+'</small><div>'+metrics+'</div></div><div class="track"><canvas width="1920" height="448"></canvas></div>'
     $('maps').append(row)
     const canvas=row.querySelector('canvas')
     canvas.setAttribute('aria-label',s.date+' · '+notes[i]+' along Whitney Avenue')

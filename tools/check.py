@@ -193,6 +193,9 @@ def fast(root):
             and result["sheets"][1]["date"] == "Undated", "Review Ashby sources")
     require(abs(math.dist(result["near"]["utm"],result["hospital"])-result["near"]["gap"]) < .02,
             "Inconsistent Ashby candidate gap")
+    require(abs(math.dist(result["culvert"]["utm"],result["far"]["utm"])-result["culvert"]["farGap"]) < .02
+            and result["corridor"]["howeEnd"]["pct"] < result["corridor"]["rigbyEnd"]["pct"],
+            "Inconsistent Ashby brook corridor")
 
 
 def rebuild():
