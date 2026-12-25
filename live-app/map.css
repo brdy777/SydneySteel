@@ -98,3 +98,5 @@ h2{margin:9px 8px 0 0;font:25px/1.1 Georgia,serif;letter-spacing:-.5px}
 .photo-controls #photo-close{margin-left:auto;font-size:14px}
 #photo-image{display:block;width:100%;height:55vh;object-fit:contain;background:#101921}
 #photograph p{font-size:13px;color:var(--muted);margin:7px 0}
+#history-list button{margin-top:8px;border:1px solid var(--edge);border-radius:7px;padding:5px 9px;color:var(--active)}
+#open-desk{right:var(--gap);top:calc(var(--gap) + 260px);padding:8px 12px;font-size:13px}

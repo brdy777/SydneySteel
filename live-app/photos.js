@@ -4,6 +4,7 @@
 const photographs = window.atlasLibrary.filter(r =>
   ['Photo','Aerial','Postcard'].includes(r.kind) && r.start && r.end &&
   /^assets\/.+\.(?:jpe?g|png|webp)$/i.test(r.file || ''))
+let openArchiveImage
 function photosFor(year) {
   const photos = photographs.filter(r=>r.start<=year && r.end>=year)
     .sort((a,b)=>Number(b.kind==='Aerial')-Number(a.kind==='Aerial'))
@@ -23,6 +24,12 @@ function photosFor(year) {
     $('photo-next').disabled=i===photos.length-1
     $('photo-back').onclick=()=>showPhoto(i-1)
     $('photo-next').onclick=()=>showPhoto(i+1)
+  }
+  openArchiveImage=id=>{
+    const i=photos.findIndex(r=>r.id===id)
+    if(i<0)return
+    showPhoto(i)
+    panel.showModal()
   }
   button.onclick=()=>{showPhoto(0);panel.showModal()}
   $('photo-close').onclick=()=>panel.close()

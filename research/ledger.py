@@ -1,0 +1,106 @@
+"""Append-only local decisions. Every edit is a new revision, including restores."""
+from contextlib import closing
+import json
+import sqlite3
+
+from catalog import AREAS, HERE, STATES
+
+EMPTY = dict(tags='', notes='', question='', owner='', progress='Open', marks=[], links=[],
+             camera=None, subject=None, bearing='', evidence=[])
+FIELDS = {*EMPTY, 'status', 'areas'}
+
+
+class Conflict(Exception):
+    pass
+
+
+def coordinate(p, geographic=False):
+    return (isinstance(p, list) and len(p) == 2 and all(type(n) in (float,int) for n in p)
+            and ((-180 <= p[0] <= 180 and -90 <= p[1] <= 90) if geographic
+                 else all(0 <= n <= 1 for n in p)))
+
+
+def validate(key, row, all_rows):
+    def check(ok):
+        if not ok:
+            raise ValueError('Invalid observation or link for ' + key)
+    check(set(row)==FIELDS and row['status'] in STATES and isinstance(row['areas'],list)
+          and row['areas'] and set(row['areas']) <= set(AREAS))
+    for f in ['tags','notes','question','owner','bearing']:
+        check(isinstance(row[f],str))
+    check(row['progress'] in ('Open','Assigned','Resolved'))
+    for f in ['camera','subject']:
+        check(row[f] is None or coordinate(row[f],True))
+    for f in ['marks','links','evidence']:
+        check(isinstance(row[f],list))
+    ids = set()
+    for mid,kind,label,points in row['marks']:
+        check(isinstance(mid,str) and mid and mid not in ids and isinstance(label,str) and label.strip())
+        check(kind in ('point','line','arrow','polygon') and isinstance(points,list))
+        check(len(points)>=3 if kind=='polygon' else len(points)==(1 if kind=='point' else 2))
+        check(all(coordinate(p) for p in points))
+        ids.add(mid)
+    for start,target,end,confidence,note in row['links']:
+        check(start=='' or start in ids)
+        check(target in all_rows and target!=key and confidence in ('Compare','Likely','Verified','Rejected'))
+        check(end=='' or any(m[0]==end for m in all_rows[target]['marks']))
+        check(isinstance(note,str) and note.strip())
+    for building, observation, basis in row['evidence']:
+        check(observation in ('Possible','Visible','Absent in clear view','Replaced','Unclear'))
+        check(all(isinstance(x,str) and x.strip() for x in [building,basis]))
+
+
+class Ledger:
+    def __init__(self, items, path):
+        self.path = path
+        pilots = json.loads((HERE / 'pilots.json').read_text(encoding='utf8'))
+        self.defaults = {k: dict(EMPTY, status=r['status'], areas=r['areas']) | pilots.get(k,{})
+                         for k,r in items.items()}
+        if not pilots.keys() <= items.keys():
+            raise ValueError('Unknown pilot image')
+        with closing(sqlite3.connect(path)) as db:
+            db.execute('''CREATE TABLE IF NOT EXISTS history (
+                rev INTEGER PRIMARY KEY, source TEXT, saved TEXT DEFAULT CURRENT_TIMESTAMP,
+                body TEXT NOT NULL)''')
+            db.execute('CREATE INDEX IF NOT EXISTS by_source ON history(source,rev)')
+            db.commit()
+            rows,_ = self.read(db)
+            for k,r in rows.items():
+                validate(k,r,rows)
+
+    def read(self, db):
+        rows = self.defaults.copy()
+        revisions = dict.fromkeys(rows,0)
+        for k,rev,body in db.execute('SELECT source,max(rev),body FROM history GROUP BY source'):
+            if k not in rows:
+                raise ValueError('Review file refers to missing image ' + k)
+            rows[k],revisions[k] = json.loads(body),rev
+        return rows,revisions
+
+    def snapshot(self):
+        with closing(sqlite3.connect(self.path)) as db:
+            rows,revs = self.read(db)
+            return dict(rows=rows,revisions=revs)
+
+    def history(self,key):
+        with closing(sqlite3.connect(self.path)) as db:
+            return [dict(rev=n,saved=t,row=json.loads(body)) for n,t,body in db.execute(
+                'SELECT rev,saved,body FROM history WHERE source=? ORDER BY rev DESC',(key,))] + [
+                dict(rev=0,saved='Initial screening',row=self.defaults[key])]
+
+    def save(self,key,rev,row):
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            rows,revs = self.read(db)
+            if revs[key] != rev:
+                raise Conflict('Newer changes exist. Reload before editing.')
+            rows[key] = row
+            validate(key,row,rows)
+            for k,r in rows.items():
+                if k!=key and any(link[1]==key for link in r['links']):
+                    try:
+                        validate(k,r,rows)
+                    except ValueError:
+                        raise Conflict('Remove the incoming link from ' + k + ' before deleting this mark.')
+            return db.execute('INSERT INTO history(source,body) VALUES (?,?)',
+                              (key,json.dumps(row,allow_nan=False))).lastrowid

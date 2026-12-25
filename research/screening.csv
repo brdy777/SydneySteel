@@ -1,0 +1,217 @@
+id,state,areas,reason
+rcaf,Priority,Victoria Park|North End|Steel Plant,"Oblique view of barracks, streets, creek and mills. Match building groups before tracing."
+bi-77-48-182,Usable,Steel Plant,"Roof trusses, industrial siding and approach tracks during construction."
+bi-77-49-183a,Usable,Steel Plant,"Water tower, sheds and furnace skyline. Check postcard alterations."
+bi-77-56-190,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+bi-77-594-728,Unusable,Steel Plant,Portrait or group dominates. No clear site layout.
+bi-77-620-754-scan,Priority,Harbour|Steel Plant,Wharf edge and early works across water.
+bi-77-66-200,Usable,Harbour|Steel Plant,"Road curve, fence and skyline across water."
+bi-77-69-203,Unusable,Steel Plant,Portrait or group dominates. No clear site layout.
+bi-77-919-1053,Review,Railway,Station canopy extends across the frame. Check visibility behind visitors.
+bi-77-920-1054,Review,Steel Plant,Partial furnace context behind group. Check for identifiable structure.
+bi-79-964-3944,Review,Steel Plant,Check extent of exterior context.
+bi-79-966-3946,Review,Steel Plant,Check extent of exterior context.
+bi-79-968-3948,Review,Steel Plant,Check extent of exterior context.
+bi-79-969-3949,Review,Steel Plant,Upper panel only. Distant works and open foreground.
+bi-81-416-5496,Usable,Harbour,"Slope, waterfront and nearby roofs."
+bi-81-417-5497,Priority,Harbour|Downtown,Wharves and building fronts seen from the water.
+bi-81-420-5500,Usable,Harbour|Steel Plant,Industrial shoreline and stack spacing.
+bi-81-421-5501,Usable,Steel Plant,"Furnace structures, retaining walls and foreground tracks."
+bi-81-422-5502,Priority,Harbour|Railway|Steel Plant,Two piers and rail approach seen from above.
+bi-81-423-5503,Usable,Whitney Pier|Harbour,Loading structures on both sides of channel.
+bi-81-424-5504,Priority,Railway|Steel Plant,Track alignment relative to furnace sheds.
+bi-84-512-14612,Usable,Steel Plant,Construction frame and tank height comparison.
+bi-84-514-14614,Unusable,Steel Plant,Portrait or group dominates. No clear site layout.
+bi-87-513-17043,Unusable,Whitney Pier,Decorative montage without usable exterior detail.
+bi-87-907-17437,Usable,Harbour|Steel Plant,Long elevation across water. Verify colourized details independently.
+bi-87-964-17494,Review,Steel Plant,Large exterior wall behind group. Check whether enough is visible.
+bi-89-409-18604,Unusable,Unplaced,Portrait or group dominates. No clear site layout.
+bi-89-501-18696,Priority,Steel Plant,Wide mill frontage with utility poles and yard.
+bi-89-504-18699,Priority,Steel Plant,"Bend, junction and buildings along march route."
+bi-89-505-18700,Review,Steel Plant,Dim skyline. Check if the road and spire can be identified.
+bi-89-510-18705,Review,Railway|Steel Plant,"Partial bridge, rail and building behind soldier."
+bi-89-517-18712,Priority,Railway|Steel Plant,"Paths, tents, rail corridor and stacks in a single view."
+bi-90-460-19892a,Unusable,Steel Plant,Portrait or group dominates. No clear site layout.
+bi-91-580-22550,Priority,Whitney Pier|Steel Plant,"Victoria Road. Compare left porch, right gable, uphill road and utility poles. Camera unknown."
+bi-91-593-22554,Priority,Whitney Pier|Steel Plant,Houses and fences against distant stacks. No established match to Victoria Road.
+bi-91-602-22563,Unusable,Steel Plant,Portrait or group dominates. No clear site layout.
+bi-91-603-22564,Usable,Whitney Pier|Harbour,"Wharf structure, loading gear and opposite shore."
+bi-91-604-22565,Usable,Whitney Pier|Harbour,Twin loading towers along berth.
+bi-91-605-22566,Usable,Harbour|Steel Plant,Stack spacing and sheds across water.
+bi-91-609-22570,Priority,Railway|Steel Plant,"Mill window bays, tracks, adjacent yard and long conveyor."
+bi-91-610-22571,Review,Steel Plant,Structural frame in construction. Site identification needed.
+bi-93-211-24185,Unusable,Steel Plant,Portrait or group dominates. No clear site layout.
+bi-93-90-24064,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+bi-94-660-25175,Review,Steel Plant,Night silhouette only. Range extends beyond 1950.
+museum-visit-01,Unusable,Harbour,No clear Sydney site reference.
+museum-visit-02,Unusable,Unplaced,Portrait or group dominates. No clear site layout.
+museum-visit-03,Unusable,Unplaced,Portrait or group dominates. No clear site layout.
+museum-visit-04,Unusable,Unplaced,Portrait or group dominates. No clear site layout.
+museum-visit-05,Unusable,Unplaced,Portrait or group dominates. No clear site layout.
+museum-visit-06,Unusable,Unplaced,Portrait or group dominates. No clear site layout.
+museum-visit-07,Unusable,Unplaced,Portrait or group dominates. No clear site layout.
+museum-visit-08,Unusable,Unplaced,Portrait or group dominates. No clear site layout.
+museum-visit-09,Unusable,Unplaced,Portrait or group dominates. No clear site layout.
+museum-visit-10,Review,Steel Plant,Industrial framework behind motorcade. Check date before using.
+ns-5097-1,Priority,Downtown,"Charlotte Street fire debris, poles and surviving street line."
+ns-5099-1,Priority,Downtown,Prince Street view of fire damage with surviving façades.
+ns-5101-1,Usable,Downtown,Corner ruins and wall remains. Compare other 1901 exposures.
+ns-5105-1,Priority,Steel Plant,Wide housing and industrial skyline.
+ns-5139-1,Review,Unplaced,Tree-lined drive and partial buildings. Venue uncertain.
+ns-5142-1,Priority,Harbour|Steel Plant,"Roadway, water and distant mills. Compare Westmount view."
+ns-5143-1,Priority,Downtown,"Charlotte Street shopfronts, awnings and track corridor."
+ns-5145-1,Priority,Downtown,"Dorchester Street, post office and streetcar. Check postmark versus exposure."
+ns-5148-1,Priority,Whitney Pier|Railway,Track spacing and construction of trestle.
+wm-coalpier,Usable,Whitney Pier|Harbour|Railway,Timber pier bents and shoreline.
+wm-cokeovens,Review,Coke Ovens|Steel Plant,Illustration. Verify structures against photographs.
+wm-disco,Review,Harbour|Steel Plant,Composite panels. Treat each view separately.
+wm-harbour1910,Priority,Harbour|Downtown,Roofscape and harbour panorama.
+wm-kinsaak,Usable,Harbour,Distant shoreline and settlement pattern.
+wm-mccord,Priority,Downtown,"Snow-covered street, houses and harbour."
+wm-protector,Priority,Harbour|Steel Plant,Point Edward foreground and distant wartime steelworks skyline.
+wm-rolling,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+north-1,Usable,Harbour|Steel Plant,Exterior features available for visual comparison.
+north-2,Usable,Harbour|Steel Plant,Exterior features available for visual comparison.
+museum-1,Usable,Harbour|Steel Plant,Exterior features available for visual comparison.
+museum-2,Usable,Steel Plant,Exterior features available for visual comparison.
+museum-3,Priority,Steel Plant,"Gate sign, entrance and long façade. Compare museum-9 for shared features."
+museum-5,Review,Harbour|Steel Plant,Check extent of exterior context.
+museum-6,Priority,Steel Plant,Exterior features available for visual comparison.
+museum-7,Priority,Harbour|Steel Plant,Exterior features available for visual comparison.
+museum-8,Usable,Steel Plant,Exterior features available for visual comparison.
+museum-9,Priority,Steel Plant,Second view of entrance sign and building. Date unknown.
+museum-11,Unusable,Steel Plant,Portrait or group dominates. No clear site layout.
+museum-12,Review,Coke Ovens|Steel Plant,Check extent of exterior context.
+museum-13,Priority,Steel Plant,Exterior features available for visual comparison.
+museum-14,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-16,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-17,Usable,Harbour|Steel Plant,Exterior features available for visual comparison.
+museum-18,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-19,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-20,Review,Steel Plant,Illustration only. Confirm arrangement in actual photographs.
+museum-21,Usable,Railway|Steel Plant,Exterior features available for visual comparison.
+museum-22,Unusable,Steel Plant,Portrait or group dominates. No clear site layout.
+museum-23,Usable,Steel Plant,Exterior features available for visual comparison.
+museum-24,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-26,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-27,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-28,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-29,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-30,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-31,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-32,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-33,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-34,Priority,Steel Plant,Exterior features available for visual comparison.
+museum-35,Review,Steel Plant,Check extent of exterior context.
+museum-36,Priority,Steel Plant,Exterior features available for visual comparison.
+museum-37,Usable,Railway|Steel Plant,Exterior features available for visual comparison.
+museum-38,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-39,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-40,Unusable,Steel Plant,No clear Sydney site reference.
+museum-41,Priority,Harbour|Steel Plant,Exterior features available for visual comparison.
+museum-42,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-43,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-44,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-45,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-46,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-47,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-48,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-49,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-50,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-51,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-52,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-53,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-54,Review,Steel Plant,Overhead view despite mill caption. Verify location and scale.
+museum-55,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-56,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-57,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-58,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-59,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-60,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-61,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-62,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-63,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-64,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-65,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-66,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-67,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-69,Usable,Steel Plant,Exterior features available for visual comparison.
+museum-70,Review,Steel Plant,Check extent of exterior context.
+museum-71,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-72,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-mill-01,Usable,Harbour|Steel Plant,Exterior features available for visual comparison.
+museum-mill-02,Usable,Coke Ovens|Steel Plant,Exterior features available for visual comparison.
+museum-mill-03,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-mill-04,Usable,Steel Plant,Exterior features available for visual comparison.
+museum-mill-05,Usable,Coke Ovens|Steel Plant,Exterior features available for visual comparison.
+museum-mill-06,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-mill-07,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-mill-08,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-mill-09,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-mill-10,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-mill-11,Review,Steel Plant,Check extent of exterior context.
+museum-mill-12,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-mill-13,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-mill-14,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-mill-15,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-mill-16,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-mill-17,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-mill-18,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-mill-19,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-mill-20,Usable,Railway|Steel Plant,Exterior features available for visual comparison.
+museum-mill-21,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+museum-mill-22,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+ns-5091-1,Priority,Harbour|Downtown,Exterior features available for visual comparison.
+ns-5106-1,Priority,North End|Harbour,Church and shoreline relationship.
+ns-5107-1,Usable,Harbour,Exterior features available for visual comparison.
+ns-5137-1,Review,Other,Check extent of exterior context.
+ns-5146-1,Priority,North End|Harbour,North Esplanade houses and harbour.
+nsis-09244,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+nsis-09251,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+nsis-09489,Usable,Steel Plant,Exterior features available for visual comparison.
+nsis-09490,Usable,Steel Plant,Exterior features available for visual comparison.
+nsis-09500,Usable,Coke Ovens|Steel Plant,Exterior features available for visual comparison.
+nsis-09706,Usable,Whitney Pier|Harbour,Exterior features available for visual comparison.
+nsis-11420,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+nsis-11422,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+nsis-11986,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+nsis-11987,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+nsis-13556,Priority,Harbour|Downtown,Exterior features available for visual comparison.
+nsis-13600,Priority,North End|Harbour|Downtown|Steel Plant,Exterior features available for visual comparison.
+nsis-14226,Priority,Wentworth,"Park footbridge, trees and pond. Establish date independently."
+nsis-16072,Usable,Downtown,Exterior features available for visual comparison.
+nsis-17167,Usable,Downtown,Exterior features available for visual comparison.
+nsis-19719,Priority,Whitney Pier|Harbour|Railway|Steel Plant,"Oblique creek, roundhouse, industrial site and residential edge."
+air-2006,Usable,Steel Plant,Exterior features available for visual comparison.
+air-2024,Usable,Steel Plant,Exterior features available for visual comparison.
+museum-4,Usable,Coke Ovens|Steel Plant,Exterior features available for visual comparison.
+museum-68,Unusable,Unplaced,Portrait or group dominates. No clear site layout.
+bi-77-6-135,Usable,Whitney Pier|Harbour,Exterior features available for visual comparison.
+bi-83-18-8318,Unusable,Unplaced,Portrait or group dominates. No clear site layout.
+bi-83-6445-13745,Usable,Steel Plant,Welcome arch and company façade. Compare museum-3 and museum-9 before accepting the approximate date.
+bi-87-92-16622,Usable,Coke Ovens|Railway|Steel Plant,Exterior features available for visual comparison.
+bi-91-160-22121a,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+bi-91-296-22257,Usable,Steel Plant,Exterior features available for visual comparison.
+bi-91-298-22259,Usable,Harbour|Steel Plant,Exterior features available for visual comparison.
+ns-5092-1,Priority,Harbour|Downtown|Steel Plant,Exterior features available for visual comparison.
+ns-5093-1,Priority,Harbour|Wentworth,Earlier bridge and road approach for comparison only.
+ns-5108-1,Usable,Harbour|Hardwood Hill,Exterior features available for visual comparison.
+ns-5109-1,Usable,Unplaced,Exterior features available for visual comparison.
+ns-5110-1,Usable,Unplaced,Exterior features available for visual comparison.
+ns-5144-1,Usable,Downtown,Exterior features available for visual comparison.
+ns-5147-1,Usable,Harbour,Exterior features available for visual comparison.
+nsis-09707,Usable,Whitney Pier|Harbour,Exterior features available for visual comparison.
+nsis-09709,Usable,Whitney Pier|Harbour|Railway,Exterior features available for visual comparison.
+nsis-11419,Unusable,Steel Plant,"Interior, machinery or steel detail without locatable exterior context."
+wm-park,Usable,Steel Plant,Exterior features available for visual comparison.
+wm-pond,Usable,Coke Ovens|Steel Plant,Exterior features available for visual comparison.
+ns-1289-1,Reference,Whitney Pier,Plan or chart. Verify observed conditions separately.
+ns-1618-1,Reference,Whitney Pier|Ashby,Plan or chart. Verify observed conditions separately.
+ns-1362-1,Reference,Downtown,Plan or chart. Verify observed conditions separately.
+almon1903,Reference,Coke Ovens,Plan or chart. Verify observed conditions separately.
+goad1907,Reference,Steel Plant,Plan or chart. Verify observed conditions separately.
+coke,Reference,Coke Ovens,Plan or chart. Verify observed conditions separately.
+charlotte,Reference,Downtown,Plan or chart. Verify observed conditions separately.
+ns-181-1,Reference,Railway|Harbour,Plan or chart. Verify observed conditions separately.
+ns-686-1,Reference,Harbour,Plan or chart. Verify observed conditions separately.
+ns-1213-1,Reference,Harbour,Plan or chart. Verify observed conditions separately.

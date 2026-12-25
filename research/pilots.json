@@ -1,0 +1,60 @@
+{
+  "rcaf": {
+    "tags": "barracks, Muggah Creek, wharf, steelworks",
+    "evidence": [["victoria-park / long buildings A","Visible","Group behind the tree line in mark 1. Building functions and individual footprints remain open."]],
+    "notes": "Oblique aerial. Separate waterfront structures in the foreground from the long buildings behind the tree line. The restored scan is the same exposure. Directory pp. 1290 and 1293 describe the park vicinity in 1907–08, not these buildings.",
+    "question": "Can a second dated view identify the long buildings behind the tree line and establish their orientation relative to the wharf?",
+    "marks": [
+      ["barracks","polygon","Long buildings in the park",[[0.388,0.477],[0.469,0.431],[0.599,0.438],[0.539,0.517],[0.395,0.504]]],
+      ["trees","line","Tree line along the road",[[0.285,0.509],[0.653,0.545]]],
+      ["wharf","point","Waterfront structure",[[0.575,0.602]]],
+      ["mills","point","Distant steelworks",[[0.708,0.255]]]
+    ],
+    "links": [["mills","wm-protector","skyline","Compare","Compare the distant skyline across 1942 and 1943. Foregrounds are different sites."]]
+  },
+  "wm-protector": {
+    "tags":"Point Edward, DOSCO, harbour",
+    "marks":[["skyline","point","Distant skyline across harbour",[[0.445,0.073]]]]
+  },
+  "bi-91-580-22550": {
+    "tags":"Victoria Road, intersection, porch, poles, gable, ridge",
+    "notes":"The title places the photograph near Victoria Road. The road receding uphill could be a side street. Do not assume the camera faces along Victoria Road. Test Hankard, Laurier and Tupper against directory pp. 1294–96 and 1301 as possible cross streets. These are search leads.",
+    "question":"Which cross street has the porch on one corner, the large gable opposite and this uphill sequence of houses? Look for a second angle showing both corners.",
+    "marks":[
+      ["porch","point","Porch at left corner",[[0.059,0.639]]],
+      ["gable","point","Large building on right",[[0.874,0.449]]],
+      ["road","arrow","Road receding uphill",[[0.365,0.771],[0.481,0.563]]],
+      ["ridge","line","Houses near crest",[[0.369,0.505],[0.497,0.525]]]
+    ],
+    "links":[["ridge","bi-91-593-22554","houses","Compare","Compare the house spacing. Similar date and district alone cannot establish a match."],["road","ns-1289-1","","Compare","Check which proposed junctions could fit. The plan alone cannot establish a built street."]]
+  },
+  "bi-91-593-22554":{
+    "tags":"Whitney Pier, stacks, fences, houses",
+    "marks":[["houses","line","Houses along slope",[[0.462,0.544],[0.956,0.504]]],["stacks","point","Rightmost of three stacks",[[0.431,0.488]]]],
+    "question":"Which row of houses would place the three stacks behind the lower roofs at left?"
+  },
+  "museum-3":{
+    "tags":"No. 1 Gate, DOSCO, welcome arch",
+    "evidence":[["gate-1 / gatehouse A","Visible","Small gatehouse to the right of the welcome arch. Compare chimney, roof and window spacing. Date unknown."]],
+    "marks":[["arch","point","Welcome arch",[[0.254,0.444]]],["hut","point","Gatehouse",[[0.891,0.527]]]],
+    "links":[["arch","museum-9","arch","Likely","Arch, signs, flagpoles and façade agree. Different people and vehicles."],["hut","museum-9","hut","Likely","Compare roof, chimney and adjacent utility pole."],["arch","bi-83-6445-13745","arch","Compare","Similar royal arch but different company lettering behind it. Do not transfer dates or positions."]],
+    "question":"Find a dated account of the royal visit and check whether this temporary arch fixes a date."
+  },
+  "bi-83-6445-13745":{
+    "tags":"DOSCO, welcome arch, royal visit, Dominion Iron and Steel",
+    "marks":[["arch","point","Royal welcome arch",[[0.463,0.42]]]],
+    "notes":"Arch names Princess Elizabeth and Prince Philip. The building behind reads Dominion Iron & Steel Limited. Compare with Dominion Steel and Coal Corporation Limited behind the other arch."
+  },
+  "museum-9":{
+    "tags":"No. 1 Gate, DOSCO, welcome arch",
+    "evidence":[["gate-1 / gatehouse A","Visible","Small gatehouse to the right of the welcome arch. Compare chimney, roof and window spacing. Date unknown."]],
+    "marks":[["arch","point","Welcome arch",[[0.226,0.446]]],["hut","point","Gatehouse",[[0.864,0.531]]]]
+  },
+  "ns-5097-1":{
+    "tags":"Charlotte Street, fire, utility poles",
+    "links":[["","ns-5099-1","","Compare","Look for the same surviving wall or poles."],["","ns-5101-1","","Compare","Check corner ruins against the wider street view."]]
+  },
+  "nsis-14226":{"question":"Can the footbridge and pond edge be matched to a dated park photograph?"},
+  "ns-5093-1":{"question":"Find a later view showing both banks and the Kings Road bridge approach."},
+  "ns-5142-1":{"links":[["","bi-77-66-200","","Compare","Test the road bend against the shoreline and stack spacing."]]}
+}

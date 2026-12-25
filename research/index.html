@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sydney · Archive desk</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="directory1907.js"></script>
+<script defer src="viewer.js"></script>
+<script defer src="map.js"></script>
+</head>
+<body>
+<header><div class="brand"><b>SYDNEY</b> Archive desk</div>
+<span class="small" id="summary"></span><button id="questions">Open questions</button>
+<button id="csv">Task CSV</button><button id="backup">Export JSON</button></header>
+<main>
+<aside id="library">
+<input id="search" type="search" placeholder="Search titles, streets, notes or IDs" aria-label="Search">
+<select id="district" aria-label="District"></select>
+<div class="pair"><select id="period" aria-label="Date coverage">
+<option>1900–1950</option><option>All dates</option><option>Overlap</option><option>Undated</option><option>Outside</option>
+</select><select id="filter" aria-label="Usefulness"></select></div>
+<div class="pair"><span id="count"></span><button id="reset">Clear filters</button></div>
+<span hidden id="outside">Current image is outside these filters.</span><div id="list"></div>
+</aside>
+<section id="viewer">
+<div class="heading"><div id="meta" class="small"></div><h1 id="title"></h1></div>
+<div class="bar" id="tools">
+<button data-tool="pan" class="active">Pan</button><button data-tool="point">Point</button>
+<button data-tool="line">Line</button><button data-tool="arrow">Arrow</button><button data-tool="polygon">Polygon</button>
+<button id="finish" hidden>Finish</button><button id="cancel" hidden>Cancel</button>
+<button id="overlay">Hide marks</button>
+</div>
+<div id="stage"><canvas id="photo"></canvas><div id="second" hidden><canvas id="other"></canvas><button id="closeCompare">Close comparison</button></div></div>
+<div id="hint"></div>
+<div class="bar"><button id="previous">←</button><button id="next">→</button><button id="fit">Fit</button>
+<button id="actual">1:1</button><button id="less">−</button><button id="more">+</button>
+<button id="large">Expand</button><a target="_blank" rel="noopener" id="original">Original ↗</a></div>
+<div class="caption" id="credit"></div>
+</section>
+<aside id="inspector">
+<nav><button class="active" data-page="review">Review</button><button data-page="links">Links</button><button data-page="locate">Map</button><button data-page="tasks">Evidence</button></nav>
+<div id="scroll">
+<section id="review">
+<div class="small">First pass</div><p id="reason"></p>
+<label>Usefulness<select id="status"></select></label>
+<details><summary id="areaLabel">Areas</summary><div id="areas"></div></details>
+<label>Streets and landmarks<input id="tags" placeholder="e.g. porch, Victoria Road"></label>
+<label>Observation<textarea id="notes" rows="4"></textarea></label>
+<h2>Image marks</h2><div id="marks"></div>
+<details><summary>Source and rights</summary><p id="source"></p></details>
+<details id="log"><summary>Revision history</summary><div id="history"></div></details>
+</section>
+<section id="links" hidden>
+<h2>Connected views</h2><div id="chain"></div>
+<h2>Compare a second view</h2>
+<input id="find" type="search" placeholder="Find a title, detail or ID" aria-label="Find second view">
+<select id="target" aria-label="Second view"></select>
+<label>Here<select id="from"></select></label><label>There<select id="to"></select></label>
+<label>Connection<select id="confidence"><option>Compare</option><option>Likely</option><option>Verified</option><option>Rejected</option></select></label>
+<label>Reason<textarea id="why" rows="3" placeholder="Which details agree or conflict?"></textarea></label>
+<button id="join">Add connection</button>
+</section>
+<section id="locate" hidden>
+<h2>Modern reference · north up</h2>
+<div id="mapControls" class="bar"><button data-mode="move" class="active">Pan</button><button data-mode="camera">Camera</button><button data-mode="subject">Subject</button><button id="mapFit">Fit</button></div>
+<canvas id="map"></canvas><div class="caption" id="position"></div>
+<button id="unpin">Clear pins</button>
+<label>Proposed direction and basis<input id="bearing" placeholder="Unknown"></label>
+<h2>Dwelling candidates</h2><div id="propertyNote" class="caption"></div>
+<div class="pair"><input id="address" value="Victoria Rd" aria-label="Address"><input id="cutoff" type="number" value="1912" aria-label="Built through"></div>
+<label><input type="checkbox" id="residential">Only single residential overlaps</label>
+<div id="matches"></div>
+</section>
+<section id="tasks" hidden>
+<h2>Research question</h2>
+<textarea id="question" rows="4" aria-label="Question"></textarea>
+<div class="pair"><input id="owner" placeholder="Assigned to" aria-label="Assigned to"><select id="progress" aria-label="Progress"><option>Open</option><option>Assigned</option><option>Resolved</option></select></div>
+<h2>Building observations</h2>
+<div class="caption">Use a consistent site and building ID across images. Record visible evidence only. A hidden building gives no removal date.</div>
+<datalist id="sites"></datalist><input id="building" list="sites" placeholder="Site / building version" aria-label="Building">
+<select id="observation" aria-label="Observation"><option>Possible</option><option>Visible</option><option>Absent in clear view</option><option>Replaced</option><option>Unclear</option></select>
+<textarea id="basis" rows="2" placeholder="What supports this observation?" aria-label="Evidence"></textarea>
+<button id="record">Add observation</button>
+<div id="observations"></div><h2>Compare a building through time</h2>
+<select id="site" aria-label="Building history"></select><div id="timeline"></div>
+<h2>1907–08 directory</h2><input id="lookup" type="search" value="Victoria Road" aria-label="Search directory"><div id="directory"></div>
+</section></div>
+<footer><div id="message" role="status"></div><button id="discard">Discard</button><button id="save" class="primary">Save</button></footer>
+</aside>
+</main>
+</body></html>

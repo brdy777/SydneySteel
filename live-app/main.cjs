@@ -4,6 +4,8 @@ const path = require('node:path')
 const {app, BrowserWindow, Menu} = require('electron')
 
 const root = path.dirname(__dirname)
+const deskPort=Number(process.env.SYDNEY_DESK_PORT)
+const paired=Number.isInteger(deskPort)&&deskPort>0&&deskPort<65536
 const page = path.join(__dirname, 'map.html')
 const watches = []
 // Watch the resources actually loaded by the window.
@@ -24,6 +26,11 @@ async function refresh() {
   busy = true
   try {
     if (restart) {
+      if(paired){
+        window.setTitle('Restart Atlas with Research to load desktop changes')
+        restart=false
+        return
+      }
       app.relaunch()
       app.quit()
       return
@@ -71,7 +78,7 @@ function start() {
   window = new BrowserWindow({
     title:'Sydney Atlas',width:1520,height:940,minWidth:920,minHeight:580,
     backgroundColor:'#14212a',show:false,
-    webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,
+    webPreferences:{...(paired?{preload:path.join(root,'research','preload.cjs')}:{}),sandbox:true,contextIsolation:true,nodeIntegration:false,
       backgroundThrottling:!app.commandLine.hasSwitch('atlas-test')}
   })
   const content = window.webContents
@@ -89,7 +96,9 @@ function start() {
     for (const watcher of watches) watcher.close()
     app.quit()
   })
-  if (!app.commandLine.hasSwitch('atlas-test')) {
+  if (paired) {
+    require('../research/windows.cjs')(window,deskPort,app.commandLine.hasSwitch('atlas-test'))
+  } else if (!app.commandLine.hasSwitch('atlas-test')) {
     window.maximize()
     window.show()
   }

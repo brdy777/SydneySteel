@@ -55,8 +55,10 @@ $('home').onclick=()=>{clearSelection(); map.easeTo({...home,pitch:map.getPitch(
 $('city').onclick=()=>{clearSelection(); map.fitBounds([[-60.204,46.127],[-60.168,46.168]],{padding:{top:95,bottom:125,left:55,right:55}})}
 const typeNames = {Buildings:'Building',Streets:'Street',Rail:'Railway',Industry:'Industrial site',Ground:'Grounds',
   Trees:'Green space',Docks:'Waterfront',Landmark:'Landmark',Park:'Park',District:'District',Stacks:'Chimney'}
+let archiveDraft=null
 function category(f) {
   const p=f.properties
+  if (p.src==='ARCHIVE') return 'Approximate photo location'
   if ((p.src==='PIER' || p.src==='EARLY') && p.site) return 'Approximate site'
   return p.src==='DIRECTORY'?'Directory block':typeNames[p.group] || p.group
 }
@@ -88,6 +90,12 @@ function select(features,focus=false,subject='') {
     title.textContent=date+' · '+entry.subject
     source.textContent=entry.source
     item.append(title,entry.text,source)
+    if (entry.archiveId) {
+      const link=document.createElement('button')
+      link.textContent='View source image'
+      link.onclick=()=>openArchiveImage(entry.archiveId)
+      item.append(link)
+    }
     list.append(item)
   }
   $('info').hidden=false
@@ -109,6 +117,7 @@ function hit(event) {
   return hits.map(h=>records[h.id]).find(Boolean)
 }
 map.on('click', e=>{
+  if (window.pickArchivePoint?.(e)) return
   const f=hit(e)
   if (!f) return clearSelection()
   const p=f.properties
@@ -198,8 +207,9 @@ document.addEventListener('keydown',e=>{
 async function show(next, restore=false) {
   const step=++sequence
   delete document.body.dataset.ready
-  const rows=window.alignStreets(next.year,historicalPlaces(next.year,await atlasFeatures(next.key)))
-  if (step!==sequence) return
+  const baseRows=window.alignStreets(next.year,historicalPlaces(next.year,await atlasFeatures(next.key)))
+  if (step!==sequence) return false
+  const rows=archivePlaces(baseRows,next.year,window.archiveObservations,window.atlasLibrary,archiveDraft)
   const wanted=restore?saved?.selected:selection[0]?.properties.key
   clearSelection()
   dismiss()
@@ -219,11 +229,13 @@ async function show(next, restore=false) {
   remember()
   map.once('idle',()=>{
     if (step!==sequence || !$('error').hidden) return
-    document.title='Sydney Atlas · '+next.year
+    document.title=(window.atlasPair?'Sydney Atlas · Research · ':'Sydney Atlas · ')+next.year
     document.body.dataset.ready=String(next.year)
     $('live').textContent=location.protocol==='file:' && navigator.userAgent.includes('Electron')?'Live':'Offline'
+    if(window.atlasPair)$('live').textContent=archiveDraft?.year===next.year?'Preview':'Research'
     $('live').dataset.state='ok'
   })
+  return true
 }
 let scrubTimer
 function navigate(year,delay=0) {
