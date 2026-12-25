@@ -28,3 +28,6 @@
 #geoMap{background:#122029}
 #geoMetric{overflow-wrap:anywhere}
 @media(max-width:760px){.geoViews,.geoBottom{grid-template-columns:1fr}#geometry[open]{grid-template-rows:auto auto auto 90vh auto}.geoHead{flex-wrap:wrap}.geoHead>div{flex-basis:100%}}
+#geoLegend{color:var(--muted);font-size:11px;text-align:right}
+#geoThrough,#geoImport,#geoRemove{margin-top:4px}
+@media(max-width:1060px){#geometry button{padding:4px 6px;font-size:12px}.geoAngles label{font-size:11px}.geoTools{gap:4px}}

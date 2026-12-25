@@ -1,6 +1,20 @@
-# Sydney Atlas
+# Sydney Atlas · Resume here
 
 ## Next task
+
+**Resume the joint review of Victoria Park and the steelworks, 19 February 1942.** The Atlas and Archive Desk were opened together. The four initial marks are available. The owner and researcher have yet to establish the position of the long buildings or the camera. Start by asking what the owner recognizes around mark 1.
+
+1. Check [workspace state](WORKFLOW.md) on `research/atlas-preview`. Start **Start Atlas with Research.cmd**, choose **1942** on the map and check the source title and date in the desk. A fresh desk opens `rcaf`. On a machine with earlier reviews, inspect revision history before editing.
+2. Hide the marks and look at the roof group behind the tree line. Restore them and compare **1** long buildings, **2** roadside trees, **3** waterfront structure and **4** distant steelworks. The Atlas uses the schematic **1934** base for this year. Its gaps cannot disprove a 1942 feature.
+3. Ask whether an independent dated view can establish the buildings’ orientation relative to the wharf. In **Links**, use the existing `wm-protector` comparison for the distant skyline only. The foreground is elsewhere. A restored copy of the same exposure cannot corroborate a roof.
+4. In **Camera & Geometry**, start with one distinctive landmark if agreed. Link its photograph point to a defensible map location. Keep the camera unset if uncertain. Record alternatives, date, reference and confidence. Save any sketch privately. [Research method](RESEARCH.md) explains when to use the Atlas tab.
+5. At the next handoff record which candidate survived, the evidence for or against it and the next comparison. A documented unresolved question is useful. Do not invent a camera, footprint or construction date to complete a step.
+
+**Starting state for a clean clone.** The [pilot record](../research/pilots.json) supplies the four marks and a comparison lead. The checked-in [observations](../live-app/observations.js) were empty at this handoff. Geometry test points were synthetic. No agreed camera pose or building footprint was published. Restore any later [private review database](../research/CONTINUE.md) separately.
+
+**Next investigation.** Whitney Pier, the two boys on Victoria Road (`bi-91-580-22550`). Test the porch and opposing gable against Whitney Pier Streets, other views and the directory. The 12 single residential overlaps are leads. See [district steps](../research/README.md).
+
+### Mapping backlog
 
 **Georeference and trace newly acquired historical Sydney maps, link dated 1900–1960 photographs to their confirmed subjects, and continue 1910–1939 street and railway continuity.** Start by reviewing the newly archived maps (`ns-686-1` 1849–1902 Admiralty Harbour Chart, `ns-1214-1` downtown town-lot blueprint, `ns-1345-1` 1914 Sydney River Southwest Arm land grants, `ns-1621-1` Rockaway / Sydney River blueprint) for waterfront, Sydney River, and South End alignments, and verify remaining unplaced 1907–08 records (`Hankard Road`, `Paine Street`, `Railroad Place`, `William Street` disambiguation, `Brow`/`Brown`, `Eastmount School`, and the 1902 school for Black families). Begin pinning confirmed camera subjects and dates from the expanded 1900–1960 photographic collection onto places and blocks while keeping uncertainty visible.
 
@@ -19,5 +33,9 @@ Review the junctions where the illustrated plan disagrees with later roads, espe
 - **External archive blockers:** Direct Sydney 1903 and 1914 McAlpine directory scans remain unavailable online (1914 on microfilm at Nova Scotia Archives; online 1903 editions cover Halifax). NRCan’s public 1:50k raster FTP for `011K01` hosts only Edition 6 (1994–2000, already local in `assets/topo.zip`); earlier NTS editions require Scholars GeoPortal / LAC. Planetary Computer STAC Landsat coverage over Sydney begins August 1982 (no 1972–1981 MSS scenes indexed). Follow [the plan](PLAN.md) for subsequent work.
 
 ## Verification
+
+Follow the [test matrix](WORKFLOW.md) for the changed features. Verify that the Victoria Park record opens with the correct date, all four initial marks and no fabricated test locations in a clean workspace. Use temporary review data for drawing and undo tests.
+
+### Earlier map regression coverage
 
 Check the 1900–1933 transitions (`1900`, `1901`, `1903`, `1904`, `1905`, `1907`, `1908`, `1909`, `1914`, `1918`, `1933`), extended `1934` and `1952–1957` road networks, smooth turns (`cos > 0.7`) on all 57 early street sections, 1900 symbol disambiguation (`School (1900)` / `Post office (1900)`), offline **Photos** dialog loading (`1900` and `1943`), desktop searches (`Morley double house`, `Royal Oak`, `1199 Victoria`, `Cokeville school`, `Brookland Hospital`), isolated rebuild, and [developer checks](WORKFLOW.md).

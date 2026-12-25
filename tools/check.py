@@ -45,7 +45,8 @@ def unique(items, label):
 
 def check_docs(root):
     for file in ["AGENTS.md", "docs/PLAN.md", "docs/WORKFLOW.md", "docs/DECISIONS.md",
-                 "docs/NEXT.md", "README.md"]:
+                 "docs/NEXT.md", "docs/ARCHITECTURE.md", "docs/RESEARCH.md",
+                 "research/README.md", "research/CONTINUE.md", "README.md"]:
         path = root / file
         body = read(path)
         require(body.strip(), f"Empty {file}")

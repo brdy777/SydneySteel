@@ -2,9 +2,21 @@
 
 Keep the same camera over a block and follow what changed. Any discovery can enter its own year immediately, even while research concentrates on another decade. Keep search, selection, sources, terrain, 2D and 3D in the single offline desktop window.
 
-## Start with the written record
+## Current sequence
 
-1. Work through 1900–1909 first. Extract facts from local histories, operating chronologies, environmental reports, archival descriptions and heritage data. Follow their citations into directories, newspapers, council minutes, company records and engineering surveys. Check OCR against context, especially table columns. Track conflicting accounts and dependent copies.
+| Stage | What establishes completion |
+| --- | --- |
+| Available today | Paired desktop, archive classification, revision history, camera sketches, geometry measurements and previewable citations or approximate pins |
+| Now · Victoria Park | Compare the 1942 exposure with the owner and document what can be located, contradictory evidence and remaining uncertainty |
+| Next · Whitney Pier | Test candidate street corners from the two-boys photograph against independent imagery and dated address evidence |
+| Reconstruction | Review each justified outline and date interval before adding it to map data. Test the adjoining years and a fixed 3D view |
+| Wider coverage | Repeat by district and period using the backlog below. Carry evidence, confidence and open questions forward |
+
+The [current handoff](NEXT.md) sets the order. Sketches remain private until reviewed. The Atlas editor supports year-specific citations and points. Footprints, road changes and building heights require separate map development.
+
+## Documentary work alongside photographs
+
+1. For 1900–1909, start with contemporary records. Extract facts from local histories, operating chronologies, environmental reports, archival descriptions and heritage data. Follow their citations into directories, newspapers, council minutes, company records and engineering surveys. Check OCR against context, especially table columns. Track conflicting accounts and dependent copies.
 2. Build the industrial inventory by department. Separate blast furnaces, Open Hearth, mills, shops, utilities, coke batteries, by-products, coal and ore handling, rail yards, storage and piers. Capture dimensions, equipment counts, relative positions and changes of use without deriving walls from capacity.
 3. Follow Whitney Pier and Cokeville street by street. Locate housing, schools, churches, hotels, shops, tram stops and crossings. Then work downtown and along the waterfront, through Ashby and Brookland and out into surrounding settlements. Resolve renumbering and historical names before matching addresses. Track woods, farms, marshes, water and cleared ground alongside development.
 4. Apply the same process to all periods below. Keep unresolved details tied to the best documented area or in research notes.
@@ -17,7 +29,7 @@ Show confirmed geometry directly. Use an approximate point or a parent district 
 
 ## Geography shared across years
 
-- **Roads.** Repair 2005–2013 first. The 2007 switch drops the remaining federal reference all at once. Match replacements by segment, test intersections and retain unmatched roads as dated references. Verify extensions, reroutes and removals independently of dataset edit dates. Leave 2026 GIS streets and buildings alone for now.
+- **Roads.** For modern coverage, investigate 2005–2013. The 2007 switch drops the remaining federal reference all at once. Match replacements by segment, test intersections and retain unmatched roads as dated references. Verify extensions, reroutes and removals independently of dataset edit dates. Leave 2026 GIS streets and buildings alone for now.
 - **Water.** Keep stable stretches of the shared 1988–96 reference. Date local exceptions for Muggah Creek, Wash Brook, harbour fill, slag, wharves, Tar Ponds, coke ovens and Open Hearth Park. Separate early reclamation, shutdown, demolition, treatment, channel work, capping, grading and later planting. Prefer as-built surveys, completion and monitoring records. Carry verified finished sections through 2026. Avoid a single completion date for the whole coast.
 - **Rail.** Review the three schematic 1934 lines against surviving main lines, dated rail surveys, bridges, crossings and junctions. Reuse confirmed common stretches. Distinguish active, idle, removed and former corridors. Verify industrial branches, yards, pier approaches, curves and connections separately.
 - **Ground.** Keep 2006 clearing geometry selectable with subdued fills. Hide generic study names by default and reserve remediation boundaries and stages for optional layers. Apply the same convention across years.
@@ -42,9 +54,9 @@ Show confirmed geometry directly. Use an approximate point or a parent district 
 | 2014–2019 | Finished landscape, redevelopment and vegetation recovery |
 | 2020–2026 | Verify recent changes and distinguish mixed capture dates |
 
-## Photographs together, later
+## Joint photographic review
 
-Reserve photo interpretation for joint work with the owner, including the 1942 Victoria Park aerial and later shoreline comparisons. Start with captions, dates, provenance and metadata. Link the subject separately from camera position and direction. Check bearings against known landmarks. Use aerials for footprints, ground views for roofs, façades and heights, and dated pairs for change intervals. Record incidental tracks, vegetation and neighbouring buildings. Keep uncertainty visible and use the same evidence in 3D.
+Review the 1942 Victoria Park aerial with the owner now. Use the [research method](RESEARCH.md) for later shoreline comparisons. Start with captions, dates, provenance and metadata. Link the subject separately from camera position and direction. Check bearings against known landmarks. Use aerials for footprints, ground views for roofs, façades and heights, and dated pairs for change intervals. Record incidental tracks, vegetation and neighbouring buildings. Keep uncertainty visible and use the same evidence in 3D.
 
 ## Review
 

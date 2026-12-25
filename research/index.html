@@ -116,19 +116,19 @@
 <div class="geoViews">
 <div class="geoPane"><div class="geoTools"><b>Photograph</b><button id="geoMarks">Hide marks</button><button id="geoFitPhoto">Fit</button></div>
 <div class="geoSurface"><canvas id="geoPhoto" aria-label="Source photograph"></canvas></div></div>
-<div class="geoPane"><div class="geoTools"><b>North ↑</b><button id="geoLayers" popovertarget="geoLayerMenu">Layers</button><button id="geoFitMap">Fit</button><button id="geoHome">Area</button></div>
+<div class="geoPane"><div class="geoTools"><b>North ↑</b><span id="geoLegend"></span><button id="geoLayers" popovertarget="geoLayerMenu">Layers</button><button id="geoFitMap">Fit</button><button id="geoHome">Area</button></div>
 <div class="geoSurface"><canvas id="geoMap" aria-label="Geographic reference"></canvas></div></div>
 </div>
 <div class="geoBottom">
 <div><div class="small" id="geoPosition"></div>
 <div class="geoAngles">
 <label>Bearing °<input id="geoBearing" type="number" min="0" max="360" step="any"></label>
-<label>View °<input id="geoFov" type="number" min="1" max="179" step="any"></label>
+<label>Horiz. FOV °<input id="geoFov" type="number" min="1" max="179" step="any"></label>
 <label>Height m<input id="geoHeight" type="number" min="0" max="30000" step="any" placeholder="Unknown"></label>
 <label>Pitch °<input id="geoPitch" type="number" min="-90" max="90" step="any" placeholder="Unknown"></label>
 <label>Roll °<input id="geoRoll" type="number" min="-180" max="180" step="any" placeholder="Unknown"></label>
 </div><div class="caption">Plan view only · Height, pitch and roll are notes. Measurements are approximate.</div>
-<button id="geoImport">Copy review camera</button> <button id="geoRemove">Remove camera</button></div>
+<button id="geoImport">Copy review camera</button> <button id="geoRemove">Remove camera</button> <button id="geoThrough" title="Draw a sight line from the camera through the selected control point">Ray to point</button></div>
 <div><div class="small">Research sketch · Unverified</div>
 <div class="geoTools"><select aria-label="Geometry objects" id="geoItems"></select><button id="geoLocate">Locate</button><button id="geoDelete">Delete</button></div>
 <div class="geoTools"><input id="geoName" aria-label="Object name" placeholder="Name this object" maxlength="120">

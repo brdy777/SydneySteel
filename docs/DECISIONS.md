@@ -29,3 +29,13 @@ The 1934 reference persists through 1951. The provincial data mixes capture date
 ## Wentworth Park, 1978–87
 
 Use the bridge and junctions shared by the 1952–57 plan and 1988–96 federal survey to infer the route past the duck pond. Adjust only the schematic records for Esplanade, Kings Road, Byng Avenue, Crescent Street and Alexandra Street. Preserve the Argyle junction and the southern section of Kings Road. This is a display correction. Exact road geometry during this interval remains uncertain.
+
+## Paired research and historical geometry
+
+The Atlas remains the map. The separate Archive Desk can run alongside it so the source image stays visible while selecting a place. The camera, the photographed subject and the location of a visible feature answer different questions. Store them separately. Camera angles and outlines in Camera & Geometry are working hypotheses. Only an explicit reviewed action can change the Atlas observation file.
+
+The 1942 Victoria Park review is the active investigation. Keep the four pilot marks available across clones. An independently dated view is still needed to test orientation. The 1934 drawing is context and the modern reference mixes dates. Neither supplies a wartime footprint by itself.
+
+## Continuity between workspaces
+
+GitHub carries the reviewed code, starter records, documentation and published observations. Private revisions and property snapshots travel separately. Record public findings and open questions in [the handoff](NEXT.md) before changing workspaces. Preserve original sources and separate recovered code history from the earlier cloud checkpoint names. See [recovery details](../research/CONTINUE.md).

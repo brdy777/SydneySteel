@@ -1,10 +1,31 @@
-# Sydney archive desk
+# Sydney Archive Desk manual
 
-Open **Start Sydney Research.cmd** beside the normal Atlas launcher. Windows needs Python 3.10 or newer and a browser. On Linux and macOS run `python3 research/serve.py` from the atlas checkout. Leave the terminal open while working. Close it to stop the local server.
+Use **Start Atlas with Research.cmd** for paired review on `research/atlas-preview`. Keep the console open. Closing the Atlas ends the paired session. **Start Sydney Research.cmd** opens the standalone desk in a browser. On other platforms use `python3 research/paired.py` or `python3 research/serve.py`. The desk alone supports reviews and sketches. The Atlas tab requires the paired launcher.
 
-If using the tools-only ZIP, extract its two launchers and the research folder beside the existing assets and data folders. Keep any existing runtime folder. The tools read the local catalogue and originals in place. The archive, reviews and property data are excluded from that ZIP.
+See [installation](../README.md), [current investigation](../docs/NEXT.md) and [moving to another machine](CONTINUE.md). Use the complete repository. An early tools-only ZIP predates the paired editor and should never be extracted over a working checkout.
 
 **Start with Victoria Park.** The first image is the dated 19 February 1942 exposure. Zoom in on the long buildings behind the trees. Hide the marks to check my first pass. Use **Evidence** for the open question and the park references on pages 1290 and 1293 of the directory. The restored version of this exposure cannot corroborate it independently.
+
+## Camera & Geometry
+
+Open a source, wait for the photograph and select **Camera & Geometry** above it. The photograph and north-up map pan and zoom independently. **Fit** resets the corresponding view. **Area** returns to the approximate neighbourhood. **Layers** controls opacity and the schematic 1934 plan, modern water, streets, rail, building outlines and metric grid. The references have different dates.
+
+| Goal | Action |
+| --- | --- |
+| Propose a camera | **Place camera** on the map or **Copy review camera** from the Map tab. **Aim** toward a landmark. Bearing is clockwise from north. Set horizontal field of view only as a hypothesis. Height, pitch and roll are notes in this plan view. |
+| Match a feature | **Link point** on the photo, then click the corresponding map point. Use **Pan** to select a numbered match. Name it and assign confidence. |
+| Compare directions | With a camera set, click **Sight line** and a map target. **Ray to point** uses a selected linked control. Moving the camera changes the lines. Delete dependent lines before removing the camera. |
+| Estimate dimensions | **Measure** two map locations for distance and bearing. **Footprint** takes at least three map corners and **Finish**. Avoid crossing edges. Area and perimeter are approximate. |
+| Correct a drawing | **Undo** removes an unfinished corner or reverses a completed edit. **Redo** restores a completed edit. Escape cancels an active tool. Use **Locate** or **Delete** on the selected object. |
+
+Finish or cancel a pending drawing before saving. **Save review** writes the review, including its sketch, to the local ledger. **Back to desk** can leave an unsaved draft. Save before switching sources. Use revision history for earlier saved states. Geometry undo is specific to the open dialog. No camera is solved automatically and no outline is transferred into the Atlas by saving.
+
+## Preview a citation or subject pin
+
+1. Select **Atlas** after the map loads. Set the year in the map. Choose **Pick a pin** for an approximate subject or **Pick a feature** for a uniquely identified named feature. Click in the Atlas or press Escape there to cancel.
+2. Check the year, enter a place name and supporting observation, then **Preview**. **Clear preview** restores the previous view. Map references and undated sources are useful for comparison but cannot be applied as dated photographs.
+3. **Apply to research copy** requires a matching preview, a date inside the photo range and a note. It replaces any prior observation for this source and year. The map reloads. **Undo** reverses the last matching applied edit if the file is unchanged. Stop and inspect the diff if another edit intervened.
+4. Review `live-app/observations.js` for public suitability before committing. Atlas drafts expire when the desk closes. A review save, an Atlas apply and a Git push are three independent operations.
 
 ## One district at a time
 
@@ -20,15 +41,15 @@ If using the tools-only ZIP, extract its two launchers and the research folder b
 ## Corrections and recovery
 
 - **Active** hides unusable items. **Useful** shows Priority and Usable only. **Review** needs another look. **Reference** identifies plans and charts. **Unusable** lets you recover an excluded item. The 1900–1950 filter requires the full catalogue range to fit. **Overlap** includes ranges crossing a boundary. Check caption precision, including postmarks.
-- **Save** or Ctrl+S commits the current review locally. **Discard** reloads the last saved state. Open **Review → Revision history**, load a revision, inspect it and save to restore. Each save adds a new revision. Conflicting saves are rejected. Preserve unsaved notes separately before reloading a stale tab.
-- For a complete backup, close the server and copy `runtime/research/reviews.sqlite` to safe local storage. Restore by closing the server, retaining a copy of the current database and putting the desired copy at that same path. Keep the matching catalogue and code revision. This file is outside Git. Do this before moving or removing a worktree. **Export JSON** saves the current catalogue and decisions, without images or earlier revisions. There is no JSON import.
+- **Save** or Ctrl+S saves a local revision. **Discard** reloads the last saved state. Open **Review → Revision history**, load a revision, inspect it and save to restore. Each save adds a new revision. Conflicting saves are rejected. Preserve unsaved notes separately before reloading a stale tab.
+- For a review history backup, close the server and copy `runtime/research/reviews.sqlite` to safe local storage. Restore by closing the server, retaining a copy of the current database and putting the desired copy at that same path. Keep the matching catalogue and code revision. This file is outside Git. Do this before moving or removing a worktree. **Export JSON** saves the current catalogue and decisions, without images or earlier revisions. There is no JSON import.
 - If an original fails verification, stop work on that source. Check its catalogue path and hash. Do not edit a scan to match an annotation. Marks use normalized coordinates on the original.
 
 ## Data and limits
 
 The first visual pass used contact sheets of 206 locally registered photographs, aerials and postcards. Pilot views were inspected separately. The desk also indexes 27 map images. It omits satellites, PDFs, alternate scans and remote-only entries. Within 1900–1950 there are 21 priority, 15 usable, 13 review and 11 excluded photographic sources, plus 12 references. The other 11 overlapping photographic ranges require date checks. Scores and area assignments are editable research judgments.
 
-**Load Sydney Property Data.cmd** is optional. It makes two public downloads. Other systems can use `python3 research/properties.py --download`. Save and refresh the viewer afterwards. This checkout already has the comparison. The server works offline and binds only to 127.0.0.1. The loader writes a replacement comparison only after both inputs pass checks. Keep a copy of `runtime/research/comparison.json` if an investigation depends on a specific snapshot.
+**Load Sydney Property Data.cmd** is optional. It makes two public downloads. Other systems can use `python3 research/properties.py --download`. Save and refresh the viewer afterwards. New clones need to generate the comparison or restore a private snapshot. The server works offline and binds only to 127.0.0.1. The loader writes a replacement comparison only after both inputs pass checks. Keep a copy of `runtime/research/comparison.json` if an investigation depends on a specific snapshot.
 
 | Source | First run | Interpretation |
 |---|---:|---|
@@ -40,17 +61,7 @@ PVSC and Cape Breton Regional Municipality provide the public data under the Ope
 
 Only point-in-polygon overlaps are reported. Multiple hits, shared outlines, other uses and missing coordinates remain distinct. A parcel point may fall in a yard. No nearest-building snapping is performed. On Victoria Road, 63 dwelling records through 1912 yielded 12 single residential overlaps, 50 misses and one other use. A modern overlap and assessment year cannot establish that a particular roof or footprint existed in 1912. These records omit many demolished buildings. No demolition or construction dates are inferred automatically.
 
-## Diagnose by phase
 
-The local branch is `research/historical-reconstruction`, based on `f5138c2`. Each phase is one commit. Use `git show <revision>` to inspect it. For regression checks use a fresh detached worktree with a temporary review database. Preserve the active checkout and personal data.
+## Troubleshooting
 
-| Phase | Commit | Check first |
-|---|---|---|
-| 1 · Inventory | 243bb77 | Run `python research/catalog.py`. Verify hashes, coverage and classifications. |
-| 2 · Property comparison | b3c781b | Check source counts, locality, missing coordinates, holes and shared outlines. |
-| 3 · Corrections | 6b73e1c | Run `python research/test_research.py`. Confirm stale edits fail and prior versions restore. |
-| 4 · Local desk | ac4c21f | Run `python research/check_ui.py` with Playwright and Chromium. It uses temporary decisions. |
-| 5 · Evidence review | cf737e7 | Check the gate target, timeline, property filter, export titles and optional loader. |
-| 6 · Handoff | Current guide | Run the preceding checks and `npm run check:full`. Inspect changed paths before any integration. |
-
-The research branch stays local. Only independently reviewed observations should be considered for a separate atlas change. Keep private decisions, personal assignments, raw downloads and archive originals out of releases.
+If the Atlas tab is missing, reopen with the paired launcher. If applying is disabled, check the branch, source dates, evidence and preview. If a review is missing, check which checkout owns the database before saving anything. For checks and handoff see [the test matrix](../docs/WORKFLOW.md) and [the recovery guide](CONTINUE.md).

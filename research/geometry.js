@@ -27,6 +27,7 @@
     return area(pts)>.1
   }
 
+  let fitted=false
   const panel=$('geometry'),map=$('geoMap'),photo=$('geoPhoto')
   const layers=all('#geoLayerMenu input[type=checkbox]')
   const kinds={control:'Control',ray:'Sight line',measure:'Distance',outline:'Footprint'}
@@ -81,6 +82,7 @@
     $('geoName').value=item?.name||''
     $('geoConfidence').value=item?.confidence||'Proposed'
     for(const id of ['geoName','geoConfidence','geoLocate','geoDelete','geoItems'])$(id).disabled=!item
+    $('geoThrough').disabled=!c.point||item?.kind!=='control'
     $('geoMetric').textContent=item?metric(item):'Drag to pan · Scroll to zoom each view'
     draw()
   }
@@ -148,10 +150,14 @@
     hint('Now click the corresponding location on the map. Esc cancels.')
     refresh()
   }
+  function sharedEndpoint(pt){
+    return data.items.some(o=>o.photo&&distance(screen(project(o.points[0])),pt)<22)
+  }
   function pick(p,onPhoto){
     let best=17
     data.items.forEach((o,i)=>{
       const pts=onPhoto?(o.photo?[pixel(o.photo)]:[]):o.points.map(project).map(screen)
+      if(!onPhoto&&o.kind==='ray'&&sharedEndpoint(pts[0]))pts[0][0]+=pts[0][0]<map.clientWidth-50?30:-30
       for(const v of pts)if(distance(v,p)<best){best=distance(v,p);index=i}
     })
     refresh()
@@ -161,10 +167,11 @@
     const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1])
     const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y
     focus=[x+w/2,y+h/2]
-    zoom=Math.max(.003,Math.min(12,(map.clientWidth-45)/Math.max(250,w),(map.clientHeight-45)/Math.max(250,h)))
+    zoom=Math.max(.003,Math.min(12,(map.clientWidth-45)/Math.max(250,w),(map.clientHeight-114)/Math.max(250,h)))
     draw()
   }
   function reset(){
+    fitted=false
     focus=home.slice()
     zoom=Math.min(map.clientHeight,map.clientWidth)/2150
     draw()
@@ -210,6 +217,8 @@
   const loadingRefs=new Map()
   let references=new Map()
   async function loadLayers(){
+    const modern=layers.some(b=>b.checked&&!['grid','plan'].includes(b.value))
+    $('geoLegend').textContent=[layers[0].checked?'1934 plan':'',modern?'Modern':'',layers.at(-1).checked?'Grid':''].filter(Boolean).join(' + ')||'Blank'
     const session=references
     try{
       for(const box of layers){
@@ -274,9 +283,9 @@
         const stroke=historic?(group==='Water'?'#79b8c8':'#caaa79'):
           ({Water:'#399ad2',Rail:'#d285a5',Streets:'#8697a8',Buildings:'#687c89'})[group]
         line(path,stroke,group==='Streets'?2:1,group==='Buildings'?'#7899a132':null)
-        if(group!=='Streets'||!name||names.has(name)||/ line$|^Unnamed/i.test(name))continue
+        if(group!=='Streets'||!name||names.has(name)||/ line$|^Unnamed|^ROAD -|^Driveway$|^Track$/i.test(name))continue
         const [x,y]=path[Math.floor(path.length/2)]
-        if(x<3||y<16||x>w-60||y>h-22||labels.some(([a,b])=>Math.abs(a-x)<92&&Math.abs(b-y)<24))continue
+        if(x<3||y<16||x>w-ctx.measureText(name).width-4||y>h-22||labels.some(([a,b])=>Math.abs(a-x)<92&&Math.abs(b-y)<24))continue
         names.add(name);labels.push([x,y,name])
       }
     }
@@ -301,8 +310,15 @@
         ctx.setLineDash([6,4]);line([c,endpoint(a,distance(c,pts[0])+Math.hypot(w,h))],tint,2);ctx.setLineDash([])
       }else line(pts,tint,2,o.kind==='outline'?tint+'38':null)
       for(const p of pts.slice(1))line([p,[p[0]+1,p[1]]],tint,6)
-      badge(ctx,pts[0],i+1,tint)
+      // An anchored sight line can share its endpoint with a linked photo point.
+      if(o.kind==='ray'&&sharedEndpoint(pts[0])){
+        const tip=[pts[0][0]+(pts[0][0]<w-50?30:-30),pts[0][1]]
+        line([pts[0],tip],tint)
+        badge(ctx,tip,i+1,tint)
+      }else badge(ctx,pts[0],i+1,tint)
     })
+    // Draw the photograph anchors over their sight lines.
+    data.items.forEach((o,i)=>{if(o.photo)badge(ctx,screen(project(o.points[0])),i+1,color(i))})
     if(pending.length){
       line(pending.map(screen),'#fff',2)
       for(const p of pending)badge(ctx,screen(p),'·','#fff')
@@ -322,6 +338,7 @@
       if(!start)return
       const p=[e.offsetX,e.offsetY]
       if(!dragged&&distance(p,start)<4)return
+      if(canvas===map)fitted=false
       dragged=true
       move(p[0]-previous[0],p[1]-previous[1])
       previous=p
@@ -334,18 +351,24 @@
     canvas.onlostpointercapture=()=>start=null
   }
   gestures(map,chooseMap,(dx,dy)=>{focus=[focus[0]-dx/zoom,focus[1]+dy/zoom]})
-  gestures(photo,choosePhoto,(dx,dy)=>{scan.x+=dx;scan.y+=dy})
   map.onwheel=e=>{
     e.preventDefault()
+    fitted=false
     const p=[e.offsetX,e.offsetY],a=local(p)
     zoom=Math.max(.003,Math.min(20,zoom*(e.deltaY<0?1.3:1/1.3)))
     const b=local(p)
     focus=focus.map((v,i)=>v+a[i]-b[i])
     draw()
   }
-  const resize=new ResizeObserver(draw)
+  const resize=new ResizeObserver(()=>{
+    if(!panel.open)return
+    if(fitted)fitMap()
+    else draw()
+  })
   $('geoHome').onclick=reset
-  $('geoFitMap').onclick=()=>{
+  $('geoFitMap').onclick=fitMap
+  function fitMap(){
+    fitted=true
     const pts=data.items.flatMap(o=>o.points.map(project))
     if(camera())pts.push(camera())
     if(pts.length)fit(pts);else reset()
@@ -374,6 +397,11 @@
   }
   $('geoRedo').onclick=()=>restore(redo,undo)
   $('geoImport').onclick=()=>edit(()=>data.camera.point=draft.camera.slice())
+  $('geoThrough').onclick=()=>{
+    const q=project(selected().points[0])
+    if(distance(q,camera())<.1)return hint('The point must differ from the camera.')
+    add('ray',[q])
+  }
   $('geoRemove').onclick=()=>edit(()=>data.camera.point=null)
   for(const k of angles){
     const input=inputFor(k)
@@ -392,6 +420,7 @@
   $('geoName').onchange=e=>edit(()=>selected().name=e.target.value.trim()||selected().name)
   $('geoConfidence').onchange=e=>edit(()=>selected().confidence=e.target.value)
   $('geoLocate').onclick=()=>{
+    fitted=false
     const o=selected()
     fit(o.points.map(project))
     if(o.photo){
@@ -421,9 +450,10 @@
     panel.close()
   }
   panel.onclose=()=>{
+    if(panel.open)return
     resize.disconnect()
     scan.observer.disconnect()
-    photo.onwheel=null
+    photo.onwheel=photo.onpointerdown=photo.onpointermove=photo.onpointerup=photo.onlostpointercapture=null
     scan=null;data=null;undo=redo=null
     references=new Map()
     map.width=photo.width=0

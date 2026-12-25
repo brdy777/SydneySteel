@@ -1,18 +1,21 @@
-# Sydney Atlas and Archive Desk
+# Transfer a research session
 
-Run **Start Atlas with Research.cmd** in this checkout. The console hosts the desk locally. Keep it open until you close the Atlas. Reopen a hidden desk from **Archive desk** on the map. Use **Start Sydney Research.cmd** for standalone review.
+[Resume the investigation](../docs/NEXT.md) · [Review controls](README.md) · [Git procedure](../docs/WORKFLOW.md)
 
-## Resume with the Victoria Park photograph
+## Before leaving the old workspace
 
-The first item is the 19 February 1942 exposure. Compare the long buildings behind the tree line with a second independently dated view. The restored scan is the same exposure. The original review notes and marks are in the Review and Evidence tabs.
+1. Finish or cancel drawings. Save any private review. Clear speculative previews. Apply only supported observations that you intend to include in the map. Unsaved Atlas drafts disappear on close.
+2. Record a public summary in `docs/NEXT.md` with the catalogue ID, year, marks, known evidence, remaining question and next action. Review outgoing changes. Commit and sync the branch. Record `git rev-parse HEAD` and compare it to `git ls-remote origin refs/heads/research/atlas-preview`.
+3. Close the desk, Atlas and local server before copying private files. Keep `runtime/research/reviews.sqlite` and any companion files together. Preserve `runtime/research/changes/` with the matching `live-app/observations.js` revision for undo. For a reproducible property comparison keep `comparison.json` and any cached inputs from the same folder.
+4. Transfer a dated backup through private storage you control. Keep the code commit and source catalogue version with the backup. Leave the machine-specific desktop profile behind. Never put this backup in the public repository. **Export JSON** is a useful inspection copy of current decisions. It omits earlier revisions and the desk has no JSON import.
 
-1. Save photo reviews with **Save**. The **Atlas** tab has separate drafts. Pick controls become available after the map loads.
-2. Set the map year, then use **Pick a pin** for an approximate subject location or **Pick a feature** for a unique named feature. Click on the Atlas. Escape cancels the pick.
-3. Enter a place name and evidence. **Preview** temporarily shows the selection. **Clear preview** returns to your earlier view.
-4. **Apply to research copy** requires a preview of the same edit, a dated photo, a matching year and a note. It replaces an earlier entry for the same source and year. **Undo** reverses the latest matching edit. Save reviews and apply any desired drafts before closing.
+## On the new workspace
 
-## Preservation
+1. Use [the installation guide](../README.md) or fast-forward the existing research branch. Verify the expected Git commit and run `python research/catalog.py`. Use the checkout that will actually run the desk. Worktrees have separate ignored files.
+2. For the shared starting point, the tracked screening and pilot records are sufficient. If private work exists, keep the app closed and restore the corresponding files to `runtime/research/` in a fresh checkout. If the destination already contains reviews, preserve both copies and compare histories before choosing one. Do not overlay databases or combine undo stacks.
+3. Start **Start Atlas with Research.cmd**. Confirm **Victoria Park and the steelworks**, **1942-02-19**, the four starter marks and the expected revision history. Set the Atlas to 1942. Reopen **Camera & Geometry** to check any restored sketches. A clean clone starts without private sketches.
+4. If a workspace cannot access the private backup, keep working from the public handoff and flag missing evidence. Keep the previous workspace until the transfer is verified. For an absent public commit, check the original branch and working tree before rebuilding anything.
 
-Development now tracks the public GitHub branch research/atlas-preview. See [the Git workflow](../docs/WORKFLOW.md). The base is 2a009ba. Local commit 6fc7d1f combines the original phase-six package with reconstructed changes attributed to 91df821 and the later unfinished pairing. Two version-check expressions were reconstructed from context. These are new commits, not the original cloud history. The next commit adds the Atlas tab and readiness checks. The guide's older research commit references refer to the original cloud repository.
+## Recovery history
 
-Keep live-app/observations.js and the entire runtime/research folder together. Git does not include the review database, undo history, desktop profile or cached property snapshots in that folder. Close both windows before backing them up. The initial backup does not include future edits. The property comparison was rebuilt locally from the public queries. Private cloud reviews, if any, still require a separate export. Preserve the other workspace until compared.
+The Kings Road base was `2a009ba`. The original phase-six archive identified `6ee384b`. Its tools, the reconstructed photo writer attributed to `91df821` and the incomplete window bridge were recovered in `6fc7d1f`. Two redacted version checks were reconstructed. `e8f2e70` added the paired controls and test. `180fbce` added the GitHub workflow. `915ce6a` preserved the first camera and sketch checkpoint. Cloud-only identifiers are provenance, not guaranteed checkout targets. Use the current tracked branch for development.
