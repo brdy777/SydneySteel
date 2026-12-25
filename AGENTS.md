@@ -1,11 +1,11 @@
 # Sydney Atlas
 
-Build one desktop map of Sydney, Cape Breton and surrounding areas through time. The owner launches **Start Sydney Atlas.cmd**. Keep every new user feature in that window. The active app is in `live-app`. Older research screens are inactive. Never send the owner to a web file, a test command, a review queue or a separate viewer.
+Build one desktop map of Sydney, Cape Breton and surrounding areas through time. The owner launches **Start Sydney Atlas.cmd**. The active map is in `live-app`. For photo research use **Start Atlas with Research.cmd** to open the paired desk from `research` alongside it.
 
 ## Start here
 
 - Read [the next task](docs/NEXT.md), [the plan](docs/PLAN.md) and relevant [decisions](docs/DECISIONS.md). Current owner instructions take priority. “Continue Sydney Atlas” resumes the first ready map task. Stay read-only for planning unless asked to save.
-- Use Git Bash. Run `git status -sb`, `git log -3 --oneline` and `git worktree list`. Surface pending changes before working and announce target folders. Preserve unrelated edits and owner deletions. Branch from local atlas/integration for independent work and coordinate shared inputs.
+- Use Git Bash. Run `git status -sb`, `git log -3 --oneline` and `git worktree list`. Surface pending changes before working and announce target folders. Preserve unrelated edits and owner deletions. Use GitHub as the handoff between desktop, cloud and worktrees. Fetch origin and fast-forward the tracked branch before editing. Continue Atlas and Archive Desk work on `research/atlas-preview`. Use one writer per branch. Publish any new task branch under its own name immediately. Never leave completed work only on a local branch.
 - Keep the viewer usable as work proceeds. Prefer a small visible improvement with evidence and a clear path to correction. Existing placement is good enough to build on. Revisit a particular location only for a visible problem or new evidence. Never turn historical map calibration into the default task.
 
 ## Historical evidence
@@ -16,4 +16,4 @@ Build one desktop map of Sydney, Cape Breton and surrounding areas through time.
 
 ## Finish
 
-Follow [developer checks](docs/WORKFLOW.md). Verify changed views in the app, stop test processes and report commands, outcomes and limitations. Update NEXT with a useful map task, evidence and blockers. Keep completed work in Git. Update decisions or the plan when direction changes. Review staged paths and whitespace, read test results before committing separately and integrate locally after review. Never push, publish, alter remote settings or send project materials externally without permission. History contains restricted originals.
+Follow [developer checks](docs/WORKFLOW.md). Verify changed views in the app, stop test processes and report commands, outcomes and limitations. Update NEXT with a useful map task, evidence and blockers. Review staged paths, outgoing commits and whitespace. Run checks, read the results and commit separately. The owner authorizes pushing reviewed project work to the public brdy777/SydneySteel repository. Run `python tools/sync.py` after each reviewed checkpoint and before every handoff. Verify the same branch and commit on GitHub. Report any failure explicitly. Exclude private runtime data, personal exports, secrets and restricted originals. Keep Pages unchanged. Never force-push or discard work.

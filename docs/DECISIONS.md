@@ -18,7 +18,7 @@ Earlier map research remains available locally. The original and revised scans i
 
 ## Local use
 
-The development branch is atlas/integration. Public releases require separate authorization and a rights review of the entire outgoing history. The existing public site uses a separate branch, 3d-steelplant. Preserve local originals and the push guards.
+GitHub is the source for handoffs. Use research/atlas-preview for ongoing paired development. Fast-forward atlas/integration after full verification. The public site uses gh-pages. Keep it separate from development pushes and preserve local originals and push guards.
 
 ## Early street alignment in the live map
 
