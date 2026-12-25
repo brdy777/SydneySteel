@@ -8,7 +8,8 @@ if(window.atlasPair){
   open.onclick=()=>bridge.report({type:'desk'})
   document.body.append(open)
   let picking=null,previous=null,latest
-  map.once('load',()=>bridge.report({type:'ready'}))
+  if(map.loaded())bridge.report({type:'ready'})
+  else map.once('load',()=>bridge.report({type:'ready'}))
   function finishPick(){
     picking=null
     open.textContent='Archive desk'

@@ -28,7 +28,7 @@ let db, key, draft, visible=[], queued=false, dirty=false, saving=false
 let tool='pan', points=[], showMarks=true
 const row=k=>k===key?draft:db.rows[k]
 const label=k=>db.items[k].date+' · '+db.items[k].title
-const dirtyEdit=()=>{dirty=true; message('Unsaved edits')}
+const dirtyEdit=()=>{dirty=true; window.deskPair?.send('dirty',true); message('Unsaved edits')}
 function matches(k,q) {
   const r=db.rows[k], item=db.items[k]
   return [k,item.title,item.credit,item.note,item.date,item.reason,r.tags,r.notes,r.question,r.owner,
@@ -73,6 +73,7 @@ function page(id) {
   if(id!=='links')$('second').hidden=true
   all('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===id);$(b.dataset.page).hidden=b.dataset.page!==id})
   $('scroll').scrollTop=0
+  if(id==='transfer')window.syncAtlasDraft?.()
   if(id==='locate') initMap()
   if(id==='links'){targets()}
 }
@@ -82,6 +83,7 @@ function openItem(k,force=false) {
   $('outside').hidden=visible.includes(key)
   draft=structuredClone(db.rows[k])
   dirty=false
+  window.deskPair?.send("dirty",false)
   const item=db.items[k]
   $('meta').textContent=item.date+'  /  '+item.kind+'  /  '+k+'  /  '+item.period
   $('title').textContent=item.title
@@ -97,6 +99,7 @@ function openItem(k,force=false) {
   $('find').value=$('why').value=$('building').value=$('basis').value=''
   $('confidence').selectedIndex=$('observation').selectedIndex=0
   choose('pan')
+  window.syncAtlasDraft?.()
   primary.load(k)
   fill()
   page('review')
@@ -126,6 +129,7 @@ async function save() {
     db.revisions[key]=result.rev
     db.rows[key]=structuredClone(draft)
     dirty=false
+    window.deskPair?.send('dirty',false)
     message('Saved · '+result.rev)
     $('log').open=false
     list()
@@ -470,3 +474,100 @@ async function start() {
   openItem('rcaf')
 }
 start().catch(e=>{message(e.message);console.error(e)})
+
+// Only the paired desktop exposes this bridge. Review saves remain independent.
+if(window.deskPair){
+  const bridge=window.deskPair, drafts=new Map()
+  const feedback=text=>$('atlasStatus').textContent=text
+  const row=()=>drafts.get(key)
+  let state={}, request=null, confirmed=null
+  $('atlasTab').hidden=false
+  function update(){
+    const r=row()
+    const eligible=r && db.items[key].kind!=='Map' && db.items[key].start!=null &&
+      r.year>=db.items[key].start && r.year<=db.items[key].end
+    $('applyEdit').disabled=!state.writable || !eligible || !r.note.trim() ||
+      confirmed!==JSON.stringify(r) || !!request
+    $('undoEdit').disabled=!state.undo || !!request
+    $('undoEdit').textContent=state.undo?'Undo · '+state.undo:'Undo last edit'
+    $('pickPin').disabled=$('pickFeature').disabled=!state.ready || !!request
+    $('previewEdit').disabled=!state.ready || !r?.point || !!request
+    $('pickPin').title=$('pickFeature').title=state.ready?'':'Waiting for the atlas to open'
+    $('pickLabel').textContent=r?.point?
+      (r.target?'Feature · '+r.name:'Pin · '+r.point.map(n=>n.toFixed(5)).join(', ')):'No location selected'
+    bridge.send('draft',[...drafts.values()].some(v=>v.changed))
+  }
+  const proposal=r=>({source:r.source,year:r.year,name:r.name,note:r.note,point:r.point,target:r.target})
+  window.syncAtlasDraft=()=>{
+    const item=db.items[key]
+    if(!drafts.has(key)) drafts.set(key,{source:key,year:item.start||'',name:'',note:draft.notes||'',point:draft.subject,target:''})
+    const r=row()
+    if(!r.changed&&!r.target)r.point=draft.subject
+    $('atlasYear').value=r.year
+    $('atlasName').value=r.name
+    $('atlasNote').value=r.note
+    feedback(item.date+' · Preview before applying. Use the catalogue date range for photo edits.')
+    update()
+  }
+  for(const id of ['atlasYear','atlasName','atlasNote'])$(id).oninput=()=>{
+    Object.assign(row(),{year:Number($('atlasYear').value),name:$('atlasName').value,note:$('atlasNote').value,changed:true})
+    confirmed=null
+    update()
+  }
+  async function refresh(){
+    state=await bridge.send('status')
+    if(state.error)feedback(state.error)
+    update()
+  }
+  bridge.receive(data=>{
+    if(data.type==='reset'||data.type==='ready'){
+      request=confirmed=null
+      refresh()
+      return
+    }
+    const pending=request
+    request=null
+    if(data.type==='error')feedback(data.error)
+    if(data.type==='cleared')feedback('Preview cleared. Your draft is still here.')
+    if(pending?.source===key){
+      if(data.type==='picked'){
+        Object.assign(row(),{year:data.year,name:data.name||row().name,point:data.point,target:data.target,changed:true})
+        window.syncAtlasDraft()
+        feedback('Location selected. Add a name and evidence, then preview.')
+      }
+      if(data.type==='shown'&&pending.snapshot===JSON.stringify(row())){
+        confirmed=pending.snapshot
+        feedback('Preview only. Check the atlas. Applying requires a dated photo and evidence.')
+      }
+    }
+    update()
+  })
+  async function send(action){
+    const r=row()
+    const write=action==='apply'||action==='undo'
+    if(write&&!confirm(action==='apply'?'Save this observation in the research copy? This replaces any entry for this source and year.':'Undo the last applied atlas observation?'))return
+    const pending={source:key,snapshot:JSON.stringify(r)}
+    request=pending
+    confirmed=null
+    feedback(['point','feature'].includes(action)?'Click the atlas, or press Esc in the atlas to cancel.':'Waiting for atlas…')
+    update()
+    try{
+      const result=await bridge.send(action,write?{token:state.token,row:proposal(r)}:proposal(r))
+      if(result.error)throw Error(result.error)
+      if(write){
+        state={...result,ready:false}
+        if(action==='apply'&&pending.snapshot===JSON.stringify(r))r.changed=false
+        feedback(action==='apply'?'Applied to the research copy.':'Last change undone.')
+        request=null
+        await refresh()
+      }
+    }catch(e){
+      request=null
+      feedback(e.message)
+      await refresh()
+    }
+  }
+  for(const [id,action] of Object.entries({pickPin:'point',pickFeature:'feature',previewEdit:'preview',clearEdit:'clear',applyEdit:'apply',undoEdit:'undo'}))
+    $(id).onclick=()=>send(action)
+  refresh()
+}

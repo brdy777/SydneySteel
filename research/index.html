@@ -37,8 +37,22 @@
 <div class="caption" id="credit"></div>
 </section>
 <aside id="inspector">
-<nav><button class="active" data-page="review">Review</button><button data-page="links">Links</button><button data-page="locate">Map</button><button data-page="tasks">Evidence</button></nav>
+<nav><button class="active" data-page="review">Review</button><button data-page="links">Links</button><button data-page="locate">Map</button><button data-page="tasks">Evidence</button><button hidden id="atlasTab" data-page="transfer">Atlas</button></nav>
 <div id="scroll">
+<section id="transfer" hidden>
+<h2>Place a dated observation</h2>
+<p class="caption">Set the atlas to the year you want before picking. A pin marks the subject, not the camera.</p>
+<div class="pair"><button id="pickPin">Pick a pin</button><button id="pickFeature">Pick a feature</button></div>
+<p id="pickLabel" class="caption"></p>
+<label>Year<input type="number" id="atlasYear" min="1900" max="2026"></label>
+<label>Place name<input id="atlasName" maxlength="120"></label>
+<label>Evidence<textarea id="atlasNote" maxlength="1500" rows="4"></textarea></label>
+<div class="pair"><button class="primary" id="previewEdit">Preview</button><button id="clearEdit">Clear preview</button></div>
+<p role="status" id="atlasStatus"></p>
+<button id="applyEdit" disabled>Apply to research copy</button>
+<p class="caption">One observation per source and year. Applying replaces any earlier entry for that pair. Drafts last until you close the app.</p>
+<button id="undoEdit" disabled>Undo last edit</button>
+</section>
 <section id="review">
 <div class="small">First pass</div><p id="reason"></p>
 <label>Usefulness<select id="status"></select></label>

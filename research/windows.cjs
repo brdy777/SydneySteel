@@ -34,15 +34,15 @@ module.exports=function pair(atlas,port,test){
   })
   function canClose(){
     return dialog.showMessageBoxSync(desk,{type:'warning',buttons:['Keep working','Discard unsaved review'],
-      defaultId:0,cancelId:0,message:'This image has unsaved changes.'})===1
+      defaultId:0,cancelId:0,message:'There are unsaved review or Atlas edits.'})===1
   }
-  let dirty=false
+  let dirty=false, pendingDraft=false
   desk.on('close',event=>{
     if(!atlas.isDestroyed()&&!test){event.preventDefault();desk.hide()}
   })
   atlas.on('close',event=>{
-    if(dirty&&!test&&!canClose())event.preventDefault()
-    else desk.destroy()
+    if((dirty||pendingDraft)&&!test&&!canClose())event.preventDefault()
+    else if(!desk.isDestroyed())desk.destroy()
   })
   ipcMain.on('map-result',(event,data)=>{
     if(event.sender!==view||event.senderFrame!==view.mainFrame)return
@@ -57,6 +57,7 @@ module.exports=function pair(atlas,port,test){
   ipcMain.handle('desk-action',(event,action,data)=>{
     if(event.sender!==editor||event.senderFrame!==editor.mainFrame||editor.getURL()!==url)return
     try {
+      if(action==='draft'){pendingDraft=!!data;return {}}
       if(action==='dirty'){dirty=!!data;return {}}
       if(action==='status')return {...store.status(),ready}
       if(action==='focus'){focus(atlas);return {}}
