@@ -45,9 +45,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(s.ledger.history(key))
         if prefix=='image' and key in s.items:
             file = original(s.items[key])
-        elif path in ('/','/style.css','/viewer.js','/map.js'):
+        elif path in ('/','/style.css','/viewer.js','/map.js','/geometry.js','/geometry.css'):
             file = HERE / (path[1:] or 'index.html')
-        elif path in ('/directory1907.js','/modern.js'):
+        elif path in ('/directory1907.js','/modern.js','/beatonAtlas.js'):
             file = ROOT / 'data' / path[1:]
         elif path=='/comparison' and OUTPUT.exists():
             file = OUTPUT

@@ -24,7 +24,9 @@ def validate(key, row, all_rows):
     def check(ok):
         if not ok:
             raise ValueError('Invalid observation or link for ' + key)
-    check(set(row)==FIELDS and row['status'] in STATES and isinstance(row['areas'],list)
+    if "geometry" in row:
+        validate_geometry(row["geometry"])
+    check(set(row)-{"geometry"}==FIELDS and row['status'] in STATES and isinstance(row['areas'],list)
           and row['areas'] and set(row['areas']) <= set(AREAS))
     for f in ['tags','notes','question','owner','bearing']:
         check(isinstance(row[f],str))
@@ -104,3 +106,32 @@ class Ledger:
                         raise Conflict('Remove the incoming link from ' + k + ' before deleting this mark.')
             return db.execute('INSERT INTO history(source,body) VALUES (?,?)',
                               (key,json.dumps(row,allow_nan=False))).lastrowid
+
+
+def validate_geometry(data):
+    """Optional versioned research layer. Old reviews have no geometry key."""
+    def require(ok):
+        if not ok:
+            raise ValueError('Invalid geometry')
+
+    require(isinstance(data, dict) and set(data) == {'version', 'camera', 'items'} and data['version'] == 1)
+    c = data['camera']
+    require(isinstance(c, dict) and set(c) == {'point', 'bearing', 'fov', 'height', 'pitch', 'roll'})
+    require(c['point'] is None or coordinate(c['point'], True))
+    for name, lo, hi in [('bearing', 0, 360), ('fov', 1, 179), ('height', 0, 30000),
+                         ('pitch', -90, 90), ('roll', -180, 180)]:
+        v = c[name]
+        if name in ('height', 'pitch', 'roll') and v is None:
+            continue
+        require(type(v) in (int, float) and lo <= v <= hi)
+    require(isinstance(data['items'], list) and len(data['items']) <= 500)
+    for obj in data['items']:
+        require(isinstance(obj, dict) and set(obj) == {'kind', 'name', 'confidence', 'photo', 'points'})
+        kind, pts = obj['kind'], obj['points']
+        require(kind in ('control', 'measure', 'ray', 'outline'))
+        require(isinstance(obj['name'], str) and 0 < len(obj['name'].strip()) <= 120)
+        require(obj['confidence'] in ('Proposed', 'Approximate', 'Verified', 'Rejected'))
+        require(coordinate(obj['photo']) if kind == 'control' else obj['photo'] is None)
+        require(isinstance(pts, list) and all(coordinate(p, True) for p in pts))
+        require(3 <= len(pts) <= 500 if kind == 'outline' else len(pts) == (2 if kind == 'measure' else 1))
+        require(kind != 'ray' or c['point'] is not None)

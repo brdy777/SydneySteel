@@ -133,7 +133,7 @@ async function save() {
     message('Saved · '+result.rev)
     $('log').open=false
     list()
-    document.querySelector('.selected')?.scrollIntoView({block:'nearest'})
+    if(!$('geometry').open)document.querySelector('.selected')?.scrollIntoView({block:'nearest'})
   } catch(err) {message('Unsaved. '+err.message)}
   finally {saving=false; $('inspector').inert=$('viewer').inert=false}
 }
@@ -444,6 +444,7 @@ all('[data-tool]').forEach(b=>b.onclick=()=>choose(b.dataset.tool))
 all('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page))
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
 document.onkeydown=e=>{
+  if($('geometry').open)return
   if(e.key==='Escape')choose('pan')
   if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();save();return}
   if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return

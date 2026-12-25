@@ -6,6 +6,8 @@
 <script defer src="directory1907.js"></script>
 <script defer src="viewer.js"></script>
 <script defer src="map.js"></script>
+<link rel="stylesheet" href="geometry.css">
+<script defer src="geometry.js"></script>
 </head>
 <body>
 <header><div class="brand"><b>SYDNEY</b> Archive desk</div>
@@ -22,7 +24,7 @@
 <span hidden id="outside">Current image is outside these filters.</span><div id="list"></div>
 </aside>
 <section id="viewer">
-<div class="heading"><div id="meta" class="small"></div><h1 id="title"></h1></div>
+<div class="heading"><button id="openGeometry">Camera &amp; Geometry</button><div id="meta" class="small"></div><h1 id="title"></h1></div>
 <div class="bar" id="tools">
 <button data-tool="pan" class="active">Pan</button><button data-tool="point">Point</button>
 <button data-tool="line">Line</button><button data-tool="arrow">Arrow</button><button data-tool="polygon">Polygon</button>
@@ -101,4 +103,46 @@
 <footer><div id="message" role="status"></div><button id="discard">Discard</button><button id="save" class="primary">Save</button></footer>
 </aside>
 </main>
+<dialog id="geometry" aria-labelledby="geoTitle">
+<div class="geoHead"><div><div class="small" id="geoDate"></div><h1 id="geoTitle"></h1></div>
+<span id="geoStatus" role="status"></span><button id="geoSave" class="primary">Save review</button><button id="geoClose">Back to desk</button></div>
+<div class="geoActions">
+<button data-geo="pan">Pan</button><button data-geo="camera">Place camera</button><button data-geo="aim">Aim</button>
+<button data-geo="control">Link point</button><button data-geo="ray">Sight line</button>
+<button data-geo="measure">Measure</button><button data-geo="outline">Footprint</button>
+<button id="geoFinish" hidden>Finish</button><button id="geoUndo">Undo</button><button id="geoRedo">Redo</button>
+</div>
+<div id="geoHint" role="status"></div>
+<div class="geoViews">
+<div class="geoPane"><div class="geoTools"><b>Photograph</b><button id="geoMarks">Hide marks</button><button id="geoFitPhoto">Fit</button></div>
+<div class="geoSurface"><canvas id="geoPhoto" aria-label="Source photograph"></canvas></div></div>
+<div class="geoPane"><div class="geoTools"><b>North ↑</b><button id="geoLayers" popovertarget="geoLayerMenu">Layers</button><button id="geoFitMap">Fit</button><button id="geoHome">Area</button></div>
+<div class="geoSurface"><canvas id="geoMap" aria-label="Geographic reference"></canvas></div></div>
+</div>
+<div class="geoBottom">
+<div><div class="small" id="geoPosition"></div>
+<div class="geoAngles">
+<label>Bearing °<input id="geoBearing" type="number" min="0" max="360" step="any"></label>
+<label>View °<input id="geoFov" type="number" min="1" max="179" step="any"></label>
+<label>Height m<input id="geoHeight" type="number" min="0" max="30000" step="any" placeholder="Unknown"></label>
+<label>Pitch °<input id="geoPitch" type="number" min="-90" max="90" step="any" placeholder="Unknown"></label>
+<label>Roll °<input id="geoRoll" type="number" min="-180" max="180" step="any" placeholder="Unknown"></label>
+</div><div class="caption">Plan view only · Height, pitch and roll are notes. Measurements are approximate.</div>
+<button id="geoImport">Copy review camera</button> <button id="geoRemove">Remove camera</button></div>
+<div><div class="small">Research sketch · Unverified</div>
+<div class="geoTools"><select aria-label="Geometry objects" id="geoItems"></select><button id="geoLocate">Locate</button><button id="geoDelete">Delete</button></div>
+<div class="geoTools"><input id="geoName" aria-label="Object name" placeholder="Name this object" maxlength="120">
+<select aria-label="Evidence strength" id="geoConfidence"><option>Proposed</option><option>Approximate</option><option>Verified</option><option>Rejected</option></select></div>
+<div id="geoMetric"></div></div>
+</div>
+<div popover id="geoLayerMenu"><div class="small">Independent references</div>
+<label><input type="checkbox" value="plan" checked>1934 illustrated plan · schematic</label>
+<label><input type="checkbox" value="Water" checked>Modern water</label>
+<label><input type="checkbox" value="Streets">Modern streets</label>
+<label><input type="checkbox" value="Rail">Modern rail</label>
+<label><input type="checkbox" value="Buildings">Modern building outlines</label>
+<label><input type="checkbox" value="grid">Metric grid</label>
+<label>Reference opacity<input id="geoOpacity" type="range" min="0" max="100" value="85"></label>
+<button popovertarget="geoLayerMenu" popovertargetaction="hide">Done</button></div>
+</dialog>
 </body></html>
