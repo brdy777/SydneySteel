@@ -198,7 +198,33 @@ window.alignStreets = (() => {
   const union=illustrated.get('Union St'), cottage=illustrated.get('Cottage Rd')
   if (union && cottage) illustrated.set('Union St',[project(union[0],cottage),...union])
 
+  // The 1978 schematic diverts Kings through Wentworth Park. NS Archives
+  // 1639 and NTDB 011K01 agree on the bridge and the Alexandra approach.
+  // Rejoin the unchanged southern stretch at the first shared vertex.
+  const guideLine=key=>guides.find(f=>f.properties.key===key).geometry.coordinates
+  const kingsGuide=guideLine('street-kings-rd-448-1454-1955')
+  const approach=trace('Kings Rd',kingsGuide.slice(0,7)) || kingsGuide.slice(0,7)
+  const junction=i=>approach.reduce((a,b)=>metres(a,kingsGuide[i])<metres(b,kingsGuide[i])?a:b)
+  const crescent=guideLine('street-crescent-st-429-1501-1955')
+  const bend=trace('Crescent St',crescent.slice(0,2)) || crescent.slice(0,2)
+  function wentworth(f) {
+    const p=f.properties, line=f.geometry.coordinates
+    let coordinates
+    switch (p.key) {
+      case 'street-esplanade-443-1400-1978': coordinates=[line[0],approach[0]]; break
+      case 'street-byng-ave-470-1458-1955': coordinates=[approach[0],...line]; break
+      case 'street-kings-rd-470-1458-1978': coordinates=[...approach.slice(0,-1),...line.slice(4)]; break
+      case 'street-crescent-st-484-1491-1978': coordinates=[junction(1),...bend.slice(1,-1),...line.slice(1)]; break
+      // Restore the short link to Argyle within Alexandra's existing record.
+      case 'street-alexandra-st-414-1706-1955': coordinates=[junction(4),...line]; break
+      default: return f
+    }
+    return {...f,geometry:{...f.geometry,coordinates},properties:{...p,
+      note:p.note+' Wentworth Park alignment inferred from NS Archives 1639, NRCan NTDB 011K01 and provincial road vectors (© Nova Scotia, OGL–NS).'}}
+  }
+
   return (year,rows)=>{
+    if (year>=1978 && year<1988) return rows.map(wentworth)
     // 1951 still displays the same 1934 reference until the 1952 change.
     if (year<1900 || year>=1952) return rows
     const sheet=year<1934?early:illustrated

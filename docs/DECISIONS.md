@@ -24,4 +24,8 @@ The development branch is atlas/integration. Public releases require separate au
 
 Apply inferred street positions after calculating historical features from their original pixels. Preserve keys, names, original evidence, date gates and separate arms across Victoria Road. Use provincial centre lines between selected junctions when the 1952–57 reference supports the correspondence. Retain the original line when no continuous route is available. Small gaps on four named corridors and adjustments to adjacent junctions are explicit in the display rules.
 
-The 1934 reference persists through 1951. Leave the 1952 and later views unchanged. In particular, the apparent 1978 shift on Kings Road still needs independent evidence. The provincial data mixes capture dates and cannot establish historical existence, exact historical endpoints or current conditions.
+The 1934 reference persists through 1951. The provincial data mixes capture dates and cannot establish historical existence, exact historical endpoints or current conditions.
+
+## Wentworth Park, 1978–87
+
+Use the bridge and junctions shared by the 1952–57 plan and 1988–96 federal survey to infer the route past the duck pond. Adjust only the schematic records for Esplanade, Kings Road, Byng Avenue, Crescent Street and Alexandra Street. Preserve the Argyle junction and the southern section of Kings Road. This is a display correction. Exact road geometry during this interval remains uncertain.

@@ -62,7 +62,31 @@ async function check() {
       assert(line.every(p=>reference.some(q=>metres(p,q)<1 || (name==='Union St' && p===line[0]))),name)
     }
   }
-  for (const [year,key] of [[1952,'plan-1639'],[1978,'plan-1966'],[1988,'federal'],[2026,'year-2026']]) {
+  const schematic=await view('plan-1966')
+  const before=JSON.stringify(schematic)
+  const bridge=[-60.19506,46.13256] // NTDB bridge at Wentworth Creek
+  const rawKings=coords(schematic,'Kings Rd')
+  for (let year=1978;year<=1987;year++) {
+    const rows=ctx.historicalPlaces(year,schematic)
+    const aligned=ctx.alignStreets(year,rows)
+    assert.deepEqual(aligned.map(f=>f.properties.key),rows.map(f=>f.properties.key))
+    assert.equal(aligned.filter((f,i)=>f!==rows[i]).length,5)
+    const road=coords(aligned,'Kings Rd')
+    assert(road.some(p=>metres(p,bridge)<12))
+    assert(road.every(([x,y])=>y<46.132 || x<=-60.1944))
+    assert.deepEqual(road.slice(-5),rawKings.slice(-5))
+    const approach=aligned.find(f=>f.properties.key==='street-esplanade-443-1400-1978')
+    assert.deepEqual(approach.geometry.coordinates.at(-1),road[0])
+    assert.deepEqual(coords(aligned,'Byng Ave')[0],road[0])
+    for (const name of ['Crescent St','Alexandra St']) {
+      const line=coords(aligned,name)
+      assert(road.some(p=>metres(p,line[0])<0.01))
+      assert(coords(aligned,'Argyle St').some(p=>metres(p,line[name==='Crescent St'?line.length-1:1])<0.01))
+    }
+  }
+  assert.equal(JSON.stringify(schematic),before)
+  console.log('1978–87 Wentworth bridge and connecting streets verified')
+  for (const [year,key] of [[1952,'plan-1639'],[1977,'plan-1639'],[1988,'federal'],[2026,'year-2026']]) {
     const original=await view(key)
     assert.equal(ctx.alignStreets(year,original),original)
   }

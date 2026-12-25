@@ -4,9 +4,11 @@
 
 **Georeference and trace newly acquired historical Sydney maps, link dated 1900–1960 photographs to their confirmed subjects, and continue 1910–1939 street and railway continuity.** Start by reviewing the newly archived maps (`ns-686-1` 1849–1902 Admiralty Harbour Chart, `ns-1214-1` downtown town-lot blueprint, `ns-1345-1` 1914 Sydney River Southwest Arm land grants, `ns-1621-1` Rockaway / Sydney River blueprint) for waterfront, Sydney River, and South End alignments, and verify remaining unplaced 1907–08 records (`Hankard Road`, `Paine Street`, `Railroad Place`, `William Street` disambiguation, `Brow`/`Brown`, `Eastmount School`, and the 1902 school for Black families). Begin pinning confirmed camera subjects and dates from the expanded 1900–1960 photographic collection onto places and blocks while keeping uncertainty visible.
 
-Review the junctions where the illustrated plan disagrees with later roads, especially Union and Park near Brookland, High and Inglis near Townsend, and Columbus and James in Whitney Pier. Look for dated aerial evidence of the Kings Road approach to Wentworth Creek before changing the 1978 reference.
+Review the junctions where the illustrated plan disagrees with later roads, especially Union and Park near Brookland, High and Inglis near Townsend, and Columbus and James in Whitney Pier. Check dated aerials for the precise 1978 Wentworth Creek bridge approach and the apparent Byng Avenue gap in the 1952–77 view.
 
 ## Evidence
+
+- **Wentworth Park, 1978–87.** The schematic shifts the Crescent Street junction about 140 m east of the 1952–57 position. The 1988–96 federal road and bridge segments support the earlier crossing. The display follows provincial bends and joins the unchanged Kings Road line south of Alexandra. The schematic remains intact.
 
 - **Early street alignments.** [Display rules](../live-app/alignment.js) use the provincial street vectors already in the atlas and selected junctions from NS Archives 1639. They adjust 12 street sections in 1900, 15 by 1907 and 91 on the 1934 sheet, including adjoining streets with only a junction moved. [Regression checks](../tests/street-alignment.cjs) cover the transition years. The reference is mixed-date and these inferences need historical review.
 
