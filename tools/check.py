@@ -105,7 +105,7 @@ def check_sources(root):
 def fast(root):
     check_docs(root)
     check_sources(root)
-    for suite in ("geography", "places"):
+    for suite in ("geography", "places", "street-alignment"):
         run("node", f"tests/{suite}.cjs", cwd=root)
 
 

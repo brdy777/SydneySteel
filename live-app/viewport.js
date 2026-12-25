@@ -198,7 +198,7 @@ document.addEventListener('keydown',e=>{
 async function show(next, restore=false) {
   const step=++sequence
   delete document.body.dataset.ready
-  const rows=historicalPlaces(next.year,await atlasFeatures(next.key))
+  const rows=window.alignStreets(next.year,historicalPlaces(next.year,await atlasFeatures(next.key)))
   if (step!==sequence) return
   const wanted=restore?saved?.selected:selection[0]?.properties.key
   clearSelection()
