@@ -82,8 +82,10 @@ window.alignStreets = (() => {
     'Intercolonial St','Pitt St','Hugh St','Mackenzie St','Lorway Ave','Grove St'
   ]) add(illustrated,name)
   add(illustrated,'Cottage Rd',0,11)
-  add(illustrated,'Park St',0,5)
-  add(illustrated,'Union St',0,3)
+  // The 1934 drawing compresses Brookland. Carry only the stretches
+  // bracketed by McAlpine (1297, 1300–01) and map 1639 across the gap.
+  add(illustrated,'Park St')
+  add(illustrated,'Union St',0,5)
   add(illustrated,'High St',0,4)
   add(illustrated,'East St',1,3)
   add(illustrated,'Kitchener St',0,2,1)
@@ -184,12 +186,15 @@ window.alignStreets = (() => {
   // surveyed Whitney corridor south of Terrace through High and Center.
   const whitney=guides.filter(f=>f.properties.name==='Whitney Ave')
   const south=trace('Whitney Ave',[whitney[0].geometry.coordinates[3],whitney[1].geometry.coordinates[0]])
-  if (south) {
-    const north=plan.find(f=>f.properties.name==='Whitney Ave').geometry.coordinates.slice(0,2)
-    illustrated.set('Whitney Ave',[...north,...south])
+  const parkToTerrace=trace('Whitney Ave',whitney[0].geometry.coordinates.slice(3,5))
+  if (south && parkToTerrace) {
+    const north=plan.find(f=>f.properties.name==='Whitney Ave').geometry.coordinates[0]
+    illustrated.set('Whitney Ave',[north,...parkToTerrace.slice(1).reverse(),...south])
   }
   tie('Hospital St',[0,'Whitney Ave'])
-  tie('Rigby Rd',[0,'Whitney Ave'])
+  // The plan shows Brookland meeting Whitney at Hospital.
+  const brookland=illustrated.get('Brookland St')
+  illustrated.set('Brookland St',[...brookland,illustrated.get('Hospital St')[0]])
   tie('Vulcan Ave',[0,'Victoria Rd'])
   tie('Mechanic St',[1,'Prince St'])
   tie('State St',[0,'Prince St'])
@@ -197,6 +202,58 @@ window.alignStreets = (() => {
   // The historical Union approach continues the short distance to Cottage.
   const union=illustrated.get('Union St'), cottage=illustrated.get('Cottage Rd')
   if (union && cottage) illustrated.set('Union St',[project(union[0],cottage),...union])
+
+  // McAlpine 1288–89, 1301: Cottage → Center → Washing Brook → Brookland.
+  // Keep the original feature keys, splitting the directory run at Brookland.
+  // The shared end is approximate. It does not date a bridge or a renaming.
+  const directory=new Map()
+  const guidePoint=(name,i)=>guides.find(f=>f.properties.name===name).geometry.coordinates[i]
+  const western=trace('Union St',[guidePoint('Union St',0),guidePoint('Union St',2)])
+  early.set('Meadow Road',[illustrated.get('Union St')[0],...western])
+  add(directory,'Union St',2,5)
+  add(directory,'Brookland St')
+  directory.set('Park St',illustrated.get('Park St'))
+  add(directory,'George St',21,34)
+  add(directory,'Whitney Ave',0,5)
+  directory.set('early-road-whitney-0',trace('Whitney Ave',[whitney[1].geometry.coordinates[0],guidePoint('Whitney Ave',0)]))
+  const georgeLink=trace('George St',[guidePoint('George St',14),guidePoint('George St',21)])
+  const center=trace('Center St',[guidePoint('Center St',1),guidePoint('Center St',5)])
+  // Rigby crosses Center independently of Whitney (McAlpine 1299,
+  // Beaton 1934). Use the third junction after George along Cottage.
+  const rigby=[project(guidePoint('Cottage Rd',3),cottage),center.at(-1)]
+  illustrated.set('Rigby Rd',rigby)
+  directory.set('Rigby Rd',[...rigby,guidePoint('Rigby Rd',1)])
+
+  // Preserve the original outer ends on the early sheet. Only the common
+  // junctions have support for carrying the later alignment back this far.
+  const naming=' Meadow Road on the 1900 plan is probably the western part of Union Street (McAlpine 1907–08, pp. 1288–89, 1301). The date of the name change is unknown.'
+  function ashby(rows,year) {
+    const paths=new Map(early)
+    const original=name=>rows.find(f=>f.properties.group==='Streets' && f.properties.name===name).geometry.coordinates
+    const later=year>=1907
+    if (later) for (const [name,line] of directory) paths.set(name,line)
+    const george=original('Great George St')
+    paths.set('Great George St',[...george.slice(0,13),...georgeLink,...(later?[]:george.slice(19))])
+    const avenue=original('Whitney Ave')
+    if (!later) paths.set('Whitney Ave',[avenue[0],...south,...avenue.slice(8)])
+    paths.set('High St',[...illustrated.get('High St'),...original('High St').slice(4)])
+    paths.set('Terrace St',[...illustrated.get('Terrace St'),...original('Terrace St').slice(3)])
+    paths.set('Center St',[...center,original('Center St')[2]])
+    if (later) {
+      const sheriff=illustrated.get('Sheriff Ave')
+      paths.set('Sheriff Ave',[project(sheriff[0],original('Prince St')),...sheriff.slice(1)])
+      const north=rows.find(f=>f.properties.key==='early-road-whitney-1').geometry.coordinates
+      paths.set('early-road-whitney-1',[paths.get('Whitney Ave').at(-1),...north.slice(1)])
+      const hospital=original('Hospital St')
+      paths.set('Hospital St',[project(hospital[0],paths.get('Park St')),paths.get('Brookland St').at(-1),
+        project(hospital[2],paths.get('Whitney Ave')),...hospital.slice(3)])
+    } else {
+      // Map 1265 labels the approach through High to the Brooklands
+      // junction Sheriff. Do not move that label to the later Park route.
+      paths.set('Sheriff Ave',directory.get('Union St').slice().reverse())
+    }
+    return paths
+  }
 
   // The 1978 schematic diverts Kings through Wentworth Park. NS Archives
   // 1639 and NTDB 011K01 agree on the bridge and the Alexandra approach.
@@ -225,18 +282,27 @@ window.alignStreets = (() => {
 
   return (year,rows)=>{
     if (year>=1978 && year<1988) return rows.map(wentworth)
+    if (year>=1952 && year<1978) {
+      const road=guides.find(f=>f.properties.name==='Union St')
+      const line=road.geometry.coordinates
+      const start=project(line[0],guides.find(f=>f.properties.name==='Cottage Rd').geometry.coordinates)
+      return rows.map(f=>f.properties.key!==road.properties.key?f:{
+        ...f,geometry:{...f.geometry,coordinates:[start,...line]},
+        properties:{...f.properties,place:'early-road-union',note:f.properties.note+
+          ' Short connection to Cottage Road inferred from NS Archives 1639 and McAlpine p. 1289.'+naming}
+      })
+    }
     // 1951 still displays the same 1934 reference until the 1952 change.
     if (year<1900 || year>=1952) return rows
-    const sheet=year<1934?early:illustrated
     if (year<1934 && !early.has('Mathew St')) {
       const join=(name,...changes)=>ties(early,rows,name,changes)
       join('Ferry St',[2,'Dolbin St',0])
       join('Nepean St',[3,'Dolbin St',0],[4,'Intercolonial St',0])
       join('Mathew St',[2,'Dolbin St',-1],[3,'Intercolonial St',-1])
       join('Dodd St',[0,'Intercolonial St',-1])
-      join('Great George St',[17,'Argyle St',0],[18,'Cottage Rd',0])
-      join('Meadow Road',[3,'Cottage Rd',0])
     }
+    const sheet=year<1934?ashby(rows,year):illustrated
+    const continuation=rows.find(f=>f.properties.key==='early-road-union')
     return rows.map(f=>{
       const p=f.properties
       if (p.key==='early-site-argyle-school' || p.key==='early-site-st-joseph') {
@@ -250,15 +316,32 @@ window.alignStreets = (() => {
       if (p.group!=='Streets') return f
       const name=p.name==='Cottage Road'?'Cottage Rd':p.name
       if (year<1934) {
-        if (p.src!=='1900' && !['early-road-kings','early-road-queen','early-road-cromarty'].includes(p.key)) return f
+        if (p.src!=='1900' && !['early-road-kings','early-road-queen','early-road-cromarty',
+          'early-road-union','early-road-park','early-road-brookland','early-road-george-south',
+          'early-road-whitney-0','early-road-whitney-1','early-road-hospital','early-road-rigby'].includes(p.key)) return f
         // Both names occur twice, on unrelated blocks of the 1900 plan.
         if (name==='Douglas St' && !p.pixels.startsWith('1665,1270')) return f
         if (name==='Dolbin St' && !p.pixels.startsWith('1370,1296')) return f
       }
       const coordinates=sheet.get(p.key) || sheet.get(name)
       if (!coordinates) return f
-      return {...f,geometry:{...f.geometry,coordinates},properties:{...p,
-        note:(p.note||'')+' Approximate alignment inferred from provincial road vectors (© Nova Scotia, OGL–NS) and 1952–57 junctions. Dates follow the historical source.'}}
+      const props={...p}
+      if (name==='Meadow Road' || name==='Union St') {
+        props.place='early-road-union'
+        if (name==='Meadow Road' && continuation) {
+          props.name='Union St'
+          props.history=continuation.properties.history
+        }
+        props.note=(p.note||'')+naming
+      }
+      if (year>=1907 && year<1934 && name==='Sheriff Ave') {
+        props.note='Park to Prince inferred from McAlpine 1907–08, p. 1300. The earlier Sheriff alignment differs. The timing of the change is unknown.'
+      }
+      if (year>=1934 && ['Park St','Union St','Whitney Ave'].includes(name)) {
+        props.note=(props.note||'')+' Continuity around Brookland and Terrace inferred between McAlpine 1907–08 (pp. 1297, 1300–01, 1303) and NS Archives 1639. The 1934 drawing compresses these junctions.'
+      }
+      props.note=(props.note||'')+' Approximate alignment inferred from provincial road vectors (© Nova Scotia, OGL–NS) and 1952–57 junctions.'
+      return {...f,geometry:{...f.geometry,coordinates},properties:props}
     })
   }
 })()

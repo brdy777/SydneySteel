@@ -19,11 +19,53 @@ async function check() {
   const initial=JSON.stringify(ctx.beatonAtlas)
   const modern=await view('year-2026')
   const names=new Set()
-  let argyle, kings
+  let argyle, kings, western, eastern, park
   for (let year=1900;year<=1951;year++) {
     const source=await view(year<1934?'plan-1265':'plan-1934')
     const rows=ctx.historicalPlaces(year,source)
+    const streets=rows.filter(f=>f.properties.group==='Streets')
+    const beforeStreets=JSON.stringify(streets)
     const aligned=ctx.alignStreets(year,rows)
+    assert.equal(JSON.stringify(streets),beforeStreets)
+    const line=name=>coords(aligned,name)
+    const parts=name=>aligned.filter(f=>f.properties.group==='Streets' && f.properties.name===name)
+    const meets=(a,b)=>assert(line(a).some(p=>line(b).some(q=>metres(p,q)<0.01)),year+' '+a+' / '+b)
+    const onLine=(p,c)=>assert(c.slice(1).some((q,i)=>metres(p,q)+metres(p,c[i])-metres(q,c[i])<1e-5),year+' disconnected junction')
+    const street=year<1907?'Meadow Road':'Union St'
+    const cottage=line(year<1934?'Cottage Road':'Cottage Rd')
+    if (!western) western=line(street)
+    assert.equal(parts('Meadow Road').length,year<1907?1:0)
+    assert.equal(parts('Union St').length,year<1907?0:year<1934?2:1)
+    assert.deepEqual(line(street).slice(0,western.length),western)
+    onLine(western[0],cottage)
+    meets(street,'Center St')
+    for (const f of parts(street)) {
+      assert.equal(f.properties.place,'early-road-union')
+      assert.match(f.properties.note,/date of the name change is unknown/)
+    }
+    if (year<1907) {
+      eastern=line('Sheriff Ave').slice().reverse()
+      assert.deepEqual(eastern[0],western.at(-1))
+    } else {
+      if (!park) park=line('Park St')
+      onLine(line('Rigby Rd')[0],cottage)
+      meets('Rigby Rd','Center St')
+      assert.deepEqual(line('Park St'),park)
+      const east=year<1934?parts(street)[1].geometry.coordinates:line(street).slice(western.length-1)
+      assert.deepEqual(east,eastern)
+      onLine(western.at(-1),line('Brookland St'))
+      for (const cross of ['Center St','Brookland St','High St','Terrace St','Whitney Ave','Sheriff Ave']) meets('Park St',cross)
+      if (year<1934) {
+        const [middle,start,end]=parts('Whitney Ave').map(f=>f.geometry.coordinates)
+        assert.deepEqual(start.at(-1),middle[0])
+        assert.deepEqual(middle.at(-1),end[0])
+        onLine(start[0],cottage)
+        assert.deepEqual(line('Great George St').at(-1),cottage[0])
+        assert.deepEqual(line('George St')[0],cottage[0])
+        onLine(line('Sheriff Ave')[0],line('Prince St'))
+        onLine(line('Brookland St').at(-1),line('Hospital St'))
+      }
+    }
     assert.deepEqual(aligned.map(f=>f.properties.key),rows.map(f=>f.properties.key))
     if (!argyle) argyle=coords(aligned,'Argyle St')
     assert.deepEqual(coords(aligned,'Argyle St'),argyle)
@@ -47,7 +89,7 @@ async function check() {
     }
     if (![1900,1907,1934].includes(year)) continue
     const changed=aligned.filter((f,i)=>f!==rows[i] && f.properties.group==='Streets')
-    assert.equal(changed.length,({1900:12,1907:15,1934:91})[year])
+    assert.equal(changed.length,({1900:17,1907:28,1934:91})[year])
     console.log(year,changed.length,'adjusted street sections')
     for (const f of changed) {
       names.add(f.properties.name)
@@ -86,7 +128,17 @@ async function check() {
   }
   assert.equal(JSON.stringify(schematic),before)
   console.log('1978–87 Wentworth bridge and connecting streets verified')
-  for (const [year,key] of [[1952,'plan-1639'],[1977,'plan-1639'],[1988,'federal'],[2026,'year-2026']]) {
+  const mid=await view('plan-1639')
+  for (const year of [1952,1977]) {
+    const aligned=ctx.alignStreets(year,mid)
+    assert.equal(aligned.filter((f,i)=>f!==mid[i]).length,1)
+    const path=coords(aligned,'Union St')
+    assert.deepEqual(path.slice(1),coords(mid,'Union St'))
+    assert(metres(path[0],path[1])<25)
+    const [a,b]=coords(mid,'Cottage Rd')
+    assert(Math.abs(metres(a,path[0])+metres(path[0],b)-metres(a,b))<1e-5)
+  }
+  for (const [year,key] of [[1988,'federal'],[2026,'year-2026']]) {
     const original=await view(key)
     assert.equal(ctx.alignStreets(year,original),original)
   }
