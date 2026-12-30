@@ -2,6 +2,8 @@
 
 ## Next task
 
+**Review the [Ashby Corner evidence](ASHBY.md) first.** In Archive Desk → Links choose 1934 / 1952–57 · Fork and Compare maps. The extra arm visible in the 1934 illustration is missing from the trace. Ask the owner before tracing that arm. Check Whitney, Cornishtown and the later opening separately. No marks or historical edits were made. Nine pairs were checked with a temporary database. Local catalogue scans are required. No private review is needed.
+
 **Prince and Grand Lake remains under review.** Search Prince Street at the same camera in 1933, 1934, 1951 and 1952. The [1900 plan](https://archives.novascotia.ca/maps/archives/?ID=1265) supplies the fork through 1933. The [1934 illustration](../assets/beaton1934.jpg) supplies the following 18 views. Neither switch dates a change on the ground. Keep both original geometries pending owner confirmation. Seek a dated Ashby aerial or directory entry showing the continuation east of Whitney and compare Upper Prince, Sutherland and Cornishtown separately.
 
 **Survey review.** Use the [street comparison](../data/roadReview.csv) and [matching rules](DECISIONS.md). Check Prince at Disco in 2006, 2007 and 2013. The earlier survey now supplies the remaining end until the later segment covers it. Check Welton against the Grand Lake trace next. Verify the 147 full or partial federal records still used in 2025 against dated sources before changing their dates. The 2026 provincial reference is separate. No private files required for road comparisons.

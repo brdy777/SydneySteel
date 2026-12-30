@@ -29,6 +29,38 @@ def check(page, url):
     expect(page.locator('#title')).to_contain_text('Victoria Park')
     until('primary.img && primary.img.width === 5848')
     capture('desk')
+    click('[data-page="links"]')
+    before=page.evaluate('JSON.stringify(db.rows)')
+    assert page.locator('#studyPair option').count()==9
+    for i in range(9):
+        page.select_option('#studyPair',str(i))
+        click('#openStudy')
+        until("primary.img && secondary.img && primary.frame && secondary.frame")
+        assert page.evaluate('''[primary,secondary].every((v,i)=>{
+          const [id,x,y,w,h]=streetStudies[$('studyPair').value][i+1]
+          return v.key===id && x-w/2>=0 && y-h/2>=0 && x+w/2<v.img.width && y+h/2<v.img.height &&
+            Math.abs(v.x+x*v.scale-v.canvas.clientWidth/2)<1 &&
+            Math.abs(v.y+y*v.scale-v.canvas.clientHeight/2)<1
+        })''')
+        capture('ashby-'+str(i))
+        click('#fit')
+        assert page.evaluate('!primary.frame && !!secondary.frame')
+        click('#focusStudy')
+        assert page.evaluate('!!primary.frame')
+    assert page.evaluate('!dirty && JSON.stringify(db.rows)')==before
+    click('[data-page="review"]')
+    page.fill('#notes','Protect this unsaved map review')
+    click('[data-page="links"]')
+    page.select_option('#studyPair','0')
+    page.once('dialog',lambda dialog:dialog.dismiss())
+    click('#openStudy')
+    assert page.evaluate("dirty && key==='plan-1639' && draft.notes==='Protect this unsaved map review'")
+    click('#closeCompare')
+    expect(page.locator('#focusStudy')).to_be_disabled()
+    page.once('dialog',lambda dialog:dialog.accept())
+    page.evaluate("openItem('rcaf')")
+    print('Nine source pairs, frame reset and unsaved draft protection passed.')
+    until('primary.img && primary.img.width === 5848')
     click('[data-page="references"]')
     click('[data-mark="pleasant"]')
     expect(page.locator('#refMap')).to_be_disabled()

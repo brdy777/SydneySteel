@@ -76,7 +76,7 @@ function reset() {
 }
 function page(id) {
   if(id!=='links'&&(editing?.view===secondary||drawing===secondary))choose('pan')
-  if(id!=='links')$('second').hidden=true
+  if(id!=='links')closeComparison()
   all('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===id);$(b.dataset.page).hidden=b.dataset.page!==id})
   $('scroll').scrollTop=0
   if(id==='transfer')window.syncAtlasDraft?.()
@@ -115,6 +115,7 @@ function openItem(k,force=false) {
   message(db.revisions[k]?'Saved · '+db.revisions[k]:'First pass')
   all('.card').forEach(b=>b.classList.toggle('selected',b.dataset.id===k))
   document.querySelector('.selected')?.scrollIntoView({block:'nearest'})
+  return true
 }
 function fill() {
   fields.forEach(f=>$(f).value=draft[f])
@@ -177,6 +178,7 @@ class Photo {
     this.observer=new ResizeObserver(()=>{
       const w=this.canvas.clientWidth,h=this.canvas.clientHeight
       if(!w||!h||!this.img)return
+      if(this.frame)return this.focus(this.frame)
       if(!this.custom)return this.fit()
       this.x+=(w-this.width)/2
       this.y+=(h-this.height)/2
@@ -229,6 +231,7 @@ class Photo {
         editable(this.key).marks[i][3]=d.before.map((pt,n)=>whole||n===j?pt.map((v,k)=>v+offsets[k]):pt)
         dirtyEdit()
       }else{
+        this.frame=null
         this.custom=true
         this.x=d.left+dx
         this.y=d.top+dy
@@ -255,16 +258,38 @@ class Photo {
       if(j>=0)return {i,j}
     }
   }
+  // Bookmarks are rectangles in scan pixels. They never alter mark coordinates.
+  focus(frame) {
+    this.frame=frame
+    const w=this.canvas.clientWidth,h=this.canvas.clientHeight
+    if(!this.img||!w||!h)return
+    const [x,y,width,height]=frame
+    this.width=w
+    this.height=h
+    this.scale=Math.min(w/width,h/height)
+    this.x=w/2-x*this.scale
+    this.y=h/2-y*this.scale
+    this.custom=true
+    this.paint()
+  }
   load(k) {
+    this.frame=null
     this.key=k
     this.img=null
     this.paint()
     const img=new Image()
-    img.onload=()=>{if(k===this.key){this.img=img; this.fit()}}
-    img.onerror=()=>{if(k===this.key)message('Image unavailable. Check the original.')}
+    img.onload=()=>{
+      if(img!==this.loading)return
+      this.img=img
+      if(this.frame)this.focus(this.frame)
+      else this.fit()
+    }
+    this.loading=img
+    img.onerror=()=>{if(img===this.loading)message('Image unavailable. Check the original.')}
     img.src=imageURL(k)
   }
   fit() {
+    this.frame=null
     if(!this.img||!this.canvas.clientWidth)return
     const w=this.canvas.clientWidth,h=this.canvas.clientHeight
     this.width=w
@@ -277,6 +302,7 @@ class Photo {
   }
   zoom(factor,a=this.canvas.clientWidth/2,b=this.canvas.clientHeight/2) {
     if(!this.img)return
+    this.frame=null
     this.custom=true
     const s=Math.min(20,Math.max(.005,this.scale*factor))
     this.x=a-(a-this.x)*s/this.scale
@@ -451,18 +477,79 @@ function targets(){
   const score=k=>draft.links.some(l=>l[1]===k)||db.rows[k].links.some(l=>l[1]===key)?10:draft.areas.filter(a=>a!=='Unplaced'&&db.rows[k].areas.includes(a)).length
   keys.sort((a,b)=>score(b)-score(a))
   options('target',keys.map(k=>[k,label(k)]))
+  const exact=$('find').value.trim()
+  if(keys.includes(exact))$('target').value=exact
   markOptions()
   if(!$('links').hidden)compare()
 }
+function closeComparison(){
+  $('second').hidden=true
+  $('focusStudy').disabled=true
+  $('studyQuestion').replaceChildren()
+}
 function compare() {
+  closeComparison()
   if(editing?.view===secondary||drawing===secondary)choose('pan')
   $('to').value=''
   const target=$('target').value
   $('second').hidden=!target
   if(target){
     secondary.load(target)
-    $('closeCompare').textContent='Close · '+target
+    $('closeCompare').textContent='Close · '+db.items[target].date
   }
+}
+// Each pair opens original catalogue items. Questions are review prompts only.
+const streetStudies=[
+  ['1934 / 1952–57 · Fork',
+    ['plan-1934',966,173,156,192],['plan-1639',2135,655,256,277],
+    'Follow the narrow wedge above Whitney. Which arm reaches Sutherland, Cornishtown and St Peters? Check the branch separately from its name.'],
+  ['1900 / 1934 · Road names',
+    ['plan-1265',1587,803,244,243],['plan-1934',966,174,146,195],
+    'Look for Old Cow Bay Road beside Grand Lake. Does the 1934 curve follow the same route? Compare the labels before using the current Atlas names.'],
+  ['Blueprint / 1952–57 · Whitney',
+    ['ns-1618-1',1882,2330,536,417],['plan-1639',2147,751,280,238],
+    'The blueprint is undated. Starting at Sheriff, compare Stornaway, Davenport, Ashby and Whitney in order. Check where Whitney meets Prince.'],
+  ['1900 / Burns plan · North side',
+    ['plan-1265',1505,782,255,205],['ns-1266-1',1440,1420,1660,1160],
+    'Check Cabot, Vulcan and the Cornish Town crossing. A subdivision drawing alone cannot establish which streets were built.'],
+  ['1952–57 / 1978 · Welton',
+    ['plan-1639',2089,608,361,427],['plan-1966',859,661,272,244],
+    'Compare Grand Lake with Welton using the sports centre, Margaret and Willow. Look for the Prince arm separately. The sheets do not date a renaming.'],
+  ['1978 / 1980 · Sports centre',
+    ['plan-1966',875,654,286,244],['ns-1996-2',856,664,295,250],
+    'Check Gray, Lorne, St Peters and the approaches to the sports centre. Similar drawings may share a source.'],
+  ['1934 / 1952–57 · Cornishtown',
+    ['plan-1934',964,186,115,119],['plan-1639',2118,673,184,190],
+    'Start at Margaret, then find Cornishtown on each side. Is it one crossing or two offset streets? Look for Norwood and Kane.'],
+  ['1978 / 1980 · East of Welton',
+    ['plan-1966',916,596,139,151],['ns-1996-2',925,608,149,159],
+    'Check Dixon, Rosewood, Lynne and Tillock against Lorne and the sports centre. Verify each extent separately.'],
+  ['1952–57 / 1980 · St Peters',
+    ['plan-1639',2182,551,268,253],['ns-1996-2',864,662,188,173],
+    'Trace St Peters back from Gray and Spruce. Where does the Prince branch meet it? Keep an open end if the later line is unclear.']
+]
+options('studyPair',streetStudies.map(([title],i)=>[String(i),title]))
+function focusStudy(){
+  const [,left,right,question]=streetStudies[$('studyPair').value]
+  if(key!==left[0]||secondary.key!==right[0]||$('second').hidden)return
+  primary.focus(left.slice(1))
+  secondary.focus(right.slice(1))
+  $('studyQuestion').replaceChildren(node('strong',db.items[key].date+' left · '+db.items[right[0]].date+' right'),question)
+  $('focusStudy').disabled=false
+}
+$('studyPair').onchange=()=>{
+  $('focusStudy').disabled=true
+  $('studyQuestion').replaceChildren()
+}
+$('focusStudy').onclick=focusStudy
+$('openStudy').onclick=()=>{
+  const [,left,right]=streetStudies[$('studyPair').value]
+  if(saving)return
+  if(key!==left[0]&&!openItem(left[0]))return
+  choose('pan')
+  $('find').value=right[0]
+  page('links')
+  focusStudy()
 }
 function connections(){
   $('chain').replaceChildren()
@@ -571,7 +658,7 @@ $('actual').onclick=()=>primary.zoom(1/primary.scale)
 $('less').onclick=()=>primary.zoom(.8)
 $('more').onclick=()=>primary.zoom(1.25)
 $('large').onclick=()=>{$('large').textContent=document.body.classList.toggle('wide')?'Collapse':'Expand'}
-$('closeCompare').onclick=()=>{choose('pan');$('second').hidden=true}
+$('closeCompare').onclick=()=>{choose('pan');closeComparison()}
 $('find').oninput=targets
 $('target').onchange=()=>{markOptions();compare()}
 $('finish').onclick=finish

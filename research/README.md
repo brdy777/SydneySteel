@@ -8,6 +8,8 @@ See [installation](../README.md), [current investigation](../docs/NEXT.md) and [
 
 ## Review a photograph before mapping
 
+**Compare streets.** In **Links** choose an Ashby comparison and click **Compare maps**. The scans open at the relevant blocks, even outside the library filters. Check the left and right dates beside the question. Scroll to zoom or drag each canvas independently. **Recenter both** restores both areas. **Fit** shows the entire left image. Double-click blank space to fit either scan. Save before switching sources. Opening a pair creates no marks, connections or Atlas changes. See [Ashby Corner](../docs/ASHBY.md).
+
 **References** shows marks and decisions for the open image. In 1942 start with 6 and 7 on George Street. Click a row to zoom, hide marks to inspect, then drag in Pan or draw a point. Record the basis before choosing **Confirm** or **Reject**. Use **Pending** for uncertainty. Save before switching. Revisions and JSON exports retain notes.
 
 **Choose map point** passes a confirmed point to Camera & Geometry. Click the map yourself. The resulting position is Proposed. A repeat visit locates the existing match. Moving, renaming, returning to Pending, rejecting or deleting that mark retires the old control as Superseded / Rejected. Check related sight lines separately. Freehand sketches and Objects confidence remain independent. No review action changes the Atlas.
