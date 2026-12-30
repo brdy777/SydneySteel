@@ -1,5 +1,10 @@
 {
   "rcaf": {
+    "objects": [
+      {"id":"victoria-park-roofs","name":"Victoria Park · long buildings","mark":"barracks","confidence":"Possible","note":"Several parallel roofs behind the trees. This group is a comparison target. Individual buildings and uses remain unresolved.","citation":""},
+      {"id":"sydney-foundry-waterfront","name":"Sydney Foundry and Machine Works","mark":"wharf","confidence":"Likely","note":"The waterfront building carries the company name. Check the roof and wharf against another view. Exact footprint unknown.","citation":"1938 Castings and Forgings industry directory, p. 11, lists the plant on Esplanade, Sydney. This supports the vicinity only. https://publications.gc.ca/collections/collection_2016/statcan/41-210/CS41-210-1938-eng.pdf#page=11"},
+      {"id":"sydney-steelworks-skyline","name":"Sydney steelworks · distant skyline","mark":"mills","confidence":"Possible","note":"Compare the industrial skyline across the creek. No individual stack identified.","citation":""}
+    ],
     "tags": "barracks, Muggah Creek, wharf, steelworks",
     "evidence": [["victoria-park / long buildings A","Visible","Group behind the tree line in mark 1. Building functions and individual footprints remain open."]],
     "notes": "Oblique aerial. Separate waterfront structures in the foreground from the long buildings behind the tree line. The restored scan is the same exposure. Directory pp. 1290 and 1293 describe the park vicinity in 1907–08, not these buildings.",
@@ -13,6 +18,9 @@
     "links": [["mills","wm-protector","skyline","Compare","Compare the distant skyline across 1942 and 1943. Foregrounds are different sites."]]
   },
   "wm-protector": {
+    "objects": [
+      {"id":"sydney-steelworks-skyline","name":"Sydney steelworks · distant skyline","mark":"skyline","confidence":"Possible","note":"Candidate skyline from Point Edward. Compare only the distant works. The foreground is elsewhere.","citation":""}
+    ],
     "tags":"Point Edward, DOSCO, harbour",
     "marks":[["skyline","point","Distant skyline across harbour",[[0.445,0.073]]]]
   },

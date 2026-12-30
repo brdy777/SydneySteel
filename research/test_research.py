@@ -32,6 +32,22 @@ class Sources(unittest.TestCase):
 
 
 class Decisions(unittest.TestCase):
+    def test_shared_objects(self):
+        with TemporaryDirectory() as folder:
+            db = Ledger(inventory(),Path(folder)/'test.sqlite')
+            r = db.snapshot()['rows']['rcaf']
+            sky = r['objects'][-1]
+            for bad in ([dict(sky,mark='missing')],[sky,sky],[dict(sky,name='Different')],
+                        [dict(sky,confidence='Certain')],[dict(sky,note='')]):
+                with self.assertRaises(ValueError):
+                    db.save('rcaf',0,dict(r,objects=bad))
+            old = dict(r)
+            del old['objects']
+            rev = db.save('rcaf',0,old)
+            self.assertEqual(db.snapshot()['rows']['rcaf'],old)
+            db.save('rcaf',rev,r)
+            self.assertEqual(db.snapshot()['rows']['rcaf'],r)
+
     def test_restore_and_reject_stale_or_dangling_edits(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / 'test.sqlite'

@@ -80,6 +80,7 @@ function page(id) {
   all('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===id);$(b.dataset.page).hidden=b.dataset.page!==id})
   $('scroll').scrollTop=0
   if(id==='transfer')window.syncAtlasDraft?.()
+  if(id==='objects')showObjects()
   if(id==='locate') initMap()
   if(id==='links'){targets()}
 }
@@ -338,6 +339,10 @@ function selectMark(view,i){
   const [id,,name]=row(view.key).marks[i]
   editing={view,i}
   const right=view===secondary
+  if(!right&&!$('objects').hidden){
+    const hit=draft.objects?.find(o=>o.mark===id)
+    showObjects(hit?.id??$('objectId').value,id)
+  }
   $(right?'to':'from').value=id
   $('markEdit').hidden=false
   $('markSide').textContent=(right?'Right ':$('second').hidden?'Mark ':'Left ')+(i+1)
@@ -405,6 +410,9 @@ function renderMarks() {
       dirtyEdit();markOptions();connections()
     }
     div.append(button(String(i+1),()=>{choose('pan');selectMark(primary,i)}),input,button('Delete',()=>{
+      if(draft.objects?.some(o=>o.mark===id)){
+        message('Unlink this mark in Objects first.');return
+      }
       if(draft.links.some(l=>l[0]===id)||Object.values(db.rows).some(r=>r.links.some(l=>l[1]===key&&l[2]===id))){
         message('Remove the link before deleting its mark.');return
       }
@@ -422,6 +430,10 @@ function markOptions(){
     const previous=$(id).value
     options(id,[['','Whole image'],...row(k).marks.map(([mid,,name],i)=>[mid,(i+1)+' · '+name])])
     if(row(k).marks.some(m=>m[0]===previous))$(id).value=previous
+  }
+  if(!$('objects').hidden){
+    const old=$('objectMark').value
+    refreshObjectMarks(old,true)
   }
   select('from',key)
   if($('target').value)select('to',$('target').value)
@@ -751,4 +763,96 @@ if(window.deskPair){
   for(const [id,action] of Object.entries({pickPin:'point',pickFeature:'feature',previewEdit:'preview',clearEdit:'clear',applyEdit:'apply',undoEdit:'undo'}))
     $(id).onclick=()=>send(action)
   refresh()
+}
+
+// Build the index from current reviews so discard, restore and exports agree.
+function refreshObjectMarks(preferred,keep=false){
+  options('objectMark',draft.marks.map(([id,,name],i)=>[id,(i+1)+' · '+name]))
+  if(draft.marks.some(m=>m[0]===preferred))$('objectMark').value=preferred
+  $('objectAdd').disabled=!draft.marks.length
+  if(!keep||$('objectMark').value!==preferred)loadSighting()
+}
+function showObjects(selected,mark){
+  const local=draft.objects||[]
+  const names=new Map()
+  for(const k of Object.keys(db.items))
+    for(const o of row(k).objects||[])names.set(o.id,o.name)
+  $('hereObjects').replaceChildren()
+  if(!local.length)$('hereObjects').textContent=draft.marks.length?
+    'Choose an existing object or create one below.':'Draw a mark on the photograph first.'
+  for(const o of local){
+    const n=draft.marks.findIndex(m=>m[0]===o.mark)
+    const el=entry('hereObjects',o.name)
+    el.append(button('Mark '+(n+1)+' · '+o.confidence,()=>{
+      choose('pan')
+      if(!showMarks)$('overlay').click()
+      selectMark(primary,n)
+      showObjects(o.id,o.mark)
+    }))
+  }
+  options('objectId',[['','+ Create new object'],...[...names].sort((a,b)=>a[1].localeCompare(b[1]))])
+  const focus=local.find(o=>o.mark===draft.marks[editing?.i]?.[0])
+  const id=selected??focus?.id??local[0]?.id??''
+  $('objectId').value=names.has(id)?id:''
+  $('objectName').value=''
+  displayObject(mark??focus?.mark)
+}
+function displayObject(mark){
+  const id=$('objectId').value
+  $('newObject').hidden=!!id
+  $('objectHistory').replaceChildren()
+  const keys=Object.keys(db.items).sort((a,b)=>(db.items[a].start??Infinity)-(db.items[b].start??Infinity))
+  for(const k of keys)for(const o of row(k).objects||[]){
+    if(o.id!==id)continue
+    const n=row(k).marks.findIndex(m=>m[0]===o.mark)
+    const el=entry('objectHistory',label(k),o.note)
+    el.append(node('div','Mark '+(n+1)+' · '+markName(k,o.mark)+' · '+o.confidence,'caption'))
+    if(o.citation)el.append(node('p',o.citation,'caption'))
+    if(k===key){
+      el.append(button('Edit',()=>{
+        refreshObjectMarks(o.mark)
+        $('objectNote').focus()
+      }),button('Unlink',()=>{
+        draft.objects=draft.objects.filter(v=>v!==o)
+        dirtyEdit()
+        showObjects(id)
+      }))
+    }else el.append(button('Open mark '+(n+1),()=>{
+      openItem(k)
+      if(key!==k)return
+      page('objects')
+      if(!showMarks)$('overlay').click()
+      selectMark(primary,n)
+      showObjects(id,o.mark)
+    }))
+  }
+  refreshObjectMarks(mark??draft.objects?.find(o=>o.id===id)?.mark??draft.marks[editing?.i]?.[0]??'')
+}
+function currentSighting(){
+  return draft.objects?.find(o=>o.id===$('objectId').value&&o.mark===$('objectMark').value)
+}
+function loadSighting(){
+  const o=currentSighting()
+  $('objectConfidence').value=o?.confidence||'Possible'
+  $('objectNote').value=o?.note||''
+  $('objectCitation').value=o?.citation||''
+  $('objectAdd').textContent=o?'Update sighting':'Link mark'
+}
+$('objectId').onchange=()=>displayObject()
+$('objectMark').onchange=loadSighting
+$('objectAdd').onclick=()=>{
+  const picker=$('objectId'),mark=$('objectMark').value
+  const name=picker.value?picker.selectedOptions[0].textContent:$('objectName').value.trim()
+  const note=$('objectNote').value.trim()
+  if(!name||!note||!mark)return message('Choose a mark, name the object and describe the evidence.')
+  if(!picker.value&&[...picker.options].some(o=>o.value&&o.textContent.toLowerCase()===name.toLowerCase()))
+    return message('Choose the existing object or give this one a distinct name.')
+  const id=picker.value||crypto.randomUUID()
+  const sighting={id,name,mark,note,confidence:$('objectConfidence').value,citation:$('objectCitation').value.trim()}
+  const old=currentSighting()
+  if(old)Object.assign(old,sighting)
+  else (draft.objects??=[]).push(sighting)
+  dirtyEdit()
+  showObjects(id,mark)
+  $('objectHistory').scrollIntoView({block:'nearest'})
 }

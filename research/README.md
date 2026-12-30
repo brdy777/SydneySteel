@@ -6,6 +6,15 @@ See [installation](../README.md), [current investigation](../docs/NEXT.md) and [
 
 **Start with Victoria Park.** The first image is the dated 19 February 1942 exposure. Zoom in on the long buildings behind the trees. Hide the marks to check my first pass. Use **Evidence** for the open question and the park references on pages 1290 and 1293 of the directory. The restored version of this exposure cannot corroborate it independently.
 
+## Follow an object across photographs
+
+Open **Victoria Park and the steelworks** (19 February 1942), then **Objects**. Click mark 4 and use **Open mark 1** on the 1943 Point Edward entry. Compare only the distant skyline. The foregrounds differ. Try mark 3 in the aerial for a documentary lead, or mark 1 for the unresolved roof group.
+
+1. Draw a mark or select one in Pan. Choose a **Shared object** from the collection, or **Create new object** and enter a distinctive name. Reuse the existing entry to keep one identity across images.
+2. Check the mark number. Record what you can see, the confidence in the match and any document or map citation. Use **Rejected** to retain contrary evidence. Choose **Link mark** or **Update sighting**, then **Save** before navigating. Form text only enters the review when you link or update.
+3. **Unlink** removes just that association. Unlink before deleting a mark. Removing the final sighting removes the object from the current list. Revision history retains saved versions. Older private reviews take priority over starter examples.
+4. The list follows source dates. Each match carries its own confidence. A shared name supplies no coordinates, construction date or demolition date. Existing Evidence notes and Links remain independent. Export JSON includes saved sightings in each review.
+
 ## Camera & Geometry
 
 Open a source, wait for the photograph and select **Camera & Geometry** above it. The photograph and north-up map pan and zoom independently. **Fit** resets the corresponding view. **Area** returns to the approximate neighbourhood. **Layers** controls opacity and the schematic 1934 plan, modern water, streets, rail, building outlines and metric grid. The references have different dates.

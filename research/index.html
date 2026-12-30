@@ -56,7 +56,7 @@
 </section>
 <div class="split" id="rightSplit" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Inspector width"></div>
 <aside id="inspector">
-<nav><button class="active" data-page="review">Review</button><button data-page="links">Links</button><button data-page="locate">Map</button><button data-page="tasks">Evidence</button><button hidden id="atlasTab" data-page="transfer">Atlas</button></nav>
+<nav><button class="active" data-page="review">Review</button><button data-page="objects">Objects</button><button data-page="links">Links</button><button data-page="locate">Map</button><button data-page="tasks">Evidence</button><button hidden id="atlasTab" data-page="transfer">Atlas</button></nav>
 <div id="scroll">
 <section id="transfer" hidden>
 <h2>Place a dated observation</h2>
@@ -104,6 +104,21 @@
 <div class="pair"><input id="address" value="Victoria Rd" aria-label="Address"><input id="cutoff" type="number" value="1912" aria-label="Built through"></div>
 <label><input type="checkbox" id="residential">Only single residential overlaps</label>
 <div id="matches"></div>
+</section>
+<section id="objects" hidden>
+<h2>In this image</h2>
+<div id="hereObjects"></div>
+<h2>Across the collection</h2>
+<label>Shared object<select id="objectId"></select></label>
+<div id="objectHistory"></div>
+<h2>Record a sighting</h2>
+<label id="newObject">New object name<input id="objectName" placeholder="e.g. North wharf crane"></label>
+<label>Mark on this image<select id="objectMark"></select></label>
+<label>Identity match<select id="objectConfidence"><option>Possible</option><option>Likely</option><option>Verified</option><option>Rejected</option></select></label>
+<label>What supports or contradicts this match?<textarea id="objectNote" rows="3"></textarea></label>
+<label>Document or map reference (optional)<textarea id="objectCitation" rows="2" placeholder="Source, date, page and what it establishes"></textarea></label>
+<button id="objectAdd" class="primary">Link mark</button>
+<p class="caption">Save keeps this review locally. A match supplies no coordinates or dates for other views.</p>
 </section>
 <section id="tasks" hidden>
 <h2>Research question</h2>

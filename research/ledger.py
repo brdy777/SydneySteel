@@ -26,7 +26,7 @@ def validate(key, row, all_rows):
             raise ValueError('Invalid observation or link for ' + key)
     if "geometry" in row:
         validate_geometry(row["geometry"])
-    check(set(row)-{"geometry"}==FIELDS and row['status'] in STATES and isinstance(row['areas'],list)
+    check(set(row)-{"geometry","objects"}==FIELDS and row['status'] in STATES and isinstance(row['areas'],list)
           and row['areas'] and set(row['areas']) <= set(AREAS))
     for f in ['tags','notes','question','owner','bearing']:
         check(isinstance(row[f],str))
@@ -42,6 +42,16 @@ def validate(key, row, all_rows):
         check(len(points)>=3 if kind=='polygon' else len(points)>=2 if kind=='line' else len(points)==(1 if kind=='point' else 2))
         check(all(coordinate(p) for p in points))
         ids.add(mid)
+    seen = set()
+    check(isinstance(row.get('objects', []),list))
+    for obj in row.get('objects', []):
+        check(isinstance(obj,dict) and set(obj)=={'id','name','mark','confidence','note','citation'})
+        check(all(isinstance(v,str) for v in obj.values()))
+        check(all(obj[f].strip() for f in ('id','name','note')))
+        check(obj['mark'] in ids and obj['confidence'] in ('Possible','Likely','Verified','Rejected'))
+        pair = (obj['id'],obj['mark'])
+        check(pair not in seen)
+        seen.add(pair)
     for start,target,end,confidence,note in row['links']:
         check(start=='' or start in ids)
         check(target in all_rows and target!=key and confidence in ('Compare','Likely','Verified','Rejected'))
@@ -50,6 +60,14 @@ def validate(key, row, all_rows):
     for building, observation, basis in row['evidence']:
         check(observation in ('Possible','Visible','Absent in clear view','Replaced','Unclear'))
         check(all(isinstance(x,str) and x.strip() for x in [building,basis]))
+
+
+def check_names(rows):
+    names = {}
+    for r in rows.values():
+        for obj in r.get('objects', []):
+            if names.setdefault(obj['id'],obj['name']) != obj['name']:
+                raise ValueError('Conflicting names for one object')
 
 
 class Ledger:
@@ -69,6 +87,7 @@ class Ledger:
             rows,_ = self.read(db)
             for k,r in rows.items():
                 validate(k,r,rows)
+            check_names(rows)
 
     def read(self, db):
         rows = self.defaults.copy()
@@ -110,6 +129,7 @@ class Ledger:
                 rows[key] = changed[key] = edit['row']
             for key in changed:
                 validate(key, rows[key], rows)
+            check_names(rows)
             for k,r in rows.items():
                 if k not in changed and any(link[1] in changed for link in r['links']):
                     try:

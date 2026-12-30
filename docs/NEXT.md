@@ -2,7 +2,7 @@
 
 ## Next task
 
-**Resume the 19 February 1942 Victoria Park review below with mark 1.** The roof group and camera remain unlocated. Use Hide marks first. The Archive Desk now saves edits to both compared views together. The UI, geometry, paired undo and full Atlas checks passed with disposable test data. No historical placement follows from these checks.
+**Victoria Park, 19 February 1942 (rcaf).** Open Objects. Check mark 3 against an independent waterfront view. The sign suggests Sydney Foundry and Machine Works. The [1938 directory, p. 11](https://publications.gc.ca/collections/collection_2016/statcan/41-210/CS41-210-1938-eng.pdf#page=11) places the plant on the Esplanade. Its footprint, the identification of the road beside mark 2 and the camera remain unresolved. Test the street, rails and wharf before locating the long roofs at mark 1. Mark 4 links to the 1943 Point Edward skyline as a possible comparison only. The examples use public starter records. Earlier local revisions may supersede them. Object navigation, rejection, persistence and unlink were checked with disposable reviews.
 
 ### Streets awaiting owner review
 
@@ -14,7 +14,7 @@ Desktop views checked for 1906, 1907, 1934, 1951 and 1952. The 1951 view carries
 
 ### Pending photograph review
 
-**Resume the joint review of Victoria Park and the steelworks, 19 February 1942.** The Atlas and Archive Desk were opened together. The four initial marks are available. The owner and researcher have yet to establish the position of the long buildings or the camera. Start by asking what the owner recognizes around mark 1.
+**Resume the joint review of Victoria Park and the steelworks, 19 February 1942.** The Atlas and Archive Desk were opened together. The four initial marks are available. The owner and researcher have yet to establish the position of the long buildings or the camera. The owner suggested checking streets, shore and tracks first.
 
 1. Check [workspace state](WORKFLOW.md) on `research/atlas-preview`. Start **Start Atlas with Research.cmd**, choose **1942** on the map and check the source title and date in the desk. A fresh desk opens `rcaf`. On a machine with earlier reviews, inspect revision history before editing.
 2. Hide the marks and look at the roof group behind the tree line. Restore them and compare **1** long buildings, **2** roadside trees, **3** waterfront structure and **4** distant steelworks. The Atlas uses the schematic **1934** base for this year. Its gaps cannot disprove a 1942 feature.
