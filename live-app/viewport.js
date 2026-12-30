@@ -5,7 +5,7 @@ const sources = [
   {key:'plan-1934',label:'1934',caption:'Illustrated plan · Schematic streets and wharves',credit:'Beaton Institute · bi-map-216'},
   {key:'plan-1639',label:'1952–1957',caption:'City plan · Approximate street network',credit:'Nova Scotia Archives · 1639'},
   {key:'plan-1966',label:'1978',caption:'Schematic plan · Approximate streets',credit:'Nova Scotia Archives · 1966'},
-  {key:'federal',label:'1988–1996',caption:'Multi-year survey · Buildings and streets',credit:'Natural Resources Canada · NTDB 011K01'}
+  {key:'federal',label:'1988–1996',caption:'1988–96 survey · Streets, buildings and land cover',credit:'Natural Resources Canada · NTDB 011K01'}
 ]
 const periods = [1900,1934,1952,1978,1988].map((year,i)=>({...sources[i],year,end:[1900,1934,1957,1978,1996][i]}))
 function atYear(year) {
@@ -54,10 +54,11 @@ $('north').onclick=()=>map.resetNorth()
 $('home').onclick=()=>{clearSelection(); map.easeTo({...home,pitch:map.getPitch()})}
 $('city').onclick=()=>{clearSelection(); map.fitBounds([[-60.204,46.127],[-60.168,46.168]],{padding:{top:95,bottom:125,left:55,right:55}})}
 const typeNames = {Buildings:'Building',Streets:'Street',Rail:'Railway',Industry:'Industrial site',Ground:'Grounds',
-  Trees:'Green space',Docks:'Waterfront',Landmark:'Landmark',Park:'Park',District:'District',Stacks:'Chimney'}
+  Trees:'Surveyed land cover',Docks:'Waterfront',Landmark:'Landmark',Park:'Park',District:'District',Stacks:'Chimney'}
 let archiveDraft=null
 function category(f) {
   const p=f.properties
+  if (p.group==='Streets' && p.note?.includes('Fork under review')) return 'Street · Fork under review'
   if (p.src==='ARCHIVE') return 'Approximate photo location'
   if ((p.src==='PIER' || p.src==='EARLY') && p.site) return 'Approximate site'
   return p.src==='DIRECTORY'?'Directory block':typeNames[p.group] || p.group
@@ -75,10 +76,11 @@ function select(features,focus=false,subject='') {
   for (const item of features) map.setFeatureState({source:'city',id:item.id},{selected:true})
   $('category').textContent=period.year + ' · ' + category(f)
   $('name').textContent=p.name
-  $('detail').textContent=p.note || (period.key==='federal' ?
+  const mixed=p.group==='Streets' && features.some(i=>i.properties.src!==p.src || i.properties.validDate!==p.validDate)
+  $('detail').textContent=(mixed?'Sections have different sources or dates. Select a section to check its record. ':'')+(p.note || (period.key==='federal' ?
     'The survey combines several years. Point symbols mark a location only.' :
     period.key==='plan-1265' ? 'Approximate position on the 1900 plan. Construction and opening dates are uncertain.' :
-    'Approximate location. Coverage varies between dates.')
+    'Approximate location. Coverage varies between dates.'))
   const list=$('history-list')
   list.replaceChildren()
   const entries=[...(p.history || [])]
@@ -110,18 +112,24 @@ function select(features,focus=false,subject='') {
   remember()
 }
 $('close').onclick=clearSelection
-const pickLayers=['pin','volumes','landmark','points','structures','pier','rail','streets','side-street','avenue','green','district','dock','grounds']
+const pickLayers=['pin','volumes','landmark','points','structures','pier','rail','streets','main-streets','side-street','avenue','green','district','dock','grounds']
 function hit(event) {
   const {x,y}=event.point
   const hits=map.queryRenderedFeatures([[x-3,y-3],[x+3,y+3]],{layers:pickLayers})
   return hits.map(h=>records[h.id]).find(Boolean)
+}
+function related(f) {
+  const p=f.properties
+  if (p.group!=='Streets' || p.anonymous || p.src==='NT') return [f]
+  // Keep the clicked segment first so its own date and evidence are shown.
+  return [f,...records.filter(i=>i!==f && i.properties.group===p.group && i.properties.name===p.name)]
 }
 map.on('click', e=>{
   if (window.pickArchivePoint?.(e)) return
   const f=hit(e)
   if (!f) return clearSelection()
   const p=f.properties
-  select(p.group==='Streets' && !p.anonymous && p.src!=='NT' ? records.filter(i=>i.properties.group===p.group && i.properties.name===p.name) : [f])
+  select(related(f))
 })
 map.on('mousemove',e=>{if (!map.isMoving()) map.getCanvas().style.cursor=hit(e)?'pointer':''})
 const input=$('search'), matches=$('matches')
@@ -130,7 +138,7 @@ function dismiss() {
   input.setAttribute('aria-expanded','false')
   input.removeAttribute('aria-activedescendant')
 }
-const normalize=s=>s.toLowerCase().replace(/[.’']/g,'').replace(/[–—]/g,'-').trim()
+const normalize=s=>streetName(s.trim().replace(/\.$/,'')).toLowerCase().replace(/[.’']/g,'').replace(/[–—]/g,'-').trim()
 function matchedSubject(p,term) {
   if (normalize(p.name).includes(term)) return
   return p.history?.find(e=>normalize(e.subject).includes(term))?.subject ||
@@ -225,7 +233,7 @@ async function show(next, restore=false) {
   photosFor(next.year)
   $('credit').textContent=next.credit+' · Shared water reference © NRCan 1988–96'
   const retained=records.find(f=>wanted && f.properties.key===wanted)
-  if (retained) select([retained])
+  if (retained) select(related(retained))
   remember()
   map.once('idle',()=>{
     if (step!==sequence || !$('error').hidden) return

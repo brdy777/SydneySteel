@@ -37,7 +37,9 @@ Find **Victoria Park** in 1900, then move to 1942 and open the aerial photograph
 
 ## Reading a year
 
-The date is a way to explore the evidence. Some years reuse an earlier map, and some photographs have approximate dates. Gaps do not establish that a building disappeared. The shoreline and brooks use one provisional 1988–96 reference across dates. Recent streets have partial coverage, and the 2026 map combines records from different years.
+The date is a way to explore the evidence. Some years reuse an earlier map, and some photographs have approximate dates. Gaps do not establish that a building disappeared. The shoreline and brooks use one provisional 1988–96 reference across dates. Search for **Prince Street** or **Prince St**. Select Prince or Grand Lake in 1933 and 1934 to see the unresolved fork. Select a street segment to read its own source when dates vary along the route.
+
+The 1988–96 survey includes vegetation, wetlands and sports grounds. Its start year does not date their appearance. From 1997 through 2025 the map retains older roads where later records leave gaps. The [street comparison](data/roadReview.csv) lists possible matches for review. The 2006 study overlay is excluded. The 2026 map combines provincial records from different years.
 
 ## Project guides
 

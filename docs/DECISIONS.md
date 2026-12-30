@@ -1,5 +1,13 @@
 # Sydney Atlas decisions
 
+## Survey changes and street review
+
+The [comparison](../data/roadReview.csv) covers 1,748 NTDB street records. Each row gives a survey key, possible name, matching source keys, CanVec segment candidates, the first display year fully superseded and the first survey vertex in longitude and latitude. Blank fields mean unresolved. The generator compares the original traces before display adjustments. The 1934 illustration is context for 1951. No separate 1951 survey was used.
+
+A candidate requires a generic road at least 28 m long with at least 80% inside one named CanVec corridor (16 m tolerance). The earlier same-name tests require at least 65% overlap within 32 m. They give 280 leads on the illustration, 654 on [1952–57](https://archives.novascotia.ca/maps/archives/?ID=1639) and 660 on [1978](https://archives.novascotia.ca/maps/archives/?ID=1966). The latter two share 644 matches across 168 names. Their traces sometimes share the same geometry, so these are not independent surveys of precise positions. A separate column flags 11 Welton candidates along the identical Grand Lake trace. The review is stricter about ambiguous later names than the existing map labels. No proposed names or dates are applied from this table.
+
+From 1997 through 2025 retain NTDB roads as dated context. Compare each straight portion with available CanVec lines within 12 m and 30 degrees in either direction. Once over 65% is covered, show only uncovered stretches longer than 12 m until those too are replaced. The limits are display choices. Short gaps, offset intersections and parallel routes still need inspection. Source dates do not establish construction, closure or removal. The desktop omits the 2006 aerial study overlay and no longer suppresses roads underneath it. The archived source is unchanged. The mixed-date provincial network remains separate in 2026.
+
 ## 24 December 2026 · One map through time
 
 The desktop map is the product. Earlier instructions to finish survey comparisons or wait for a separate review are retired. The window refreshes on saved changes. Dark is the default, with alternate palettes and 3D available in place.

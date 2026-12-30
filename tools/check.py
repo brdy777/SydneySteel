@@ -114,7 +114,7 @@ def rebuild():
     # Recreate only the generator inputs in an isolated directory. No changes to the checkout.
     with tempfile.TemporaryDirectory(prefix="atlas-rebuild-") as temp:
         copy = Path(temp)
-        outputs = ["data/library.js", "data/library.csv", "README.md", "data/viewLabels.js"]
+        outputs = ["data/library.js", "data/library.csv", "README.md", "data/viewLabels.js", "data/roadReview.csv"]
         for name in ["assets", "data", "project", "tools"]:
             shutil.copytree(ROOT / name, copy / name, ignore=shutil.ignore_patterns("__pycache__"))
         for name in outputs:

@@ -2,6 +2,10 @@
 
 ## Next task
 
+**Prince and Grand Lake remains under review.** Search Prince Street at the same camera in 1933, 1934, 1951 and 1952. The [1900 plan](https://archives.novascotia.ca/maps/archives/?ID=1265) supplies the fork through 1933. The [1934 illustration](../assets/beaton1934.jpg) supplies the following 18 views. Neither switch dates a change on the ground. Keep both original geometries pending owner confirmation. Seek a dated Ashby aerial or directory entry showing the continuation east of Whitney and compare Upper Prince, Sutherland and Cornishtown separately.
+
+**Survey review.** Use the [street comparison](../data/roadReview.csv) and [matching rules](DECISIONS.md). Check Prince at Disco in 2006, 2007 and 2013. The earlier survey now supplies the remaining end until the later segment covers it. Check Welton against the Grand Lake trace next. Verify the 147 full or partial federal records still used in 2025 against dated sources before changing their dates. The 2026 provincial reference is separate. No private files required for road comparisons.
+
 **Manual North End review.** Open References on the 19 February 1942 RCAF photograph. Check 6 and 7 (possible Pleasant and Cossitt openings on George) with the owner, then 5 and 8 (Louisa and DesBarres). Mark 9 is a rail lead. Recognising a street does not establish intersections or house identities. Use owner-confirmed photo points for new map matches. Do not transfer modern lines or a later industrial layout into 1942.
 
 Use **Open undated aerial** for [NSIS 19719](https://archives.novascotia.ca/information-service/archives/?ID=2440). Check the possible North End corner (1), roundhouse (2), bank (3), stack (4), track (5) and lettering (6). [CN dates its logo to 1960](https://www.cn.ca/en/newsroom/stories/20210204-allan-fleming). Ask the owner to inspect the lettering. No exact year, camera or map positions have been established. Public marks are pending suggestions. Local decisions in the private ledger override the starters. Both views were tested with synthetic decisions only.

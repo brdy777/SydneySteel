@@ -6,7 +6,7 @@ const vm = require('node:vm')
 
 const context = vm.createContext({window:{}})
 for (const script of ['src/atlas-scenes','data/early','data/streetAtlas','data/terrainAtlas',
-  'data/beatonAtlas','data/historic','data/censusRoads','data/modern','data/after','data/viewLabels',
+  'data/beatonAtlas','data/historic','data/censusRoads','data/modern','data/viewLabels',
   'live-app/grid','live-app/plan1900','live-app/geography']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..',script+'.js'),'utf8'),context,{filename:script})
 }
@@ -43,12 +43,30 @@ async function run() {
     if (!key.startsWith('year-')) continue
     assert(context.atlasCoverage(year).caption)
     assert(rows.some(f=>f.properties.group==='Streets'))
-    assert.equal(rows.some(f=>f.properties.src==='AIR'),year===2006)
+    assert(!rows.some(f=>f.properties.src==='AIR'))
+    if (year<2026) {
+      const keys=new Set(rows.map(f=>f.properties.key))
+      for (const {properties:p} of federal.filter(f=>f.properties.group==='Streets')) {
+        assert.equal(keys.has(p.key),!(viewLabels.replaced[p.key]<=year),key+' '+p.key)
+      }
+      assert.equal(rows.filter(f=>f.properties.src==='RN').length,
+        censusRoads.features.filter(f=>f.properties.validYear<=year).length)
+      if (year>=2007) {
+        assert(rows.some(f=>f.properties.src==='RN' && f.properties.name==='Prince St'))
+        assert(rows.some(f=>f.properties.group==='Streets' && f.properties.src==='NT'))
+      }
+    }
     assert.equal(rows.some(f=>f.properties.src==='NS'),year===2026)
     assert.equal(rows.some(f=>f.properties.src==='RN'),year>=2005 && year<2026)
     assert(rows.every(f=>!f.properties.validYear || f.properties.validYear<=year))
     assert(!rows.some(f=>f.properties.src==='NT' && ['Buildings','Industry'].includes(f.properties.group)))
   }
+  const join = (await view('year-2007')).find(f=>f.properties.key==='N419322650')
+  assert.equal(join.geometry.type,'MultiLineString')
+  assert.equal(join.geometry.coordinates.length,1)
+  const [start,end]=join.geometry.coordinates[0]
+  assert((end[0]-start[0])*77300>15)
+  assert(!(await view('year-2013')).some(f=>f.properties.key===join.properties.key))
   await assert.rejects(view('year-2027'),/Unsupported/)
   console.log('35 views, '+reference.length+' shared water features, '+names.size+' inferred names on '+streets.length+' surveyed roads')
 }

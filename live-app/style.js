@@ -83,11 +83,15 @@ function atlasStyle(theme=mapTheme) {
   fill('structures',buildings,['case',kind('Industry'),c.industry,c.structure],{'fill-outline-color':c.wall})
   const point = all(shape('Point'),kind('Buildings','Industry','Stacks'))
   add('points','circle',point,{'circle-color':['case',kind('Stacks'),c.stack,c.point],
-    'circle-radius':zoom(12,1,15,2.1,18,4),'circle-stroke-color':c.outline,'circle-stroke-width':0.55},{},13)
+    'circle-radius':zoom(12,1,15,2.1,18,4),'circle-stroke-color':c.outline,'circle-stroke-width':0.55,
+    'circle-opacity':zoom(13,['case',['==',['get','src'],'NS'],.12,1],16,['case',['==',['get','src'],'NS'],.55,1],17,1),
+    'circle-stroke-opacity':zoom(13,['case',['==',['get','src'],'NS'],0,1],17,1)},{},13)
   line('rail',tracks,c.rail,zoom(12,1.7,15,3.6,18,7))
   line('ties',tracks,c.ties,zoom(12,.8,15,1.9,18,4),{'line-dasharray':[3,4]})
   line('casing',road,c.casing,zoom(11,1.7,13,width(6,4),15,width(13,10),17,width(32,27),19,width(107,86)))
-  line('streets',road,['case',main,c.main,c.street],zoom(11,1,13,width(4.4,2.5),15,width(11,8),17,width(29,24),19,width(103,82)))
+  // Keep the main route visible over side-street end caps in every palette.
+  line('streets',all(road,['!',main]),c.street,zoom(11,1,13,2.5,15,8,17,24,19,82))
+  line('main-streets',all(road,main),c.main,zoom(11,1,13,4.4,15,11,17,29,19,103))
   // Display heights in metres are illustrative. Point symbols have no footprint.
   add('volumes','fill-extrusion',buildings,{
     'fill-extrusion-color':['case',kind('Industry'),c.industry,c.structure],

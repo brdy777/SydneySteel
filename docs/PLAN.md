@@ -29,10 +29,10 @@ Show confirmed geometry directly. Use an approximate point or a parent district 
 
 ## Geography shared across years
 
-- **Roads.** For modern coverage, investigate 2005–2013. The 2007 switch drops the remaining federal reference all at once. Match replacements by segment, test intersections and retain unmatched roads as dated references. Verify extensions, reroutes and removals independently of dataset edit dates. Leave 2026 GIS streets and buildings alone for now.
+- **Roads.** Review the [street comparison](../data/roadReview.csv). Check the 2005–2013 joins where segments from different surveys meet, especially near parallel ramps and short crossings. Verify extensions, reroutes and removals independently of dataset edit dates. Leave 2026 GIS streets and buildings alone for now.
 - **Water.** Keep stable stretches of the shared 1988–96 reference. Date local exceptions for Muggah Creek, Wash Brook, harbour fill, slag, wharves, Tar Ponds, coke ovens and Open Hearth Park. Separate early reclamation, shutdown, demolition, treatment, channel work, capping, grading and later planting. Prefer as-built surveys, completion and monitoring records. Carry verified finished sections through 2026. Avoid a single completion date for the whole coast.
 - **Rail.** Review the three schematic 1934 lines against surviving main lines, dated rail surveys, bridges, crossings and junctions. Reuse confirmed common stretches. Distinguish active, idle, removed and former corridors. Verify industrial branches, yards, pier approaches, curves and connections separately.
-- **Ground.** Keep 2006 clearing geometry selectable with subdued fills. Hide generic study names by default and reserve remediation boundaries and stages for optional layers. Apply the same convention across years.
+- **Ground.** Keep the 2006 study overlay out of the desktop map. Preserve the source for separate review.
 - **Relief and land cover.** Use offline elevation shading for stable slopes and valleys. Account for excavation, fill and regrading separately. Distinguish woodland, open vegetation, farms, marsh, built areas, industrial ground, bare soil and rehabilitation in every palette. Start around Whitney Pier. Unknown cover stays neutral. Never infer trees from missing houses or project all 1988–96 vegetation backward.
 
 ## Coverage by period

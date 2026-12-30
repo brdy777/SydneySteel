@@ -152,7 +152,26 @@ async function check(folder) {
     await page.keyboard.press('Escape')
     assert(await page.evaluate(()=>map.queryRenderedFeatures({layers:['side-street','avenue']}).some(f=>f.properties.src==='NT-label')))
     await capture('survey')
-    for(const year of [1996,1997,2006,2016,2026,1900]){
+    await page.evaluate(()=>map.jumpTo({center:[-60.17532,46.14109],zoom:15.4}))
+    for (const year of [1933,1934,1951,1952,1987,1988,1996,1997,2006,2007,2012,2013,2016,2025,2026]) {
+      await goToYear(year)
+      await page.fill('#search','Prince Street')
+      assert.equal(await page.locator('#item-0').evaluate(el=>el.firstChild.textContent),'Prince St')
+      await page.keyboard.press('Escape')
+      const result=await page.evaluate(()=>{
+        const streets=records.filter(f=>f.properties.group==='Streets')
+        const prince=streets.find(f=>f.properties.name==='Prince St')
+        return [streets.length,streets.filter(f=>f.properties.src?.startsWith('NT')).length,
+          prince.properties.note?.includes('Fork under review')||false,records.some(f=>f.properties.src==='AIR')]
+      })
+      assert.equal(result[2],year<1952)
+      assert.equal(result[3],false)
+      console.log(year, result[0],'street records,',result[1],'federal')
+      if ([1933,1934,1952,1987,1988,2006,2007,2013,2026].includes(year)) await capture('prince-'+year)
+    }
+    await click('#home')
+    await page.waitForFunction(()=>!map.isMoving())
+    for(const year of [1996,1997,2006,2007,2016,2026,1900]){
       await goToYear(year)
       console.log(year,await page.innerText('#coverage'))
       if(year===2026) await capture('latest')
