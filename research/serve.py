@@ -66,8 +66,11 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size < 1000000:
                 raise ValueError('Unexpected size')
             data = json.loads(self.rfile.read(size))
-            rev = s.ledger.save(data['key'],data['rev'],data['row'])
-            self.respond(dict(rev=rev))
+            if 'edits' in data:
+                self.respond(dict(revisions=s.ledger.save_many(data['edits'])))
+            else:
+                rev = s.ledger.save(data['key'],data['rev'],data['row'])
+                self.respond(dict(rev=rev))
         except Conflict as err:
             self.respond(dict(error=str(err)),code=409)
         except (ValueError,KeyError,TypeError,IndexError,RecursionError):

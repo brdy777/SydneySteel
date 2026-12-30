@@ -14,6 +14,8 @@
 <span class="small" id="summary"></span><button id="questions">Open questions</button>
 <button id="csv">Task CSV</button><button id="backup">Export JSON</button></header>
 <main>
+<button id="leftToggle" aria-controls="library" class="paneToggle">Library</button>
+<button id="rightToggle" aria-controls="inspector" class="paneToggle">Inspector</button>
 <aside id="library">
 <input id="search" type="search" placeholder="Search titles, streets, notes or IDs" aria-label="Search">
 <select id="district" aria-label="District"></select>
@@ -23,21 +25,36 @@
 <div class="pair"><span id="count"></span><button id="reset">Clear filters</button></div>
 <span hidden id="outside">Current image is outside these filters.</span><div id="list"></div>
 </aside>
+<div class="split" id="leftSplit" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Library width"></div>
 <section id="viewer">
 <div class="heading"><button id="openGeometry">Camera &amp; Geometry</button><div id="meta" class="small"></div><h1 id="title"></h1></div>
 <div class="bar" id="tools">
 <button data-tool="pan" class="active">Pan</button><button data-tool="point">Point</button>
 <button data-tool="line">Line</button><button data-tool="arrow">Arrow</button><button data-tool="polygon">Polygon</button>
+<label id="traceOption" hidden><input id="trace" type="checkbox">Trace bends</label>
 <button id="finish" hidden>Finish</button><button id="cancel" hidden>Cancel</button>
 <button id="overlay">Hide marks</button>
+<button popovertarget="guide" id="help">How to mark</button>
+<div id="guide" popover>
+<div class="pair"><b>What are you trying to show?</b><button popovertarget="guide" popovertargetaction="hide">Close</button></div>
+<p><b>Look closer</b> · Scroll to zoom. In Pan, drag empty space to move the view. Double-click to fit. Hide marks clears the view temporarily.</p>
+<p><b>Street or pier</b> · Point marks one recognizable corner. Line joins two clicks. For a row of houses, label it “possible street” if the road is hidden. Arrow points from a start to a detail.</p>
+<p><b>Shoreline</b> · Select Line, tick Trace bends and click along the visible water edge. Finish at a gap. Start a new line after it. Note shadows, tide or uncertainty.</p>
+<p><b>Block or building</b> · Polygon closes a shape. Click corners and Finish. Say whether you see a roof, walls or ground. A roof in an angled photo can be offset from its base.</p>
+<p><b>Edit</b> · In Pan, drag a number to move a mark or a dot to reshape it. Delete in Review. Open a reference as the main photo to delete its marks. Save keeps changes to both photos.</p>
+<p><b>Place it</b> · Links compares photos. In Camera &amp; Geometry use Link point for the same landmark on photo and map. Repeat around your subject. Footprint sketches a proposed ground outline on the map.</p>
+<p>Saved marks and notes travel in Export JSON. They help a reviewer or AI check evidence. The desk cannot infer location, height or a 3D building from a trace alone.</p>
+</div>
 </div>
 <div id="stage"><canvas id="photo"></canvas><div id="second" hidden><canvas id="other"></canvas><button id="closeCompare">Close comparison</button></div></div>
 <div id="hint"></div>
+<div id="markEdit" class="pair" hidden><b id="markSide"></b><input id="markLabel" aria-label="Selected mark name"><button id="removeMark">Delete</button><button id="doneMark">Done</button></div>
 <div class="bar"><button id="previous">←</button><button id="next">→</button><button id="fit">Fit</button>
 <button id="actual">1:1</button><button id="less">−</button><button id="more">+</button>
 <button id="large">Expand</button><a target="_blank" rel="noopener" id="original">Original ↗</a></div>
 <div class="caption" id="credit"></div>
 </section>
+<div class="split" id="rightSplit" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Inspector width"></div>
 <aside id="inspector">
 <nav><button class="active" data-page="review">Review</button><button data-page="links">Links</button><button data-page="locate">Map</button><button data-page="tasks">Evidence</button><button hidden id="atlasTab" data-page="transfer">Atlas</button></nav>
 <div id="scroll">
@@ -61,16 +78,16 @@
 <details><summary id="areaLabel">Areas</summary><div id="areas"></div></details>
 <label>Streets and landmarks<input id="tags" placeholder="e.g. porch, Victoria Road"></label>
 <label>Observation<textarea id="notes" rows="4"></textarea></label>
-<h2>Image marks</h2><div id="marks"></div>
+<h2>Image marks</h2><div class="caption" id="markHelp"></div><div id="marks"></div>
 <details><summary>Source and rights</summary><p id="source"></p></details>
 <details id="log"><summary>Revision history</summary><div id="history"></div></details>
 </section>
 <section id="links" hidden>
-<h2>Connected views</h2><div id="chain"></div>
+<p class="caption">Drag a number on either photo in Pan. Click it to select a link end. Save records changes to both photos. Add connection only when comparing evidence.</p><h2>Connected views</h2><div id="chain"></div>
 <h2>Compare a second view</h2>
 <input id="find" type="search" placeholder="Find a title, detail or ID" aria-label="Find second view">
 <select id="target" aria-label="Second view"></select>
-<label>Here<select id="from"></select></label><label>There<select id="to"></select></label>
+<label>Left photo<select id="from"></select></label><label>Right photo<select id="to"></select></label>
 <label>Connection<select id="confidence"><option>Compare</option><option>Likely</option><option>Verified</option><option>Rejected</option></select></label>
 <label>Reason<textarea id="why" rows="3" placeholder="Which details agree or conflict?"></textarea></label>
 <button id="join">Add connection</button>
@@ -78,10 +95,12 @@
 <section id="locate" hidden>
 <h2>Modern reference · north up</h2>
 <div id="mapControls" class="bar"><button data-mode="move" class="active">Pan</button><button data-mode="camera">Camera</button><button data-mode="subject">Subject</button><button id="mapFit">Fit</button></div>
+<div class="caption">Camera is where the photo was taken. Subject is what you see. Click to drop a pin, then drag it in Pan. These are estimates.</div>
 <canvas id="map"></canvas><div class="caption" id="position"></div>
 <button id="unpin">Clear pins</button>
 <label>Proposed direction and basis<input id="bearing" placeholder="Unknown"></label>
-<h2>Dwelling candidates</h2><div id="propertyNote" class="caption"></div>
+<button id="mapSize">Larger map</button>
+<h2>Dwelling candidates</h2><p class="caption">Search addresses and reported years. Locate highlights a modern match. Use as lead starts an evidence note. A photo outline cannot identify a house automatically.</p><div id="propertyNote" class="caption"></div>
 <div class="pair"><input id="address" value="Victoria Rd" aria-label="Address"><input id="cutoff" type="number" value="1912" aria-label="Built through"></div>
 <label><input type="checkbox" id="residential">Only single residential overlaps</label>
 <div id="matches"></div>

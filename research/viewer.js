@@ -26,9 +26,14 @@ const message=text=>$('message').textContent=text
 const imageURL=k=>'/image/'+encodeURIComponent(k)
 let db, key, draft, visible=[], queued=false, dirty=false, saving=false
 let tool='pan', points=[], showMarks=true
-const row=k=>k===key?draft:db.rows[k]
+const references=new Map()
+const row=k=>k===key?draft:references.get(k)??db.rows[k]
+function editable(k){
+  if(k!==key&&!references.has(k))references.set(k,structuredClone(db.rows[k]))
+  return row(k)
+}
 const label=k=>db.items[k].date+' · '+db.items[k].title
-const dirtyEdit=()=>{dirty=true; window.deskPair?.send('dirty',true); message('Unsaved edits')}
+const dirtyEdit=()=>{dirty=true; window.deskPair?.send('dirty',true); message(references.size?'Unsaved · '+references.size+' reference(s) included':'Unsaved edits')}
 function matches(k,q) {
   const r=db.rows[k], item=db.items[k]
   return [k,item.title,item.credit,item.note,item.date,item.reason,r.tags,r.notes,r.question,r.owner,
@@ -70,6 +75,7 @@ function reset() {
   list()
 }
 function page(id) {
+  if(id!=='links'&&(editing?.view===secondary||drawing===secondary))choose('pan')
   if(id!=='links')$('second').hidden=true
   all('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===id);$(b.dataset.page).hidden=b.dataset.page!==id})
   $('scroll').scrollTop=0
@@ -78,7 +84,8 @@ function page(id) {
   if(id==='links'){targets()}
 }
 function openItem(k,force=false) {
-  if (!k||saving||(!force&&dirty&&!confirm('Discard the unsaved edits to this image?'))) return
+  if (!k||saving||(!force&&dirty&&!confirm('Discard all unsaved edits, including any reference photos?'))) return
+  references.clear()
   key=k
   $('outside').hidden=visible.includes(key)
   draft=structuredClone(db.rows[k])
@@ -122,15 +129,19 @@ async function save() {
   saving=true
   $('inspector').inert=$('viewer').inert=true
   try {
+    const edits=[key,...references.keys()].map(k=>({key:k,rev:db.revisions[k],row:row(k)}))
     const response=await fetch('/save',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({key,rev:db.revisions[key],row:draft})})
+      body:JSON.stringify({edits})})
     const result=await response.json()
     if (!response.ok) throw Error(result.error)
-    db.revisions[key]=result.rev
-    db.rows[key]=structuredClone(draft)
+    for(const edit of edits){
+      db.revisions[edit.key]=result.revisions[edit.key]
+      db.rows[edit.key]=structuredClone(edit.row)
+    }
+    references.clear()
     dirty=false
     window.deskPair?.send('dirty',false)
-    message('Saved · '+result.rev)
+    message('Saved · '+(edits.length>1?edits.length+' photos':db.revisions[key]))
     $('log').open=false
     list()
     if(!$('geometry').open)document.querySelector('.selected')?.scrollIntoView({block:'nearest'})
@@ -147,6 +158,8 @@ $('log').ontoggle=async()=>{
     const el=entry('history',h.saved+(h.rev?' UTC':''),h.row.status+' · '+h.row.marks.length+' marks')
     el.append(button('Load revision '+h.rev,()=>{
       if(dirty&&!confirm('Replace unsaved changes with this revision?'))return
+      references.clear()
+      choose('pan')
       draft=structuredClone(h.row)
       fill()
       dirtyEdit()
@@ -159,32 +172,85 @@ $('log').ontoggle=async()=>{
 class Photo {
   constructor(id) {
     this.canvas=$(id)
-    this.observer=new ResizeObserver(()=>this.fit())
+    this.observer=new ResizeObserver(()=>{
+      const w=this.canvas.clientWidth,h=this.canvas.clientHeight
+      if(!w||!h||!this.img)return
+      if(!this.custom)return this.fit()
+      this.x+=(w-this.width)/2
+      this.y+=(h-this.height)/2
+      this.width=w
+      this.height=h
+      this.paint()
+    })
     this.observer.observe(this.canvas)
     const c=this.canvas
     c.onwheel=e=>{e.preventDefault();this.zoom(e.deltaY<0?1.2:1/1.2,e.offsetX,e.offsetY)}
     c.onpointerdown=e=>{
       if(!this.img||e.button!==0)return
-      if(id==='photo'&&tool!=='pan') {
-        const x=(e.offsetX-this.x)/(this.scale*this.img.width)
-        const y=(e.offsetY-this.y)/(this.scale*this.img.height)
-        if(x<0||x>1||y<0||y>1)return
-        points.push([x,y])
-        if(tool==='point'||(tool!=='polygon'&&points.length===2)) finish()
-        else this.paint()
-      } else {
-        c.setPointerCapture(e.pointerId)
-        this.drag=[e.clientX-this.x,e.clientY-this.y]
+      const p=this.normal(e)
+      if(tool!=='pan'){
+        if((drawing&&drawing!==this)||p.some(v=>v<0||v>1))return
+        drawing=this
+        points.push(p)
+        if(tool==='point'||(!multi()&&points.length===2))finish()
+        else{
+          $('finish').disabled=points.length<(tool==='polygon'?3:2)
+          $('trace').disabled=true
+          this.paint()
+        }
+        return
+      }
+      const hit=this.hit(e)
+      c.setPointerCapture(e.pointerId)
+      this.drag={x:e.clientX,y:e.clientY,left:this.x,top:this.y}
+      if(hit){
+        this.drag.hit=hit
+        this.drag.before=row(this.key).marks[hit.i][3]
       }
     }
     c.onpointermove=e=>{
-      if(!this.drag)return
-      this.x=e.clientX-this.drag[0]
-      this.y=e.clientY-this.drag[1]
+      const d=this.drag
+      if(!d){
+        if(this.img&&tool==='pan')c.style.cursor=this.hit(e)?'move':'grab'
+        return
+      }
+      const dx=e.clientX-d.x,dy=e.clientY-d.y
+      if(d.hit){
+        if(!d.moved&&Math.hypot(dx,dy)<3)return
+        d.moved=true
+        const {i,j}=d.hit,whole=j===0&&!e.shiftKey
+        const offsets=[dx/(this.img.width*this.scale),dy/(this.img.height*this.scale)]
+        for(const pt of whole?d.before:[d.before[j]]){
+          offsets.forEach((v,k)=>offsets[k]=Math.max(-pt[k],Math.min(1-pt[k],v)))
+        }
+        editable(this.key).marks[i][3]=d.before.map((pt,n)=>whole||n===j?pt.map((v,k)=>v+offsets[k]):pt)
+        dirtyEdit()
+      }else{
+        this.custom=true
+        this.x=d.left+dx
+        this.y=d.top+dy
+      }
       this.paint()
     }
+    c.onpointerup=()=>{
+      const hit=this.drag?.hit
+      this.drag=null
+      if(hit)selectMark(this,hit.i)
+    }
     c.onlostpointercapture=()=>this.drag=null
-    c.ondblclick=()=>{if(id!=='photo'||tool==='pan')this.fit()}
+    c.ondblclick=e=>{if(tool==='pan'&&this.img&&!this.hit(e))this.fit()}
+  }
+  normal(e){
+    return [(e.offsetX-this.x)/(this.scale*this.img.width),(e.offsetY-this.y)/(this.scale*this.img.height)]
+  }
+  hit(e){
+    if(!showMarks)return
+    const marks=row(this.key).marks
+    for(let i=marks.length-1;i>=0;i--){
+      const j=marks[i][3].findIndex(([a,b],n)=>Math.hypot(
+        e.offsetX-this.x-a*this.img.width*this.scale,e.offsetY-this.y-b*this.img.height*this.scale)<(n?7:12))
+      if(j>=0)return {i,j}
+    }
   }
   load(k) {
     this.key=k
@@ -198,6 +264,9 @@ class Photo {
   fit() {
     if(!this.img||!this.canvas.clientWidth)return
     const w=this.canvas.clientWidth,h=this.canvas.clientHeight
+    this.width=w
+    this.height=h
+    this.custom=false
     this.scale=Math.min(w/this.img.width,h/this.img.height)
     this.x=(w-this.scale*this.img.width)/2
     this.y=(h-this.scale*this.img.height)/2
@@ -205,6 +274,7 @@ class Photo {
   }
   zoom(factor,a=this.canvas.clientWidth/2,b=this.canvas.clientHeight/2) {
     if(!this.img)return
+    this.custom=true
     const s=Math.min(20,Math.max(.005,this.scale*factor))
     this.x=a-(a-this.x)*s/this.scale
     this.y=b-(b-this.y)*s/this.scale
@@ -222,13 +292,13 @@ class Photo {
     ctx.drawImage(this.img,this.x,this.y,w,h)
     if(!showMarks)return
     const marks=[...row(this.key).marks]
-    if(c.id==='photo'&&points.length)marks.push(['',tool,'',points])
+    if(this===drawing&&points.length)marks.push(['',tool,'',points])
     ctx.shadowBlur=3
     ctx.shadowColor='#000'
     ctx.font='bold 12px system-ui'
     marks.forEach(([mid,kind,name,pts],i)=>{
       const xy=pts.map(([a,b])=>[this.x+a*w,this.y+b*h])
-      ctx.strokeStyle=ctx.fillStyle=mid?'#ffd076':'#8ae4d0'
+      ctx.strokeStyle=ctx.fillStyle=mid&&!(editing?.view===this&&editing.i===i)?'#ffd076':'#8ae4d0'
       ctx.lineWidth=2
       ctx.beginPath()
       xy.forEach(p=>ctx.lineTo(...p))
@@ -241,6 +311,11 @@ class Photo {
         }
       }
       ctx.stroke()
+      for(const pt of xy.slice(1)){
+        ctx.beginPath()
+        ctx.arc(...pt,4,0,Math.PI*2)
+        ctx.fill()
+      }
       const [x,y]=xy[0]
       ctx.beginPath()
       ctx.arc(x,y,10,0,2*Math.PI)
@@ -251,31 +326,74 @@ class Photo {
   }
 }
 const primary=new Photo('photo'),secondary=new Photo('other')
+let editing=null,drawing=null
+const multi=()=>tool==='polygon'||(tool==='line'&&$('trace').checked)
+function closeEditor(){
+  editing=null
+  $('markEdit').hidden=true
+  primary.paint()
+  secondary.paint()
+}
+function selectMark(view,i){
+  const [id,,name]=row(view.key).marks[i]
+  editing={view,i}
+  const right=view===secondary
+  $(right?'to':'from').value=id
+  $('markEdit').hidden=false
+  $('markSide').textContent=(right?'Right ':$('second').hidden?'Mark ':'Left ')+(i+1)
+  $('markLabel').value=name
+  $('removeMark').hidden=right
+  primary.paint()
+  secondary.paint()
+}
+$('markLabel').oninput=()=>{
+  const {view,i}=editing,name=$('markLabel').value.trim()
+  if(!name)return
+  editable(view.key).marks[i][2]=name
+  dirtyEdit()
+  renderMarks()
+  connections()
+}
+$('markLabel').onblur=()=>{
+  if(editing)$('markLabel').value=row(editing.view.key).marks[editing.i][2]
+}
+$('removeMark').onclick=()=>$('marks').children[editing.i].lastElementChild.click()
+$('doneMark').onclick=closeEditor
+$('markLabel').onkeydown=e=>{if(e.key==='Enter')closeEditor()}
+$('trace').onchange=()=>choose('line')
 function choose(kind) {
   tool=kind
   points=[]
-  $('photo').style.cursor=kind==='pan'?'grab':'crosshair'
+  drawing=null
+  closeEditor()
+  for(const id of ['photo','other'])$(id).style.cursor=kind==='pan'?'grab':'crosshair'
   all('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool))
-  $('finish').hidden=kind!=='polygon'
+  $('traceOption').hidden=kind!=='line'
+  $('trace').disabled=false
+  $('finish').hidden=!multi()
+  $('finish').disabled=true
   $('cancel').hidden=kind==='pan'
-  $('hint').textContent=kind==='pan'?'Scroll to zoom · Drag to pan · Double-click to fit':
-    kind==='polygon'?'Click three or more corners, then Finish.':kind==='point'?'Click the feature.':'Click a start point and an end point.'
+  $('hint').textContent={
+    pan:'Scroll to zoom · Drag background to pan · Drag a number to move, a dot to reshape · Double-click to fit',
+    point:'Click a landmark, such as a street corner. Give it a name below.',
+    polygon:'Click at least three corners of a block or roof. Finish closes the shape.',
+    line:multi()?'Click along a visible edge. Finish ends the trace without closing it.':'Click both ends of a street segment. For a shoreline, choose Trace bends.',
+    arrow:'Click the tail, then the detail you want to point to.'
+  }[kind]
   if(kind!=='pan'&&!showMarks)$('overlay').click()
-  primary.paint()
 }
 function finish() {
-  if(tool==='polygon'&&points.length<3)return
-  const name=prompt('What does this mark show?')
-  if(name?.trim()){
-    draft.marks.push([crypto.randomUUID(),tool,name.trim(),points])
-    dirtyEdit()
-    renderMarks()
-    page('review')
-    $('marks').scrollIntoView({block:'nearest'})
-  }
+  if(!drawing||points.length<(tool==='polygon'?3:tool==='point'?1:2))return
+  const view=drawing,marks=editable(view.key).marks,i=marks.length
+  marks.push([crypto.randomUUID(),tool,tool[0].toUpperCase()+tool.slice(1)+' '+(i+1),points])
+  dirtyEdit()
+  renderMarks()
   choose('pan')
+  selectMark(view,i)
+  $('markLabel').select()
 }
 function renderMarks() {
+  $('markHelp').textContent=(key==='rcaf'&&!db.revisions[key]?'The first four marks are starting suggestions. ':'')+'Click a number to edit. Delete removes a mark. Hide marks only changes the view.'
   $('marks').replaceChildren()
   draft.marks.forEach(([id,kind,name],i)=>{
     const div=node('div','','entry pair'),input=node('input')
@@ -286,10 +404,11 @@ function renderMarks() {
       draft.marks[i][2]=input.value
       dirtyEdit();markOptions();connections()
     }
-    div.append(node('b',String(i+1)),input,button('×',()=>{
+    div.append(button(String(i+1),()=>{choose('pan');selectMark(primary,i)}),input,button('Delete',()=>{
       if(draft.links.some(l=>l[0]===id)||Object.values(db.rows).some(r=>r.links.some(l=>l[1]===key&&l[2]===id))){
         message('Remove the link before deleting its mark.');return
       }
+      closeEditor()
       draft.marks.splice(i,1)
       dirtyEdit();renderMarks();primary.paint()
     }))
@@ -299,7 +418,11 @@ function renderMarks() {
 }
 const markName=(k,id)=>row(k).marks.find(m=>m[0]===id)?.[2]||'Whole image'
 function markOptions(){
-  const select=(id,k)=>options(id,[['','Whole image'],...row(k).marks.map(([mid,,name],i)=>[mid,(i+1)+' · '+name])])
+  const select=(id,k)=>{
+    const previous=$(id).value
+    options(id,[['','Whole image'],...row(k).marks.map(([mid,,name],i)=>[mid,(i+1)+' · '+name])])
+    if(row(k).marks.some(m=>m[0]===previous))$(id).value=previous
+  }
   select('from',key)
   if($('target').value)select('to',$('target').value)
 }
@@ -312,6 +435,8 @@ function targets(){
   if(!$('links').hidden)compare()
 }
 function compare() {
+  if(editing?.view===secondary||drawing===secondary)choose('pan')
+  $('to').value=''
   const target=$('target').value
   $('second').hidden=!target
   if(target){
@@ -426,12 +551,13 @@ $('actual').onclick=()=>primary.zoom(1/primary.scale)
 $('less').onclick=()=>primary.zoom(.8)
 $('more').onclick=()=>primary.zoom(1.25)
 $('large').onclick=()=>{$('large').textContent=document.body.classList.toggle('wide')?'Collapse':'Expand'}
-$('closeCompare').onclick=()=>$('second').hidden=true
+$('closeCompare').onclick=()=>{choose('pan');$('second').hidden=true}
 $('find').oninput=targets
 $('target').onchange=()=>{markOptions();compare()}
 $('finish').onclick=finish
 $('cancel').onclick=()=>choose('pan')
 $('overlay').onclick=()=>{
+  if(showMarks)choose('pan')
   showMarks=!showMarks
   $('overlay').textContent=showMarks?'Hide marks':'Show marks'
   primary.paint();secondary.paint()
@@ -451,6 +577,60 @@ document.onkeydown=e=>{
   if(e.key==='ArrowLeft')step(-1)
   if(e.key==='ArrowRight')step(1)
 }
+// Keep the photograph reachable even when both panes are fully extended.
+function setupPanes(){
+  const panes=[
+    {side:'left',name:'Library',min:200,width:Math.min(310,innerWidth*.21)},
+    {side:'right',name:'Inspector',min:288,width:Math.min(400,innerWidth*.25)}
+  ]
+  function layout(priority){
+    let room=innerWidth-350
+    for(const pane of panes){
+      pane.size=pane.closed?0:Math.max(pane.min,pane.width)
+      room-=pane.size
+    }
+    for(const p of priority===panes[0]?[...panes].reverse():panes){
+      const cut=Math.max(0,Math.min(-room,p.size-p.min))
+      p.size-=cut
+      room+=cut
+    }
+    for(const p of panes){
+      const toggle=$(p.side+'Toggle'),bar=$(p.side+'Split')
+      $(p.name.toLowerCase()).hidden=!!p.closed
+      toggle.textContent=(p.closed?'Show ':'Hide ')+p.name
+      toggle.setAttribute('aria-expanded',String(!p.closed))
+      bar.hidden=!!p.closed
+      bar.setAttribute('aria-valuenow',Math.round(p.size))
+      bar.setAttribute('aria-valuemin',p.min)
+      bar.setAttribute('aria-valuemax',innerWidth-350-(panes.find(x=>x!==p).closed?0:panes.find(x=>x!==p).min))
+      document.body.style.setProperty('--'+p.side,p.size+'px')
+    }
+  }
+  for(const p of panes){
+    const bar=$(p.side+'Split'),sign=p.side==='left'?1:-1
+    $(p.side+'Toggle').onclick=()=>{p.closed=!p.closed;layout(p)}
+    bar.title='Drag to resize or use arrow keys. Double-click to reset.'
+    const size=w=>{p.width=w;layout(p);p.width=p.size}
+    let start
+    bar.onpointerdown=e=>{
+      if(e.button!==0)return
+      start=[e.clientX,p.size]
+      bar.setPointerCapture(e.pointerId)
+    }
+    bar.onpointermove=e=>{if(start)size(start[1]+sign*(e.clientX-start[0]))}
+    bar.onlostpointercapture=()=>start=null
+    bar.ondblclick=()=>size(sign===1?260:350)
+    bar.onkeydown=e=>{
+      if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+      e.stopPropagation()
+      e.preventDefault()
+      size(p.size+sign*(e.key==='ArrowLeft'?-24:24))
+    }
+  }
+  addEventListener('resize',()=>layout())
+  layout()
+}
+setupPanes()
 async function start() {
   db=await (await fetch('/api')).json()
   $('summary').textContent=Object.keys(db.items).length+' sources · Local only'

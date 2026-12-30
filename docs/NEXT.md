@@ -2,6 +2,12 @@
 
 ## Next task
 
+**Resume the 19 February 1942 Victoria Park review below with mark 1.** The roof group and camera remain unlocated. Use Hide marks first. The Archive Desk now saves edits to both compared views together. The UI, geometry, paired undo and full Atlas checks passed with disposable test data. No historical placement follows from these checks.
+
+### Streets awaiting owner review
+
+Desktop views checked for 1906, 1907, 1934, 1951 and 1952. The 1951 view carries the 1934 layout. The 1952 sheet changes the adjoining streets. These are display boundaries, not construction dates.
+
 **Review Wentworth Park in 1934.** Trinity now meets George inland and Crescent follows the ponds from Kings to Argyle via South Bentinck. Compare 1951 and 1952. The curves are approximate, based on the 1934 illustration, McAlpine p. 1290, NS Archives 1639 and provincial roads. The short Center approach is included with Trinity for display. Leave the remaining downtown streets unchanged pending dated evidence.
 
 **Review the Union corridor with the owner in the Atlas.** Compare 1906, 1907, 1934, 1951 and 1952 at Cottage Road, then follow Union across Center and Brookland to Terrace. Check the eastern continuation toward Ashby Road against an independent dated map before extending it. McAlpine names the destination but the current line ends at Terrace. Look for a dated source for the Sheriff change and for Rigby south of Center on the mid-century sheet. Keep the photo investigation below available separately.

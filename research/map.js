@@ -146,16 +146,31 @@ mapCanvas.onwheel=e=>{
   paintMap()
 }
 mapCanvas.onpointerdown=e=>{
+  if(e.button!==0)return
   if(mode!=='move'){
     draft[mode]=lonlat(e.offsetX,e.offsetY)
     setMode('move');dirtyEdit();paintMap()
   }else{
     mapCanvas.setPointerCapture(e.pointerId)
-    drag=[e.clientX,e.clientY,center]
+    const pin=['subject','camera'].find(k=>{
+      if(!draft[k])return false
+      const [x,y]=xy(draft[k])
+      return Math.hypot(e.offsetX-x,e.offsetY-y)<11
+    })
+    drag=[e.clientX,e.clientY,center,pin]
   }
 }
 mapCanvas.onpointermove=e=>{
   if(!drag)return
+  if(drag[3]){
+    const p=lonlat(e.offsetX,e.offsetY)
+    if(Math.abs(p[0])<=180&&Math.abs(p[1])<=90){
+      draft[drag[3]]=p
+      dirtyEdit()
+      paintMap()
+    }
+    return
+  }
   center=[drag[2][0]-(e.clientX-drag[0])/77000/scale,drag[2][1]+(e.clientY-drag[1])/111100/scale]
   paintMap()
 }
@@ -165,3 +180,8 @@ $('residential').onchange=$('address').oninput=$('cutoff').oninput=()=>{selected
 $('mapFit').onclick=mapFit
 all('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode))
 new ResizeObserver(paintMap).observe(mapCanvas)
+
+$('mapSize').onclick=()=>{
+  $('mapSize').textContent=mapCanvas.classList.toggle('large')?'Smaller map':'Larger map'
+  mapCanvas.scrollIntoView({block:'nearest'})
+}

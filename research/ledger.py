@@ -39,7 +39,7 @@ def validate(key, row, all_rows):
     for mid,kind,label,points in row['marks']:
         check(isinstance(mid,str) and mid and mid not in ids and isinstance(label,str) and label.strip())
         check(kind in ('point','line','arrow','polygon') and isinstance(points,list))
-        check(len(points)>=3 if kind=='polygon' else len(points)==(1 if kind=='point' else 2))
+        check(len(points)>=3 if kind=='polygon' else len(points)>=2 if kind=='line' else len(points)==(1 if kind=='point' else 2))
         check(all(coordinate(p) for p in points))
         ids.add(mid)
     for start,target,end,confidence,note in row['links']:
@@ -91,21 +91,34 @@ class Ledger:
                 dict(rev=0,saved='Initial screening',row=self.defaults[key])]
 
     def save(self,key,rev,row):
+        return self.save_many([dict(key=key, rev=rev, row=row)])[key]
+
+    def save_many(self, edits):
+        # A newly drawn reference and a link to it must survive or fail together.
+        if not isinstance(edits, list) or not edits:
+            raise ValueError('Empty save')
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute('BEGIN IMMEDIATE')
             rows,revs = self.read(db)
-            if revs[key] != rev:
-                raise Conflict('Newer changes exist. Reload before editing.')
-            rows[key] = row
-            validate(key,row,rows)
+            changed = {}
+            for edit in edits:
+                key = edit['key']
+                if key in changed or key not in rows:
+                    raise ValueError('Invalid source')
+                if revs[key] != edit['rev']:
+                    raise Conflict('Newer changes exist for ' + key + '. Reload before editing.')
+                rows[key] = changed[key] = edit['row']
+            for key in changed:
+                validate(key, rows[key], rows)
             for k,r in rows.items():
-                if k!=key and any(link[1]==key for link in r['links']):
+                if k not in changed and any(link[1] in changed for link in r['links']):
                     try:
                         validate(k,r,rows)
                     except ValueError:
                         raise Conflict('Remove the incoming link from ' + k + ' before deleting this mark.')
-            return db.execute('INSERT INTO history(source,body) VALUES (?,?)',
-                              (key,json.dumps(row,allow_nan=False))).lastrowid
+            return {k: db.execute('INSERT INTO history(source,body) VALUES (?,?)',
+                                  (k,json.dumps(row,allow_nan=False))).lastrowid
+                    for k,row in changed.items()}
 
 
 def validate_geometry(data):

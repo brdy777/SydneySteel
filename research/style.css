@@ -20,7 +20,7 @@ label,summary,.caption,#count,#hint,#message{color:var(--muted);font-size:12px}
 summary{padding:8px 0;color:var(--teal)}
 label{display:block;margin-top:6px}
 input[type=checkbox]{width:auto;margin-right:6px}
-main{display:grid;grid-template-columns:clamp(235px,21vw,310px) minmax(0,1fr) clamp(310px,24vw,400px);height:calc(100dvh - 60px)}
+main{display:grid;grid-template-columns:var(--left,21vw) 10px minmax(0,1fr) 10px var(--right,25vw);height:calc(100dvh - 60px)}
 aside,#viewer{min-height:0;display:flex;flex-direction:column}
 aside{padding:14px;overflow:auto}
 #library{border-right:1px solid var(--line)}
@@ -49,7 +49,7 @@ nav button{padding-inline:5px;flex:1}
 footer{padding-top:12px;border-top:1px solid var(--line)}
 #message{margin-right:auto;max-height:70px;overflow:auto}
 #save{padding-inline:18px}
-#map{height:255px;border:1px solid var(--line);margin:8px 0;background:var(--deep)}
+#map{height:clamp(255px,40vh,520px);border:1px solid var(--line);margin:8px 0;background:var(--deep)}
 #cutoff{width:76px}
 .entry{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
 .entry button{margin:5px 5px 0 0;padding:4px 7px}
@@ -58,6 +58,27 @@ footer{padding-top:12px;border-top:1px solid var(--line)}
 #source{white-space:pre-line;font-size:13px}
 body.wide main{grid-template-columns:1fr}
 body.wide aside{display:none}
-@media(max-width:1060px){main{grid-template-columns:210px minmax(0,1fr) 292px}aside,#viewer{padding:9px}#summary{display:none}.brand{margin-right:auto}h1{font-size:20px}.bar{gap:3px}.bar button{padding:6px}}
+@media(max-width:1060px){aside,#viewer{padding:9px}#summary{display:none}.brand{margin-right:auto}h1{font-size:20px}.bar{gap:3px}.bar button{padding:6px}}
 @media(max-width:820px){main{display:flex;flex-direction:column;height:auto}#library{height:320px}#viewer{height:85dvh}#inspector{min-height:470px}header{height:auto;flex-wrap:wrap;padding:8px}.brand{width:100%}footer{position:sticky;bottom:0;background:var(--bg);padding-bottom:8px}}
 #outside{font-size:12px;color:var(--accent);margin-top:8px}
+
+.paneToggle{position:absolute;top:13px;z-index:2;color:var(--teal)}
+#leftToggle{left:12px}#rightToggle{right:12px}
+header{padding-inline:124px}
+.split{touch-action:none;cursor:col-resize;background:linear-gradient(var(--muted),var(--muted)) center/3px 48px no-repeat}
+.split:hover,.split:focus,.split:active{background-color:#344345;outline-color:var(--accent)}
+#viewer{overflow:auto}
+#map.large{height:68dvh}
+#guide{width:min(460px,92vw);max-height:80dvh;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 16px 64px #000b;font-size:13px}
+#guide b,#markSide{color:var(--teal)}
+#guide button,#help{margin-left:auto}
+#markEdit{font-size:12px;white-space:nowrap}
+#markLabel,#traceOption{margin:0}
+#markLabel{flex:1}
+#markEdit button{padding:4px 7px}
+#removeMark{color:#ffb8a6}
+nav{flex-wrap:wrap}
+nav button{min-width:max-content}
+@media(min-width:821px){#library{grid-column:1}#leftSplit{grid-column:2}#viewer{grid-column:3}#rightSplit{grid-column:4}#inspector{grid-column:5}main>*{grid-row:1;min-width:0}body.wide #viewer{grid-column:1}}
+body.wide .split,body.wide .paneToggle{display:none}
+@media(max-width:820px){.split{display:none}header{padding-top:54px}}

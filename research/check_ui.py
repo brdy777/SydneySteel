@@ -29,12 +29,20 @@ def check(page, url):
     expect(page.locator('#title')).to_contain_text('Victoria Park')
     until('primary.img && primary.img.width === 5848')
     capture('desk')
+    for button,pane in [('#leftToggle','#library'),('#rightToggle','#inspector')]:
+        click(button)
+        expect(page.locator(pane)).to_be_hidden()
+        click(button)
+        expect(page.locator(pane)).to_be_visible()
     assert page.locator('#list .card').count() >= 36
     page.select_option('#district','Whitney Pier')
     click('[data-id="bi-91-580-22550"]')
     click('[data-page="links"]')
     until('secondary.img !== null')
     capture('compare')
+    page.evaluate('selectMark(secondary,0)')
+    page.fill('#markLabel','Reference edit')
+    click('#doneMark')
     page.fill('#find','museum-3')
     page.select_option('#from','porch')
     page.select_option('#to','arch')
@@ -45,10 +53,12 @@ def check(page, url):
     click('[data-tool=point]')
     click('#photo')
     expect(page.locator('#marks input')).to_have_count(5)
+    click('[data-page="review"]')
     page.select_option('#status','Unusable')
     click('#save')
     expect(page.locator('#message')).to_contain_text('Saved')
     page.reload()
+    until("db && db.rows['bi-91-593-22554'].marks[0][2] === 'Reference edit'")
     page.select_option('#filter','Unusable')
     click('[data-id="bi-91-580-22550"]')
     expect(page.locator('#marks input')).to_have_count(5)
@@ -65,6 +75,9 @@ def check(page, url):
         page.locator('#matches button').first.click()
         assert page.evaluate('selected.outlines.length') == 1
         assert page.evaluate('filtered.length') > 0
+    click('#mapSize')
+    expect(page.locator('#mapSize')).to_have_text('Smaller map')
+    click('#mapSize')
     click('[data-mode="camera"]')
     click('#map')
     expect(page.locator('#position')).to_contain_text('camera')
@@ -93,7 +106,8 @@ def check(page, url):
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as folder, server(Path(folder)) as app, sync_playwright() as p:
         threading.Thread(target=app.serve_forever,daemon=True).start()
-        browser=p.chromium.launch(executable_path=shutil.which('chromium'))
+        edge = Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe')
+        browser=p.chromium.launch(executable_path=str(edge) if edge.exists() else shutil.which('chromium'))
         try:
             check(browser.new_page(viewport=dict(width=1440,height=920)), 'http://'+app.host)
         finally:
