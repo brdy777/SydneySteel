@@ -15,6 +15,25 @@ const view=vm.runInContext('atlasFeatures',ctx)
 const coords=(a,n)=>a.find(f=>f.properties.name===n && f.properties.group==='Streets')?.geometry.coordinates
 const metres=(a,b)=>Math.hypot((a[0]-b[0])*77300,(a[1]-b[1])*111150)
 
+function checkPonds(aligned) {
+  // Neither street should intersect the mapped pond shore.
+  const side=([x,y],[u,v],[a,b])=>Math.sign((u-x)*(b-y)-(v-y)*(a-x))
+  const shores=aligned.filter(f=>f.properties.group==='Water' && f.geometry.type==='Polygon')
+  assert(shores.length)
+  for (const name of ['Trinity Ave','Crescent St']) {
+    const street=coords(aligned,name)
+    for (const shore of shores) for (const ring of shore.geometry.coordinates) {
+      for (let i=1;i<ring.length;i++) {
+        const a=ring[i-1], b=ring[i]
+        for (let j=1;j<street.length;j++) {
+          const c=street[j-1], d=street[j]
+          assert(side(a,b,c)*side(a,b,d)>=0 || side(c,d,a)*side(c,d,b)>=0,name+' crosses water')
+        }
+      }
+    }
+  }
+}
+
 async function check() {
   const initial=JSON.stringify(ctx.beatonAtlas)
   const modern=await view('year-2026')
@@ -77,7 +96,14 @@ async function check() {
       }
     }
     if (year===1907) kings=coords(aligned,'Kings Rd')
+    if (year>=1934) {
+      meets('Trinity Ave','George St')
+      meets('Trinity Ave','Center St')
+      for (const road of ['Kings Rd','South Bentinck St','Argyle St']) meets('Crescent St',road)
+      assert(!line('George St').some(p=>metres(p,line('Crescent St').at(-1))<50))
+    }
     if (year===1934) {
+      checkPonds(aligned)
       const later=coords(aligned,'Kings Rd')
       assert(kings.length<later.length)
       assert.deepEqual(kings,later.slice(0,kings.length))
@@ -89,7 +115,7 @@ async function check() {
     }
     if (![1900,1907,1934].includes(year)) continue
     const changed=aligned.filter((f,i)=>f!==rows[i] && f.properties.group==='Streets')
-    assert.equal(changed.length,({1900:17,1907:28,1934:91})[year])
+    assert.equal(changed.length,({1900:17,1907:28,1934:92})[year])
     console.log(year,changed.length,'adjusted street sections')
     for (const f of changed) {
       names.add(f.properties.name)
@@ -131,7 +157,11 @@ async function check() {
   const mid=await view('plan-1639')
   for (const year of [1952,1977]) {
     const aligned=ctx.alignStreets(year,mid)
-    assert.equal(aligned.filter((f,i)=>f!==mid[i]).length,1)
+    assert.equal(aligned.filter((f,i)=>f!==mid[i]).length,2)
+    checkPonds(aligned)
+    const crescent=coords(aligned,'Crescent St')
+    assert(crescent.length>3)
+    for (const point of coords(mid,'Crescent St')) assert(crescent.includes(point))
     const path=coords(aligned,'Union St')
     assert.deepEqual(path.slice(1),coords(mid,'Union St'))
     assert(metres(path[0],path[1])<25)

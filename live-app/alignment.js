@@ -181,7 +181,11 @@ window.alignStreets = (() => {
   // Douglas terminates at Townsend on the illustrated sheet.
   add(illustrated,'Douglas St',0,1)
 
-  tie('Crescent St',[0,'Kings Rd'],[4,'Argyle St',0])
+  // On the illustrated plan Trinity reaches George on the inland side
+  // of the pond. Center's displayed line starts one junction farther on.
+  add(illustrated,'Trinity Ave')
+  const trinity=illustrated.get('Trinity Ave')
+  if (trinity) illustrated.set('Trinity Ave',[...trinity,illustrated.get('Center St')[0]])
   // Retain the northern approach on the 1934 plan and follow the
   // surveyed Whitney corridor south of Terrace through High and Center.
   const whitney=guides.filter(f=>f.properties.name==='Whitney Ave')
@@ -264,6 +268,18 @@ window.alignStreets = (() => {
   const junction=i=>approach.reduce((a,b)=>metres(a,kingsGuide[i])<metres(b,kingsGuide[i])?a:b)
   const crescent=guideLine('street-crescent-st-429-1501-1955')
   const bend=trace('Crescent St',crescent.slice(0,2)) || crescent.slice(0,2)
+  // McAlpine p. 1290 and both plans put Crescent along the creek to
+  // Argyle. The provincial halves end on opposite sides of South Bentinck.
+  const eastBend=roads.get('Crescent St').find(line=>
+    metres(line[0],crescent[1])<25 && metres(line.at(-1),crescent[2])<5)
+  const crossing=plan.find(f=>f.properties.name==='South Bentinck St').geometry.coordinates[1]
+  function alongCreek([start,middle,end]) {
+    // Skip the offset approaches immediately beside the crossing.
+    return [start,...bend.slice(1,-3),middle,...eastBend.slice(2,-1),end]
+  }
+  if (eastBend) illustrated.set('Crescent St',alongCreek([
+    project(bend[0],illustrated.get('Kings Rd')),crossing,eastBend.at(-1)
+  ]))
   function wentworth(f) {
     const p=f.properties, line=f.geometry.coordinates
     let coordinates
@@ -286,10 +302,18 @@ window.alignStreets = (() => {
       const road=guides.find(f=>f.properties.name==='Union St')
       const line=road.geometry.coordinates
       const start=project(line[0],guides.find(f=>f.properties.name==='Cottage Rd').geometry.coordinates)
-      return rows.map(f=>f.properties.key!==road.properties.key?f:{
-        ...f,geometry:{...f.geometry,coordinates:[start,...line]},
-        properties:{...f.properties,place:'early-road-union',note:f.properties.note+
-          ' Short connection to Cottage Road inferred from NS Archives 1639 and McAlpine p. 1289.'+naming}
+      return rows.map(f=>{
+        if (eastBend && f.properties.key==='street-crescent-st-429-1501-1955') return {
+          ...f,geometry:{...f.geometry,coordinates:alongCreek(crescent)},
+          properties:{...f.properties,note:f.properties.note+
+            ' Creek-side bends inferred from NS Archives 1639 and provincial road vectors (© Nova Scotia, OGL–NS).'}
+        }
+        if (f.properties.key!==road.properties.key) return f
+        return {
+          ...f,geometry:{...f.geometry,coordinates:[start,...line]},
+          properties:{...f.properties,place:'early-road-union',note:f.properties.note+
+            ' Short connection to Cottage Road inferred from NS Archives 1639 and McAlpine p. 1289.'+naming}
+        }
       })
     }
     // 1951 still displays the same 1934 reference until the 1952 change.
@@ -326,6 +350,12 @@ window.alignStreets = (() => {
       const coordinates=sheet.get(p.key) || sheet.get(name)
       if (!coordinates) return f
       const props={...p}
+      if (year>=1934 && name==='Trinity Ave') {
+        props.note=(props.note||'')+' The short return to Center follows the Center approach on NS Archives 1639. The exact street-name boundary is uncertain.'
+      }
+      if (year>=1934 && name==='Crescent St') {
+        props.note=(props.note||'')+' Creek-side route to Argyle inferred from McAlpine p. 1290 and the 1934 illustration. The precise historical bend is uncertain.'
+      }
       if (name==='Meadow Road' || name==='Union St') {
         props.place='early-road-union'
         if (name==='Meadow Road' && continuation) {
