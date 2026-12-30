@@ -56,7 +56,7 @@
 </section>
 <div class="split" id="rightSplit" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Inspector width"></div>
 <aside id="inspector">
-<nav><button class="active" data-page="review">Review</button><button data-page="objects">Objects</button><button data-page="links">Links</button><button data-page="locate">Map</button><button data-page="tasks">Evidence</button><button hidden id="atlasTab" data-page="transfer">Atlas</button></nav>
+<nav><button class="active" data-page="review">Review</button><button data-page="references">References</button><button data-page="objects">Objects</button><button data-page="links">Links</button><button data-page="locate">Map</button><button data-page="tasks">Evidence</button><button hidden id="atlasTab" data-page="transfer">Atlas</button></nav>
 <div id="scroll">
 <section id="transfer" hidden>
 <h2>Place a dated observation</h2>
@@ -105,6 +105,20 @@
 <label><input type="checkbox" id="residential">Only single residential overlaps</label>
 <div id="matches"></div>
 </section>
+<section id="references" hidden>
+<h2 id="refDate"></h2>
+<p class="caption" id="refContext"></p>
+<button id="refOther"></button>
+<h2 id="refCount"></h2>
+<div id="refList"></div>
+<div id="refEdit" hidden>
+<h2 id="refName"></h2>
+<div class="caption" id="refPixel"></div>
+<label>Evidence or correction<textarea id="refNote" rows="3" placeholder="What identifies this feature?"></textarea></label>
+<div class="bar"><button id="refConfirm">Confirm</button><button id="refReject">Reject</button><button id="refReset">Pending</button></div>
+<button id="refMap" class="primary">Choose map point</button>
+<p class="caption">Drag a number in Pan to correct it. Moving or renaming resets the decision. Confirm only the photo feature. A separate map click proposes a location for this source alone. Save before switching.</p>
+</div></section>
 <section id="objects" hidden>
 <h2>In this image</h2>
 <div id="hereObjects"></div>

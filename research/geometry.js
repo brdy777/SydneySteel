@@ -93,7 +93,9 @@
     const [a,b]=item.kind==='ray'?[camera(),pts[0]]:pts
     return kinds[item.kind]+' · '+metres(distance(a,b))+' · '+azimuth(a,b).toFixed(1)+'° from north'
   }
+  let reviewed
   function toolMode(kind){
+    reviewed=null
     action=kind
     pending=[]
     match=null
@@ -115,7 +117,12 @@
     if(data.items.length>=500)return hint('This review already has 500 objects.')
     edit(()=>{
       index=data.items.length
-      data.items.push({kind,name:kinds[kind]+' '+(index+1),confidence:'Proposed',photo:photoPoint,points:pts.map(geographic)})
+      const obj={kind,name:kinds[kind]+' '+(index+1),confidence:'Proposed',photo:photoPoint,points:pts.map(geographic)}
+      if(reviewed&&kind==='control'){
+        obj.sourceMark=reviewed[0]
+        obj.name=reviewed[2].slice(0,120)
+      }
+      data.items.push(obj)
     })
   }
   function chooseMap(p){
@@ -143,6 +150,7 @@
     }
   }
   function choosePhoto(p){
+    if(reviewed)return hint('Click the map or press Esc to cancel. Correct the photo in References.')
     if(action!=='control')return pick(p,true)
     const pt=[(p[0]-scan.x)/scan.scale/scan.img.width,(p[1]-scan.y)/scan.scale/scan.img.height]
     if(pt.some(v=>v<0||v>1))return hint('Pick a point inside the photograph.')
@@ -458,6 +466,26 @@
     references=new Map()
     map.width=photo.width=0
     if(dirty)message('Unsaved review · Save to keep geometry')
+  }
+  window.linkReviewedPoint=mark=>{
+    if(!primary.img||primary.key!==key)return message('Wait for the image to load.')
+    $('openGeometry').click()
+    const existing=data.items.findIndex(o=>o.sourceMark===mark[0])
+    if(existing>=0){
+      index=existing
+      refresh()
+      $('geoLocate').click()
+      return
+    }
+    toolMode('control')
+    reviewed=mark
+    match=mark[3][0].slice()
+    scan.zoom(3)
+    const [x,y]=pixel(match)
+    scan.x+=photo.clientWidth/2-x
+    scan.y+=photo.clientHeight/2-y
+    hint(mark[2]+' · Choose a proposed position on the map. Esc cancels.')
+    refresh()
   }
   $('openGeometry').onclick=()=>{
     if(!primary.img||primary.key!==key)return message('Wait for the image to load.')

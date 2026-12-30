@@ -80,6 +80,7 @@ function page(id) {
   all('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===id);$(b.dataset.page).hidden=b.dataset.page!==id})
   $('scroll').scrollTop=0
   if(id==='transfer')window.syncAtlasDraft?.()
+  if(id==='references')renderReferences()
   if(id==='objects')showObjects()
   if(id==='locate') initMap()
   if(id==='links'){targets()}
@@ -224,6 +225,7 @@ class Photo {
         for(const pt of whole?d.before:[d.before[j]]){
           offsets.forEach((v,k)=>offsets[k]=Math.max(-pt[k],Math.min(1-pt[k],v)))
         }
+        resetDecision(editable(this.key),i)
         editable(this.key).marks[i][3]=d.before.map((pt,n)=>whole||n===j?pt.map((v,k)=>v+offsets[k]):pt)
         dirtyEdit()
       }else{
@@ -339,6 +341,7 @@ function selectMark(view,i){
   const [id,,name]=row(view.key).marks[i]
   editing={view,i}
   const right=view===secondary
+  if(!right&&!$('references').hidden)renderReferences(id)
   if(!right&&!$('objects').hidden){
     const hit=draft.objects?.find(o=>o.mark===id)
     showObjects(hit?.id??$('objectId').value,id)
@@ -354,6 +357,7 @@ function selectMark(view,i){
 $('markLabel').oninput=()=>{
   const {view,i}=editing,name=$('markLabel').value.trim()
   if(!name)return
+  resetDecision(editable(view.key),i)
   editable(view.key).marks[i][2]=name
   dirtyEdit()
   renderMarks()
@@ -398,7 +402,7 @@ function finish() {
   $('markLabel').select()
 }
 function renderMarks() {
-  $('markHelp').textContent=(key==='rcaf'&&!db.revisions[key]?'The first four marks are starting suggestions. ':'')+'Click a number to edit. Delete removes a mark. Hide marks only changes the view.'
+  $('markHelp').textContent=(['rcaf','nsis-19719'].includes(key)&&!db.revisions[key]?'Starter marks are suggestions. Check References. ':'')+'Click a number to edit. Delete removes a mark. Hide marks only changes the view.'
   $('marks').replaceChildren()
   draft.marks.forEach(([id,kind,name],i)=>{
     const div=node('div','','entry pair'),input=node('input')
@@ -406,6 +410,7 @@ function renderMarks() {
     input.setAttribute('aria-label','Mark '+(i+1))
     input.onchange=()=>{
       if(!input.value.trim()){input.value=draft.marks[i][2];return}
+      resetDecision(draft,i)
       draft.marks[i][2]=input.value
       dirtyEdit();markOptions();connections()
     }
@@ -417,12 +422,15 @@ function renderMarks() {
         message('Remove the link before deleting its mark.');return
       }
       closeEditor()
+      resetDecision(draft,i)
+      if(draft.checks)delete draft.checks[id]
       draft.marks.splice(i,1)
       dirtyEdit();renderMarks();primary.paint()
     }))
     $('marks').append(div)
   })
   markOptions()
+  if(!$('references').hidden)renderReferences(draft.marks[editing?.i]?.[0])
 }
 const markName=(k,id)=>row(k).marks.find(m=>m[0]===id)?.[2]||'Whole image'
 function markOptions(){
@@ -855,4 +863,83 @@ $('objectAdd').onclick=()=>{
   dirtyEdit()
   showObjects(id,mark)
   $('objectHistory').scrollIntoView({block:'nearest'})
+}
+
+// Review the image independently of any proposed map location.
+function resetDecision(r,i){
+  const id=r.marks[i][0]
+  if(r.checks?.[id])r.checks[id].state='Pending'
+  for(const item of r.geometry?.items||[])if(item.sourceMark===id){
+    delete item.sourceMark
+    item.confidence='Rejected'
+    item.name=('Superseded · '+item.name).slice(0,120)
+  }
+}
+let activeRef
+function renderReferences(id){
+  activeRef=draft.marks.find(m=>m[0]===id)
+  const date=db.items[key].date
+  $('refDate').textContent=date+' · Photo references'
+  $('refContext').textContent=key==='rcaf'?
+    'Winter · Check the George Street openings behind Victoria Park. The proposed street names and house positions need review.':
+    key==='nsis-19719'?'Leaf-on view · Exposure year unknown. Review the North End, railway, creek and plant separately from 1942.':
+    'Decisions apply only to this source. Select a mark or draw one above.'
+  const other=key==='rcaf'?'nsis-19719':key==='nsis-19719'?'rcaf':null
+  $('refOther').hidden=!other
+  $('refOther').textContent=key==='rcaf'?'Open undated aerial':'Open 1942 aerial'
+  $('refOther').onclick=()=>{
+    openItem(other)
+    if(key===other)page('references')
+  }
+  const state=mid=>draft.checks?.[mid]?.state||'Pending'
+  $('refCount').textContent=draft.marks.length+' marks · '+draft.marks.filter(m=>state(m[0])==='Pending').length+' pending'
+  $('refList').replaceChildren()
+  draft.marks.forEach(([mid,,name,pts],i)=>{
+    const b=button((i+1)+' · '+name,()=>{
+      if(!primary.img)return message('Wait for the image to load.')
+      choose('pan')
+      if(!showMarks)$('overlay').click()
+      primary.fit()
+      const [a,b]=pts[0]
+      primary.zoom(3)
+      primary.x=primary.width/2-a*primary.img.width*primary.scale
+      primary.y=primary.height/2-b*primary.img.height*primary.scale
+      selectMark(primary,i)
+      $('refEdit').scrollIntoView({block:'nearest'})
+    })
+    b.dataset.mark=mid
+    b.classList.toggle('active',id===mid)
+    b.append(node('span',state(mid)))
+    $('refList').append(b)
+  })
+  $('refEdit').hidden=!activeRef
+  if(!activeRef)return
+  const [,kind,name,[[x,y]]]=activeRef
+  $('refName').textContent=name+' · '+state(id)
+  $('refPixel').textContent=kind+' · '+Math.round(x*db.items[key].width)+', '+Math.round(y*db.items[key].height)+' px on original'
+  $('refNote').value=draft.checks?.[id]?.note||''
+  $('refMap').disabled=kind!=='point'||state(id)!=='Confirmed'
+  $('refMap').textContent=kind!=='point'?'Draw a point to map a detail':state(id)!=='Confirmed'?'Confirm before mapping':'Choose map point'
+}
+function decideReference(state){
+  const id=activeRef[0],note=$('refNote').value
+  if(state!=='Pending'&&!note.trim())return message('Describe your evidence before deciding.')
+  if(state!=='Confirmed')resetDecision(draft,draft.marks.indexOf(activeRef))
+  ;(draft.checks??={})[id]={state,note}
+  dirtyEdit()
+  renderReferences(id)
+}
+$('refNote').oninput=()=>{
+  const id=activeRef[0]
+  const check=(draft.checks??={})[id]??={state:'Pending',note:''}
+  check.note=$('refNote').value
+  if(!check.note.trim()&&check.state!=='Pending')decideReference('Pending')
+  else dirtyEdit()
+}
+$('refConfirm').onclick=()=>decideReference('Confirmed')
+$('refReject').onclick=()=>decideReference('Rejected')
+$('refReset').onclick=()=>decideReference('Pending')
+$('refMap').onclick=()=>{
+  if(activeRef?.[1]==='point'&&draft.checks?.[activeRef[0]]?.state==='Confirmed')
+    window.linkReviewedPoint(activeRef)
 }

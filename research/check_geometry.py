@@ -85,7 +85,7 @@ def check(page, url):
     assert obj['camera']['pitch']==-18 and obj['camera']['height']==215
     assert [o['kind'] for o in obj['items']]==['control','ray','measure','outline']
     assert all(abs(v-.5)<.01 for v in obj['items'][0]['photo'])
-    assert page.evaluate('draft.marks.length===4 && !draft.camera && !draft.subject')
+    assert page.evaluate('draft.marks.length===9 && !draft.camera && !draft.subject')
     click('#geoClose')
     with page.expect_download() as export:
         click('#backup')

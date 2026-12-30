@@ -2,6 +2,10 @@
 
 ## Next task
 
+**Manual North End review.** Open References on the 19 February 1942 RCAF photograph. Check 6 and 7 (possible Pleasant and Cossitt openings on George) with the owner, then 5 and 8 (Louisa and DesBarres). Mark 9 is a rail lead. Recognising a street does not establish intersections or house identities. Use owner-confirmed photo points for new map matches. Do not transfer modern lines or a later industrial layout into 1942.
+
+Use **Open undated aerial** for [NSIS 19719](https://archives.novascotia.ca/information-service/archives/?ID=2440). Check the possible North End corner (1), roundhouse (2), bank (3), stack (4), track (5) and lettering (6). [CN dates its logo to 1960](https://www.cn.ca/en/newsroom/stories/20210204-allan-fleming). Ask the owner to inspect the lettering. No exact year, camera or map positions have been established. Public marks are pending suggestions. Local decisions in the private ledger override the starters. Both views were tested with synthetic decisions only.
+
 **Victoria Park, 19 February 1942 (rcaf).** Open Objects. Check mark 3 against an independent waterfront view. The sign suggests Sydney Foundry and Machine Works. The [1938 directory, p. 11](https://publications.gc.ca/collections/collection_2016/statcan/41-210/CS41-210-1938-eng.pdf#page=11) places the plant on the Esplanade. Its footprint, the identification of the road beside mark 2 and the camera remain unresolved. Test the street, rails and wharf before locating the long roofs at mark 1. Mark 4 links to the 1943 Point Edward skyline as a possible comparison only. The examples use public starter records. Earlier local revisions may supersede them. Object navigation, rejection, persistence and unlink were checked with disposable reviews.
 
 ### Streets awaiting owner review
@@ -22,7 +26,7 @@ Desktop views checked for 1906, 1907, 1934, 1951 and 1952. The 1951 view carries
 4. In **Camera & Geometry**, start with one distinctive landmark if agreed. Link its photograph point to a defensible map location. Keep the camera unset if uncertain. Record alternatives, date, reference and confidence. Save any sketch privately. [Research method](RESEARCH.md) explains when to use the Atlas tab.
 5. At the next handoff record which candidate survived, the evidence for or against it and the next comparison. A documented unresolved question is useful. Do not invent a camera, footprint or construction date to complete a step.
 
-**Starting state for a clean clone.** The [pilot record](../research/pilots.json) supplies the four marks and a comparison lead. The checked-in [observations](../live-app/observations.js) were empty at this handoff. Geometry test points were synthetic. No agreed camera pose or building footprint was published. Restore any later [private review database](../research/CONTINUE.md) separately.
+**Starting state for a clean clone.** The [pilot record](../research/pilots.json) supplies nine 1942 marks, six undated marks and a comparison lead. The checked-in [observations](../live-app/observations.js) were empty at this handoff. Geometry test points were synthetic. No agreed camera pose or building footprint was published. Restore any later [private review database](../research/CONTINUE.md) separately.
 
 **Next investigation.** Whitney Pier, the two boys on Victoria Road (`bi-91-580-22550`). Test the porch and opposing gable against Whitney Pier Streets, other views and the directory. The 12 single residential overlaps are leads. See [district steps](../research/README.md).
 

@@ -26,7 +26,7 @@ def validate(key, row, all_rows):
             raise ValueError('Invalid observation or link for ' + key)
     if "geometry" in row:
         validate_geometry(row["geometry"])
-    check(set(row)-{"geometry","objects"}==FIELDS and row['status'] in STATES and isinstance(row['areas'],list)
+    check(set(row)-{"geometry","objects","checks"}==FIELDS and row['status'] in STATES and isinstance(row['areas'],list)
           and row['areas'] and set(row['areas']) <= set(AREAS))
     for f in ['tags','notes','question','owner','bearing']:
         check(isinstance(row[f],str))
@@ -42,6 +42,21 @@ def validate(key, row, all_rows):
         check(len(points)>=3 if kind=='polygon' else len(points)>=2 if kind=='line' else len(points)==(1 if kind=='point' else 2))
         check(all(coordinate(p) for p in points))
         ids.add(mid)
+    checks = row.get('checks', {})
+    check(isinstance(checks,dict))
+    for mid,decision in checks.items():
+        check(mid in ids and isinstance(decision,dict) and set(decision)=={'state','note'})
+        check(decision['state'] in ('Pending','Confirmed','Rejected'))
+        check(isinstance(decision['note'],str))
+        check(decision['state']=='Pending' or decision['note'].strip())
+    bound = set()
+    for obj in row.get('geometry',{}).get('items',[]):
+        if 'sourceMark' in obj:
+            mid = obj['sourceMark']
+            check(isinstance(mid,str) and mid not in bound and obj['kind']=='control')
+            check(checks.get(mid,{}).get('state')=='Confirmed')
+            check(any(m[0]==mid and m[1]=='point' and m[3][0]==obj['photo'] for m in row['marks']))
+            bound.add(mid)
     seen = set()
     check(isinstance(row.get('objects', []),list))
     for obj in row.get('objects', []):
@@ -159,7 +174,7 @@ def validate_geometry(data):
         require(type(v) in (int, float) and lo <= v <= hi)
     require(isinstance(data['items'], list) and len(data['items']) <= 500)
     for obj in data['items']:
-        require(isinstance(obj, dict) and set(obj) == {'kind', 'name', 'confidence', 'photo', 'points'})
+        require(isinstance(obj, dict) and set(obj)-{'sourceMark'} == {'kind', 'name', 'confidence', 'photo', 'points'})
         kind, pts = obj['kind'], obj['points']
         require(kind in ('control', 'measure', 'ray', 'outline'))
         require(isinstance(obj['name'], str) and 0 < len(obj['name'].strip()) <= 120)

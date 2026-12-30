@@ -10,6 +10,10 @@ The desktop map can run alone. Paired mode adds an Archive Desk window and a pri
 4. **Preview.** [The preload bridge](../research/preload.cjs) connects the desk to [map picking](../live-app/pair.js). [The viewport](../live-app/viewport.js) combines dated geography, historical places, adjusted streets and [archive observations](../live-app/archive.js). A draft temporarily replaces any saved observation for the same source and year. Clearing restores the prior map view.
 5. **Apply.** [The writer](../research/changes.cjs) checks the branch, source, date, bounds and file version. The paired bridge requires the previewed proposal. The writer saves the prior bytes and updates [observations.js](../live-app/observations.js). A changed source blocks stale writes or undo. The desktop watcher reloads the map. A Git commit and sync remain separate steps.
 
+## Reference review
+
+Optional checks bind decisions and notes to mark IDs within one source. Missing checks mean Pending. References copies a confirmed image point into a proposed geometry control with a sourceMark. The ledger checks identity, point equality, uniqueness and confirmation. Corrections detach and retire the previous control. Freehand geometry is independent.
+
 ## Shared objects
 
 The Objects tab groups optional `objects` entries by stable ID across current reviews. Each entry binds a source-local mark to a shared name and ID, with its own confidence, observation and citation. The ledger checks mark references, duplicate pairs and name consistency inside the save transaction. The index uses the latest reviews and open drafts. Restoring one review changes only its sightings. No object link writes to the Atlas.

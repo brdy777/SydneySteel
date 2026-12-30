@@ -82,3 +82,10 @@ nav button{min-width:max-content}
 @media(min-width:821px){#library{grid-column:1}#leftSplit{grid-column:2}#viewer{grid-column:3}#rightSplit{grid-column:4}#inspector{grid-column:5}main>*{grid-row:1;min-width:0}body.wide #viewer{grid-column:1}}
 body.wide .split,body.wide .paneToggle{display:none}
 @media(max-width:820px){.split{display:none}header{padding-top:54px}}
+
+#refList{display:grid;gap:4px}
+#refList button{display:flex;gap:6px;justify-content:space-between;text-align:left;white-space:normal}
+#refList span{font-size:11px;align-self:center}
+#refEdit .bar{flex-wrap:wrap;margin-bottom:8px}
+#refMap{width:100%}
+#refMap:disabled{background:var(--bg);color:var(--text);opacity:.6;cursor:default}

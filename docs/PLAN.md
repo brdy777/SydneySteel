@@ -7,7 +7,7 @@ Keep the same camera over a block and follow what changed. Any discovery can ent
 | Stage | What establishes completion |
 | --- | --- |
 | Available today | Paired desktop, archive classification, revision history, camera sketches, geometry measurements and previewable citations or approximate pins |
-| Now · Victoria Park | Compare the 1942 exposure with the owner and document what can be located, contradictory evidence and remaining uncertainty |
+| Now · Victoria Park | Review 1942 North End streets with the owner in References. Separately check the undated yard, creek and steelworks |
 | Next · Whitney Pier | Test candidate street corners from the two-boys photograph against independent imagery and dated address evidence |
 | Reconstruction | Review each justified outline and date interval before adding it to map data. Test the adjoining years and a fixed 3D view |
 | Wider coverage | Repeat by district and period using the backlog below. Carry evidence, confidence and open questions forward |

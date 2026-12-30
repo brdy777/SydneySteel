@@ -6,6 +6,14 @@ See [installation](../README.md), [current investigation](../docs/NEXT.md) and [
 
 **Start with Victoria Park.** The first image is the dated 19 February 1942 exposure. Zoom in on the long buildings behind the trees. Hide the marks to check my first pass. Use **Evidence** for the open question and the park references on pages 1290 and 1293 of the directory. The restored version of this exposure cannot corroborate it independently.
 
+## Review a photograph before mapping
+
+**References** shows marks and decisions for the open image. In 1942 start with 6 and 7 on George Street. Click a row to zoom, hide marks to inspect, then drag in Pan or draw a point. Record the basis before choosing **Confirm** or **Reject**. Use **Pending** for uncertainty. Save before switching. Revisions and JSON exports retain notes.
+
+**Choose map point** passes a confirmed point to Camera & Geometry. Click the map yourself. The resulting position is Proposed. A repeat visit locates the existing match. Moving, renaming, returning to Pending, rejecting or deleting that mark retires the old control as Superseded / Rejected. Check related sight lines separately. Freehand sketches and Objects confidence remain independent. No review action changes the Atlas.
+
+**Open undated aerial** switches to the leaf-on view even with the 1900–1950 filter. Inspect reference 6 for a date clue, then check the yard, creek and steel plant independently. A correction in one image never moves a mark in the other.
+
 ## Follow an object across photographs
 
 Open **Victoria Park and the steelworks** (19 February 1942), then **Objects**. Click mark 4 and use **Open mark 1** on the 1943 Point Edward entry. Compare only the distant skyline. The foregrounds differ. Try mark 3 in the aerial for a documentary lead, or mark 1 for the unresolved roof group.

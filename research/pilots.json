@@ -1,4 +1,67 @@
 {
+  "nsis-19719": {
+    "tags": "North End, railway, Muggah Creek, roundhouse, steelworks",
+    "notes": "Undated leaf-on view. Check the freight car logo against the 1960 design (https://www.cn.ca/en/newsroom/stories/20210204-allan-fleming). A match could constrain the earliest date only. Check the railway, creek banks and plant independently. Do not carry these layouts into 1942.",
+    "question": "Can an independent dated source establish the exposure year? Which street openings survive across the two views?",
+    "marks": [
+      [
+        "park-edge",
+        "point",
+        "George at DesBarres?",
+        [
+          [
+            0.466667,
+            0.828631
+          ]
+        ]
+      ],
+      [
+        "yard",
+        "point",
+        "Roundhouse · turntable area?",
+        [
+          [
+            0.598333,
+            0.512017
+          ]
+        ]
+      ],
+      [
+        "bank",
+        "point",
+        "Muggah Creek · bend in near bank?",
+        [
+          [
+            0.346667,
+            0.518286
+          ]
+        ]
+      ],
+      [
+        "stacks",
+        "point",
+        "Steelworks · base of first tall stack?",
+        [
+          [
+            0.465,
+            0.323929
+          ]
+        ]
+      ],
+      [
+        "road",
+        "point",
+        "Rail yard · track approach?",
+        [
+          [
+            0.274167,
+            0.54441
+          ]
+        ]
+      ],
+      ["logo","line","Freight car · continuous CN logo?",[[0.600,0.575],[0.626,0.575]]]
+    ]
+  },
   "rcaf": {
     "objects": [
       {"id":"victoria-park-roofs","name":"Victoria Park · long buildings","mark":"barracks","confidence":"Possible","note":"Several parallel roofs behind the trees. This group is a comparison target. Individual buildings and uses remain unresolved.","citation":""},
@@ -13,7 +76,12 @@
       ["barracks","polygon","Long buildings in the park",[[0.388,0.477],[0.469,0.431],[0.599,0.438],[0.539,0.517],[0.395,0.504]]],
       ["trees","line","Tree line along the road",[[0.285,0.509],[0.653,0.545]]],
       ["wharf","point","Waterfront structure",[[0.575,0.602]]],
-      ["mills","point","Distant steelworks",[[0.708,0.255]]]
+      ["mills","point","Distant steelworks",[[0.708,0.255]]],
+      ["louisa", "point", "George at Louisa?", [[0.409917, 0.423323]]],
+      ["pleasant", "point", "George at Pleasant?", [[0.513079, 0.420076]]],
+      ["cossitt", "point", "George at Cossitt?", [[0.578414, 0.418046]]],
+      ["desbarres", "point", "George at DesBarres?", [[0.649064, 0.416423]]],
+      ["rail42", "point", "Rail yard · track alignment?", [[0.483693, 0.369745]]]
     ],
     "links": [["mills","wm-protector","skyline","Compare","Compare the distant skyline across 1942 and 1943. Foregrounds are different sites."]]
   },
